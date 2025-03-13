@@ -1,7 +1,7 @@
 {
-  "name": "cityscape-limo-backend",
+  "name": "backend",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "apps/cityscape-limo-backend/src",
+  "sourceRoot": "apps/backend/src",
   "projectType": "application",
   "targets": {
     "build": {
@@ -21,15 +21,15 @@
       "defaultConfiguration": "development",
       "dependsOn": ["build"],
       "options": {
-        "buildTarget": "cityscape-limo-backend:build",
+        "buildTarget": "backend:build",
         "runBuildTargetDependencies": false
       },
       "configurations": {
         "development": {
-          "buildTarget": "cityscape-limo-backend:build:development"
+          "buildTarget": "backend:build:development"
         },
         "production": {
-          "buildTarget": "cityscape-limo-backend:build:production"
+          "buildTarget": "backend:build:production"
         }
       }
     }

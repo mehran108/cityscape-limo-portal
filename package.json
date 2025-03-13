@@ -3,8 +3,8 @@
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
-    "backend": "nx serve cityscape-limo-backend",
-    "frontend": "nx serve cityscape-limo-frontend"
+    "backend": "nx serve backend",
+    "frontend": "nx serve frontend"
   },
   "private": true,
   "dependencies": {

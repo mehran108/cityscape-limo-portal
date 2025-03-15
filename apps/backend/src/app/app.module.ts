@@ -1,3 +1,6 @@
+import { PaymentModule } from './../modules/payment/payment.module';
+import { PaymentService } from './../modules/payment/payment.service';
+import { PaymentController } from './../modules/payment/payment.controller';
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -10,6 +13,7 @@ import { HandlebarsAdapter } from '@nestjs-modules/mailer/dist/adapters/handleba
 
 @Module({
   imports: [
+    PaymentModule,
     CustomerModule,
     BookingModule,
     ConfigModule.forRoot({ isGlobal: true }), // Loads .env file globally
@@ -39,7 +43,7 @@ import { HandlebarsAdapter } from '@nestjs-modules/mailer/dist/adapters/handleba
         },
       },
       defaults: {
-        from:'"nest-modules" <modules@nestjs.com>',
+        from: '"nest-modules" <modules@nestjs.com>',
       },
       template: {
         dir: process.cwd() + '/templates/',

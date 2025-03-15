@@ -50,6 +50,8 @@ import { MenuModule } from 'primeng/menu';
 import { ListboxModule } from 'primeng/listbox';
 
 import { Select } from 'primeng/select';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { PaymentService } from '../services/payment.service';
 
 @NgModule({
   imports: [
@@ -153,10 +155,12 @@ import { Select } from 'primeng/select';
     Select
   ],
   providers: [
+    provideHttpClient(withInterceptorsFromDi()),
     TreeDragDropService,
     MessageService,
     FilterService,
     DialogService,
+    PaymentService
   ],
 })
 export class UIModule {}

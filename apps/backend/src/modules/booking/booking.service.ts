@@ -19,23 +19,48 @@ export class BookingService {
   async create(booking: Booking): Promise<Booking> {
     const newBooking = await this.bookingRepository.save(booking);
     
-    // Send confirmation email
-    if (newBooking.customer && newBooking.customer.id) {
-      this
-      .mailerService
-      .sendMail({
-        to: newBooking.customer.email, // list of receivers
-        from: process.env.SMTP_USER, // sender address
-        subject: 'Testing Nest MailerModule ✔', // Subject line
-        text: 'welcome', // plaintext body
-        html: '<b>welcome</b>', // HTML body content
-      })
-      .then((success) => {
-        console.log(success)
-      })
-      .catch((err) => {
-        console.log(err)
-      });
+    // ✅ Check if customer email exists before sending
+    if (newBooking.customer?.email) {
+      try {
+        const scheduledDate = new Date(newBooking.scheduledDate);
+        const formattedDate = scheduledDate.toDateString();
+        const formattedTime = scheduledDate.toLocaleTimeString();
+
+        await this.mailerService.sendMail({
+          to: newBooking.customer.email,
+          cc: process.env.SMTP_USER,
+          from: process.env.SMTP_USER,
+          subject: `Booking Confirmation - ${newBooking.tripType} Trip ✔`,
+          html: `
+            <h2>Booking Confirmation</h2>
+            <p>Dear ${newBooking.customer.name},</p>
+            <p>Your ${newBooking.tripType.toLowerCase()} trip has been successfully booked.</p>
+
+            <h3>Trip Details:</h3>
+            <ul>
+              <li><b>Pickup Location:</b> ${newBooking.pickupLocation}</li>
+              <li><b>Destination:</b> ${newBooking.destination}</li>
+              <li><b>Scheduled Date:</b> ${formattedDate}</li>
+              <li><b>Scheduled Time:</b> ${formattedTime}</li>
+              <li><b>Vehicle Type:</b> ${newBooking.vehicleType}</li>
+              <li><b>Trip Type:</b> ${newBooking.tripType}</li>
+            </ul>
+
+            <p>Thank you for choosing us. If you have any questions, please contact our support team.</p>
+
+            <p>Best Regards,<br>
+            ${process.env.MERCHANT_NAME} Support Team<br>
+            <a href="${process.env.MERCHANT_WEBSITE}">${process.env.MERCHANT_WEBSITE}</a>
+            </p>
+          `,
+        });
+
+        console.log(`✅ Email sent successfully to ${newBooking.customer.email}`);
+      } catch (error) {
+        console.error(`❌ Error sending email:`, error);
+      }
+    } else {
+      console.warn(`⚠️ No customer email provided for booking.`);
     }
     
     return newBooking;

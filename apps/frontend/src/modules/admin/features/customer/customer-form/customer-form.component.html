@@ -1,0 +1,114 @@
+<!-- eslint-disable @angular-eslint/template/elements-content -->
+<form [formGroup]="customerForm" class="customer-form">
+  <div class="grid">
+    <!-- Personal Information Section -->
+    <div class="col-12">
+      <h4>Personal Information</h4>
+      <div class="p-fluid grid">
+        <div class="field col-12 md:col-6">
+          <label for="firstName">First Name*</label>
+          <input pInputText id="firstName" formControlName="firstName" />
+          <small
+            class="p-error"
+            *ngIf="
+              customerForm.get('firstName')?.invalid &&
+              customerForm.get('firstName')?.touched
+            "
+          >
+            First name is required.
+          </small>
+        </div>
+
+        <div class="field col-12 md:col-6">
+          <label for="lastName">Last Name*</label>
+          <input pInputText id="lastName" formControlName="lastName" />
+          <small
+            class="p-error"
+            *ngIf="
+              customerForm.get('lastName')?.invalid &&
+              customerForm.get('lastName')?.touched
+            "
+          >
+            Last name is required.
+          </small>
+        </div>
+
+        <div class="field col-12 md:col-6">
+          <label for="email">Email*</label>
+          <input pInputText id="email" formControlName="email" type="email" />
+          <small
+            class="p-error"
+            *ngIf="
+              customerForm.get('email')?.invalid &&
+              customerForm.get('email')?.touched
+            "
+          >
+            Valid email is required.
+          </small>
+        </div>
+
+        <div class="field col-12 md:col-6">
+          <label for="phone">Phone*</label>
+          <input pInputText id="phone" formControlName="phone" />
+          <small
+            class="p-error"
+            *ngIf="
+              customerForm.get('phone')?.invalid &&
+              customerForm.get('phone')?.touched
+            "
+          >
+            Phone number is required.
+          </small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Address Section -->
+    <div class="col-12">
+      <h4>Address Information</h4>
+      <div class="p-fluid grid">
+        <div class="field col-12">
+          <label for="address">Address*</label>
+          <textarea
+            pInputTextarea
+            id="address"
+            formControlName="address"
+            rows="3"
+          ></textarea>
+          <small
+            class="p-error"
+            *ngIf="
+              customerForm.get('address')?.invalid &&
+              customerForm.get('address')?.touched
+            "
+          >
+            Address is required.
+          </small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Location Section -->
+    <div class="col-12">
+      <h4>Preferred Locations</h4>
+      <app-map-location></app-map-location>
+    </div>
+  </div>
+</form>
+
+<button
+  pButton
+  pRipple
+  label="Cancel"
+  icon="pi pi-times"
+  class="p-button-text"
+></button>
+<button
+  pButton
+  pRipple
+  [label]="editMode ? 'Update' : 'Save'"
+  icon="pi pi-check"
+  class="p-button-primary"
+  (click)="addCustomer()"
+  [disabled]="!customerForm.valid"
+></button>

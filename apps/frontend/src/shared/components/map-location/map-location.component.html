@@ -1,0 +1,40 @@
+<div class="map-container">
+  <h2>Select Pickup & Destination</h2>
+  <div class="row">
+    <div class="col-md-6">
+      <!-- Pickup Location with PrimeNG Autocomplete -->
+      <label for="pickup">Pickup Location:</label>
+      <p-autoComplete
+        [(ngModel)]="pickupQuery"
+        [suggestions]="pickupSuggestions"
+        (completeMethod)="fetchAddressSuggestions($event, 'pickup')"
+        (onSelect)="selectAddress($event.value, 'pickup')"
+        field="display_name"
+        placeholder="Enter pickup location"
+      >
+      </p-autoComplete>
+
+      <!-- Destination Location with PrimeNG Autocomplete -->
+      <label for="destination">Destination Location:</label>
+      <p-autoComplete
+        [(ngModel)]="destinationQuery"
+        [suggestions]="destinationSuggestions"
+        (completeMethod)="fetchAddressSuggestions($event, 'destination')"
+        (onSelect)="selectAddress($event.value, 'destination')"
+        field="display_name"
+        placeholder="Enter destination"
+      >
+      </p-autoComplete>
+
+      <!-- Display Distance & Travel Time -->
+      <div *ngIf="distance && travelTime" class="travel-info">
+        <p><b>Distance:</b> {{ distance }}</p>
+        <p><b>Estimated Travel Time:</b> {{ travelTime }}</p>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <!-- OpenLayers Map -->
+      <!-- <div id="map"></div> -->
+    </div>
+  </div>
+</div>

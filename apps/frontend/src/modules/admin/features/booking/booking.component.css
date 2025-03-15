@@ -1,0 +1,250 @@
+.container {
+    padding: 1rem;
+    max-width: 1440px;
+    margin: 0 auto;
+}
+
+.card {
+    background: var(--surface-card);
+    padding: 1.5rem;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    width: 100%;
+}
+
+.table-container {
+    margin-top: 1rem;
+    width: 100%;
+}
+
+
+.search-container {
+    max-width: 300px;
+    margin-right: 1rem;
+}
+
+.search-container input {
+    width: 100%;
+    min-width: 250px;
+}
+
+/* Form Styles */
+.booking-form {
+    padding: 1rem;
+}
+
+.field {
+    margin-bottom: 1.5rem;
+}
+
+.field label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: #495057;
+}
+
+h4 {
+    color: #1e88e5;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #e0e0e0;
+}
+
+.location-input {
+    background-color: #f8f9fa;
+}
+
+/* PrimeNG Custom Styles */
+:host ::ng-deep {
+    .p-dialog {
+        .p-dialog-header {
+            background: #f8f9fa;
+            padding: 1.5rem;
+        }
+
+        .p-dialog-content {
+            padding: 0 1.5rem 1.5rem 1.5rem;
+        }
+
+        .p-dialog-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--surface-border);
+        }
+    }
+
+    .p-dropdown, .p-multiselect {
+        width: 100%;
+    }
+
+    .p-inputgroup-addon {
+        background: #e3f2fd;
+        border-color: #90caf9;
+        color: #1e88e5;
+    }
+
+    .p-calendar {
+        width: 100%;
+    }
+
+    .p-chip {
+        background: #e3f2fd;
+        color: #1e88e5;
+        border-radius: 16px;
+        padding: 0.25rem 0.75rem;
+        margin: 0.25rem;
+    }
+
+    .pi-check-circle {
+        color: #22c55e;
+        font-size: 1.2rem;
+    }
+
+    .pi-times-circle {
+        color: #dc3545;
+        font-size: 1.2rem;
+    }
+
+    .p-datatable {
+        .p-datatable-header {
+            background: transparent;
+            border: none;
+            padding: 0;
+        }
+
+        .p-datatable-thead > tr > th {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 0.75rem 1rem;
+            font-weight: 600;
+        }
+
+        .p-datatable-tbody > tr {
+            transition: background-color 0.2s;
+
+            &:hover {
+                background: #f8f9fa;
+            }
+
+            > td {
+                padding: 0.5rem 1rem;
+                border: 1px solid #dee2e6;
+            }
+        }
+    }
+
+    .p-button {
+        &.p-button-rounded {
+            width: 2.5rem;
+            height: 2.5rem;
+        }
+
+        &.p-button-success {
+            margin-right: 0.5rem;
+        }
+    }
+
+    .p-button.p-button-text {
+        padding: 0.5rem;
+    }
+
+    .p-button.p-button-text:enabled:hover {
+        background: rgba(var(--primary-color-rgb), 0.04);
+    }
+
+    .p-toast {
+        .p-toast-message {
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,.1);
+        }
+    }
+
+    .p-confirm-dialog {
+        .p-dialog-content {
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .p-confirm-dialog-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: #ff9800;
+        }
+    }
+}
+
+/* Responsive Design */
+@media screen and (max-width: 768px) {
+    .container-fluid {
+        padding: 0.5rem;
+    }
+
+    .card {
+        padding: 1rem;
+    }
+
+    .booking-form {
+        padding: 0;
+    }
+
+    :host ::ng-deep .p-dialog {
+        width: 90vw !important;
+    }
+
+    .grid > div[class*="col-"] {
+        padding: 0.5rem;
+    }
+
+    h4 {
+        font-size: 1.1rem;
+        margin-bottom: 1rem;
+    }
+
+    .search-container {
+        max-width: 100%;
+        margin-bottom: 1rem;
+    }
+}
+
+/* Table responsive styles */
+:host ::ng-deep {
+    .p-datatable-responsive .p-datatable-tbody > tr > td {
+        word-break: break-word;
+    }
+
+    .p-datatable .p-datatable-thead > tr > th {
+        white-space: nowrap;
+    }
+
+    @media screen and (max-width: 768px) {
+        .p-datatable-responsive .p-datatable-thead > tr > th,
+        .p-datatable-responsive .p-datatable-tfoot > tr > td {
+            display: none !important;
+        }
+
+        .p-datatable-responsive .p-datatable-tbody > tr > td {
+            text-align: left;
+            display: block;
+            width: 100%;
+            float: left;
+            clear: left;
+            border: 0 none;
+            padding: 0.5rem 1rem;
+
+            &:before {
+                content: attr(data-label);
+                float: left;
+                margin-right: 1rem;
+                font-weight: bold;
+            }
+
+            .p-column-title {
+                padding: 0.4rem;
+                min-width: 30%;
+                display: inline-block;
+                margin: -0.4em 1em -0.4em -0.4rem;
+                font-weight: bold;
+            }
+        }
+    }
+}

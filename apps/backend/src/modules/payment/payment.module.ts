@@ -10,6 +10,6 @@ import { Payment } from './payment';
 @Module({
     imports: [TypeOrmModule.forFeature([Payment])],
     providers: [PaymentService],
-    controllers: [PaymentController],
+    controllers: [PaymentController ],
 })
 export class PaymentModule {}

@@ -11,6 +11,6 @@ export class PaymentComponent {
   constructor(private paymentService: PaymentService) {}
 
   pay() {
-    this.paymentService.createCheckoutSession(this.amount);
+    this.paymentService.createCheckoutSession({amount: this.amount, customerEmail: 'mehrankhan108@hotmail.com'});
   }
 }

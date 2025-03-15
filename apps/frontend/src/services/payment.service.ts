@@ -12,10 +12,10 @@ export class PaymentService {
   constructor(private http: HttpClient) {}
 
   // ✅ Create Stripe Checkout Session and Redirect
-  async createCheckoutSession(amount: number) {
+  async createCheckoutSession(session: any) {
     const stripe = await this.stripePromise;
 
-    this.http.post<{ sessionId: string }>(`${this.backendUrl}/create-checkout-session`, { amount })
+    this.http.post<{ sessionId: string }>(`${this.backendUrl}/create-checkout-session`, session)
       .subscribe(async (response) => {
         if (response.sessionId) {
           stripe?.redirectToCheckout({ sessionId: response.sessionId });

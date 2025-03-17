@@ -21,10 +21,34 @@
     max-width: 300px;
     margin-right: 1rem;
 }
-
+.p-button {
+    background-color:  #1883bb;
+}
+.p-button:hover {
+    background-color:  #126e9f;
+}
 .search-container input {
     width: 100%;
     min-width: 250px;
+}
+
+/* Action buttons styling */
+.action-buttons {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.action-buttons .p-button {
+    margin: 0;
+    padding: 0.5rem;
+    width: 2.5rem;
+    height: 2.5rem;
+}
+
+.action-buttons .p-button-icon {
+    font-size: 1rem;
 }
 
 /* Location Styles */
@@ -262,6 +286,11 @@ h4 {
     #map {
         height: 300px !important;
     }
+
+    .action-buttons {
+        flex-direction: row;
+        justify-content: flex-start;
+    }
 }
 
 /* Table responsive styles */
@@ -288,21 +317,15 @@ h4 {
             clear: left;
             border: 0 none;
             padding: 0.5rem 1rem;
+        }
 
-            &:before {
-                content: attr(data-label);
-                float: left;
-                margin-right: 1rem;
-                font-weight: bold;
-            }
+        .p-datatable-responsive .p-datatable-tbody > tr > td:last-child {
+            border-bottom: 1px solid var(--surface-border);
+        }
 
-            .p-column-title {
-                padding: 0.4rem;
-                min-width: 30%;
-                display: inline-block;
-                margin: -0.4em 1em -0.4em -0.4rem;
-                font-weight: bold;
-            }
+        .action-buttons {
+            justify-content: flex-start;
+            padding: 0.5rem 0;
         }
     }
 }

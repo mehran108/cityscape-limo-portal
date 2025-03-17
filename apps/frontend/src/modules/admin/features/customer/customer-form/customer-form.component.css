@@ -1,0 +1,236 @@
+.customer-form {
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 0.75rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+   
+  }
+  
+  .customer-form::-webkit-scrollbar {
+    width: 6px;
+  }
+  
+  .customer-form::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+  }
+  
+  .customer-form::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+  }
+  
+  .customer-form::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+  }
+  
+  .form-section {
+    background: #fff;
+    padding: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+  
+  .section-title {
+    font-size: 1rem;
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 2px solid #3498db;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  
+  .field-row {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+  }
+  
+  .field {
+    flex: 1;
+    min-width: 180px;
+  }
+  
+  .field.full-width {
+    flex: 0 0 100%;
+  }
+  
+  .label-with-icon {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-bottom: 0.35rem;
+    color: #34495e;
+    font-weight: 500;
+    font-size: 0.85rem;
+  }
+  
+  .label-with-icon i {
+    font-size: 0.85rem;
+    color: #3498db;
+  }
+  
+  .p-inputtext {
+    width: 100%;
+    padding: 0.45rem 0.6rem;
+    border-radius: 4px;
+    border: 1px solid #e0e0e0;
+    transition: all 0.2s ease;
+    font-size: 0.9rem;
+    height: 36px;
+  }
+  
+  .p-inputtext:focus {
+    border-color: #3498db;
+    box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.15);
+  }
+  
+  .p-inputtext:hover {
+    border-color: #3498db;
+  }
+  
+  .p-error {
+    color: #e74c3c;
+    font-size: 0.75rem;
+    margin-top: 0.2rem;
+  }
+  
+  .p-button {
+    padding: 0.45rem 1rem;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+    height: 36px;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+  
+  .p-button-primary {
+    background: #3498db;
+    border-color: #3498db;
+  }
+  
+  .p-button-primary:hover {
+    background: #2980b9;
+    border-color: #2980b9;
+    transform: translateY(-1px);
+  }
+  
+  .p-button-text {
+    color: #7f8c8d;
+  }
+  
+  .p-button-text:hover {
+    background: rgba(127, 140, 141, 0.1);
+  }
+  
+  .actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+  textarea {
+    width: 100%;
+    max-width: 435px;
+    height: auto;
+    min-height: 144px;
+    padding: 10px;
+    font-size: 16px;
+    font-family: Arial, sans-serif;
+    border: 2px solid #137abe;
+    border-radius: 6px;
+    outline: none;
+    resize: vertical;
+}
+  
+  
+  textarea:focus {
+    border-color: #007bff; /* Change border color on focus */
+    box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+  }
+  
+  
+  /* :host ::ng-deep p-inputtextarea {
+    min-height: 120px !important;
+    height: auto !important;
+    resize: vertical !important;
+    line-height: 1.6 !important;
+    font-size: 0.95rem !important;
+    font-family: inherit !important;
+    padding: 0.85rem !important;
+    max-height: 250px !important;
+    background-color: #fafbfc !important;
+    border: 1px solid #e0e0e0 !important;
+    border-radius: 6px !important;
+    transition: all 0.2s ease !important;
+    width: 100% !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+  }
+  
+  :host ::ng-deep .p-inputtextarea:focus {
+    background-color: #ffffff !important;
+    border-color: #3498db !important;
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.15) !important;
+    outline: none !important;
+  }
+  
+  :host ::ng-deep .p-inputtextarea:hover {
+    border-color: #3498db !important;
+    background-color: #ffffff !important;
+  }
+  
+  :host ::ng-deep .p-inputtextarea::placeholder {
+    color: #95a5a6 !important;
+    font-size: 0.9rem !important;
+  } */
+  
+  .location-row {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  
+  .location-field {
+    flex: 1;
+  }
+  
+  .map-container {
+    display: flex;
+    gap: 1rem;
+  }
+  
+  .map-field {
+    flex: 1;
+    min-height: 300px;
+  }
+  
+  /* Responsive adjustments */
+  @media screen and (max-width: 768px) {
+    .customer-form {
+      padding: 0.5rem;
+    }
+    
+    .field-row {
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    
+    .field {
+      min-width: 100%;
+    }
+    
+    textarea.p-inputtextarea {
+      min-height: 120px;
+    }
+    
+    .actions {
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    
+    .p-button {
+      width: 100%;
+    }
+  }
+  

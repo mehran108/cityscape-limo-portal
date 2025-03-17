@@ -8,7 +8,7 @@
         <div class="d-flex justify-content-between align-items-center mb-3">
             <div class="search-container">
                 <span class="p-input-icon-left">
-                    <i class="pi pi-search"></i>
+                    <!-- <i class="pi pi-search"></i> -->
                     <input type="text" pInputText placeholder="Search customers..." 
                            (input)="onGlobalFilter(dt, $event)" />
                 </span>
@@ -18,31 +18,29 @@
 
         <div class="table-container">
             <p-table #dt [value]="customers" [rows]="10" [paginator]="true" [responsive]="true"
-                    [globalFilterFields]="['firstName', 'lastName', 'email', 'phone', 'address', 'pickupLocation', 'destination']"
+                    [globalFilterFields]="['firstName', 'lastName', 'email', 'phone', 'address']"
                     styleClass="p-datatable-striped p-datatable-sm" [tableStyle]="{'min-width': '50rem'}">
                 <ng-template pTemplate="header">
                     <tr>
-                        <th pSortableColumn="id" style="width: 5%">ID <p-sortIcon field="id"></p-sortIcon></th>
-                        <th pSortableColumn="firstName" style="width: 10%">First Name <p-sortIcon field="firstName"></p-sortIcon></th>
-                        <th pSortableColumn="lastName" style="width: 10%">Last Name <p-sortIcon field="lastName"></p-sortIcon></th>
-                        <th pSortableColumn="email" style="width: 15%">Email <p-sortIcon field="email"></p-sortIcon></th>
-                        <th pSortableColumn="phone" style="width: 10%">Phone <p-sortIcon field="phone"></p-sortIcon></th>
-                        <th pSortableColumn="address" style="width: 15%">Address <p-sortIcon field="address"></p-sortIcon></th>
-                        <th pSortableColumn="pickupLocation" style="width: 15%">Pickup <p-sortIcon field="pickupLocation"></p-sortIcon></th>
-                        <th pSortableColumn="destination" style="width: 15%">Destination <p-sortIcon field="destination"></p-sortIcon></th>
-                        <th style="width: 5%">Actions</th>
+                        <th pSortableColumn="id" >ID <p-sortIcon field="id"></p-sortIcon></th>
+                        <th pSortableColumn="firstName">First Name <p-sortIcon field="firstName"></p-sortIcon></th>
+                        <th pSortableColumn="lastName" >Last Name <p-sortIcon field="lastName"></p-sortIcon></th>
+                        <th pSortableColumn="email" >Email <p-sortIcon field="email"></p-sortIcon></th>
+                        <th pSortableColumn="phone" >Phone <p-sortIcon field="phone"></p-sortIcon></th>
+                        <th pSortableColumn="address" >Address <p-sortIcon field="address"></p-sortIcon></th>
+                        <th style="width: 8%">Actions</th>
                     </tr>
                 </ng-template>
                 <ng-template pTemplate="body" let-customer>
                     <tr>
                         <td>{{customer.id}}</td>
-                        <td>{{customer.firstName}}</td>
-                        <td>{{customer.lastName}}</td>
-                        <td>{{customer.email}}</td>
-                        <td>{{customer.phone}}</td>
-                        <td>{{customer.address}}</td>
+                        <td class="text-truncate" style="max-width: 150px;" pTooltip="{{customer.firstName}}">{{customer.firstName}}</td>
+                        <td class="text-truncate" style="max-width: 150px;" pTooltip="{{customer.lastName}}">{{customer.lastName}}</td>
+                        <td class="text-truncate" style="max-width: 200px;" pTooltip="{{customer.email}}">{{customer.email}}</td>
+                        <td class="text-truncate" style="max-width: 120px;" pTooltip="{{customer.phone}}">{{customer.phone}}</td>
+                        <td class="text-truncate" style="max-width: 200px;" pTooltip="{{customer.address}}">{{customer.address}}</td>
                         <td>
-                            <div class="flex gap-2 justify-content-center">
+                            <div class="action-buttons">
                                 <button pButton pRipple type="button" icon="pi pi-pencil" 
                                         class="p-button-rounded p-button-text p-button-success"
                                         pTooltip="Edit customer"

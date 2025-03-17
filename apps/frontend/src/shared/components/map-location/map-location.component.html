@@ -1,40 +1,64 @@
 <div class="map-container">
-  <h2>Select Pickup & Destination</h2>
   <div class="row">
-    <div class="col-md-6">
-      <!-- Pickup Location with PrimeNG Autocomplete -->
-      <label for="pickup">Pickup Location:</label>
-      <p-autoComplete
-        [(ngModel)]="pickupQuery"
-        [suggestions]="pickupSuggestions"
-        (completeMethod)="fetchAddressSuggestions($event, 'pickup')"
-        (onSelect)="selectAddress($event.value, 'pickup')"
-        field="display_name"
-        placeholder="Enter pickup location"
-      >
-      </p-autoComplete>
+    <!-- Left Column - Location Fields -->
+    <div class="col-md-6 location-column">
+      <div class="location-field">
+        <div class="label-with-icon">
+          <i class="pi pi-map-marker"></i>
+          <label for="pickup">Pickup Location*</label>
+        </div>
+        <p-autoComplete
+          id="pickup"
+          [(ngModel)]="pickupQuery"
+          [suggestions]="pickupSuggestions"
+          (completeMethod)="fetchAddressSuggestions($event, 'pickup')"
+          (onSelect)="selectAddress($event.value, 'pickup')"
+          field="display_name"
+          [style]="{'width':'100%'}"
+          [inputStyle]="{'width':'100%'}"
+          placeholder="Enter pickup location"
+        >
+        </p-autoComplete>
+      </div>
 
-      <!-- Destination Location with PrimeNG Autocomplete -->
-      <label for="destination">Destination Location:</label>
-      <p-autoComplete
-        [(ngModel)]="destinationQuery"
-        [suggestions]="destinationSuggestions"
-        (completeMethod)="fetchAddressSuggestions($event, 'destination')"
-        (onSelect)="selectAddress($event.value, 'destination')"
-        field="display_name"
-        placeholder="Enter destination"
-      >
-      </p-autoComplete>
-
-      <!-- Display Distance & Travel Time -->
-      <div *ngIf="distance && travelTime" class="travel-info">
-        <p><b>Distance:</b> {{ distance }}</p>
-        <p><b>Estimated Travel Time:</b> {{ travelTime }}</p>
+      <div class="location-field">
+        <div class="label-with-icon">
+          <i class="pi pi-map-marker"></i>
+          <label for="destination">Drop Location*</label>
+        </div>
+        <p-autoComplete
+          id="destination"
+          [(ngModel)]="destinationQuery"
+          [suggestions]="destinationSuggestions"
+          (completeMethod)="fetchAddressSuggestions($event, 'destination')"
+          (onSelect)="selectAddress($event.value, 'destination')"
+          field="display_name"
+          [style]="{'width':'100%'}"
+          [inputStyle]="{'width':'100%'}"
+          placeholder="Enter drop location"
+        >
+        </p-autoComplete>
       </div>
     </div>
-    <div class="col-md-6">
-      <!-- OpenLayers Map -->
-      <!-- <div id="map"></div> -->
+
+    <!-- Right Column - Map and Info -->
+    <div class="col-md-6 map-column">
+      <!-- Map Section -->
+      <div class="map-section">
+        <div id="map"></div>
+      </div>
+
+      <!-- Travel Info -->
+      <div *ngIf="distance && travelTime" class="travel-info">
+        <div class="info-item">
+          <i class="pi pi-arrows-h"></i>
+          <span><b>Distance:</b> {{ distance }}</span>
+        </div>
+        <div class="info-item">
+          <i class="pi pi-clock"></i>
+          <span><b>Estimated Time:</b> {{ travelTime }}</span>
+        </div>
+      </div>
     </div>
   </div>
 </div>

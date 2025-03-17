@@ -3,15 +3,17 @@
     <p-confirmDialog [style]="{width: '450px'}"></p-confirmDialog>
 
     <div class="card">
+        <!-- <button routerLink="/booking-form" pButton pRipple label="New" icon="pi pi-plus" class="p-button-success"></button> -->
         <div class="d-flex justify-content-between align-items-center mb-3">
             <div class="search-container">
                 <span class="p-input-icon-left">
-                    <i class="pi pi-search"></i>
+                    <!-- <i class="pi pi-search"></i> -->
                     <input type="text" pInputText placeholder="Search bookings..." 
                            (input)="onGlobalFilter(dt, $event)" />
                 </span>
             </div>
-            <button pButton pRipple label="New Booking" icon="pi pi-plus" class="p-button-success" (click)="openNew()"></button>
+            <button routerLink="/booking-form" pButton pRipple label="New" icon="pi pi-plus" class="p-button-success"></button>
+            <!-- <button pButton pRipple label="New Booking" icon="pi pi-plus" class="p-button-success" (click)="openNew()"></button> -->
         </div>
 
         <div class="table-container">

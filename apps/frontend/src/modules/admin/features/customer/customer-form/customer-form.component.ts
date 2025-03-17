@@ -1,6 +1,9 @@
 /* eslint-disable @angular-eslint/prefer-standalone */
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Router, ActivatedRoute } from '@angular/router';
+import { MessageService } from 'primeng/api';
+import { ApiService } from 'apps/frontend/src/services/api.service';
 
 @Component({
   selector: 'app-customer-form',
@@ -9,16 +12,33 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
   styleUrls: ['./customer-form.component.css']
 })
 export class CustomerFormComponent implements OnInit {
-addCustomer() {
-throw new Error('Method not implemented.');
-}
   customerForm!: FormGroup;
   editMode = false;
-  constructor(public fb: FormBuilder) { }
+  isSubmitting = false;
+  customerId: number | null = null;
+
+  constructor(
+    private fb: FormBuilder,
+    private messageService: MessageService,
+    private router: Router,
+    private route: ActivatedRoute,
+    private apiService: ApiService
+  ) { }
 
   ngOnInit() {
     this.customerForm = this.createForm();
+    
+    // Get the navigation state from history
+    const state = history.state;
+    
+    if (state && state.isEdit && state.customer) {
+      console.log('Edit mode detected:', state.customer); // Debug log
+      this.editMode = true;
+      this.customerId = state.customer.id;
+      this.populateForm(state.customer);
+    }
   }
+
   private createForm(): FormGroup {
     return this.fb.group({
       firstName: ['', Validators.required],
@@ -26,24 +46,82 @@ throw new Error('Method not implemented.');
       email: ['', [Validators.required, Validators.email]],
       phone: ['', Validators.required],
       address: ['', Validators.required],
-      pickupLocation: ['', Validators.required],
-      pickupLatLng: [null],
-      destination: ['', Validators.required],
-      destinationLatLng: [null]
+      // pickupLocation: [''],
+      // pickupLatLng: [null],
+      // destination: [''],
+      // destinationLatLng: [null]
     });
   }
-  editCustomer(customer: any) {
-    this.editMode = true;
-    this.customerForm.patchValue({
-      firstName: customer.firstName,
-      lastName: customer.lastName,
-      email: customer.email,
-      phone: customer.phone,
-      address: customer.address,
-      pickupLocation: customer.pickupLocation,
-      pickupLatLng: customer.pickupLatLng,
-      destination: customer.destination,
-      destinationLatLng: customer.destinationLatLng
-    });
+
+  private populateForm(customer: any) {
+    console.log('Populating form with:', customer); // Debug log
+    
+    // If we already have firstName and lastName, use them directly
+    if (customer.firstName && customer.lastName) {
+      this.customerForm.patchValue({
+        firstName: customer.firstName,
+        lastName: customer.lastName,
+        email: customer.email,
+        phone: customer.phone,
+        address: customer.address
+      });
+    } else {
+      // Otherwise split the name
+      const nameParts = customer.name.split(' ');
+      const firstName = nameParts[0] || '';
+      const lastName = nameParts.slice(1).join(' ') || '';
+
+      this.customerForm.patchValue({
+        firstName: firstName,
+        lastName: lastName,
+        email: customer.email,
+        phone: customer.phone,
+        address: customer.address
+      });
+    }
+  }
+
+  addCustomer() {
+    if (this.customerForm.valid) {
+      this.isSubmitting = true;
+      const formData = this.customerForm.value;
+      const customerData = {
+        name: `${formData.firstName} ${formData.lastName}`.trim(),
+        email: formData.email,
+        phone: formData.phone,
+        address: formData.address
+      };
+      
+      const operation = this.editMode && this.customerId
+        ? this.apiService.updateCustomerProfile(this.customerId.toString(), customerData)
+        : this.apiService.createCustomer(customerData);
+
+      operation.subscribe({
+        next: (response: any) => {
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: this.editMode ? 'Customer updated successfully' : 'Customer saved successfully'
+          });
+          this.customerForm.reset();
+          this.router.navigate(['/customers']);
+        },
+        error: (error: any) => {
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: this.editMode ? 'Failed to update customer' : 'Failed to save customer'
+          });
+        },
+        complete: () => {
+          this.isSubmitting = false;
+        }
+      });
+    }
+  }
+
+  cancel() {
+    this.router.navigate(['/customers']);
   }
 }
+

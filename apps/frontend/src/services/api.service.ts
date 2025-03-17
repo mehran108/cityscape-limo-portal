@@ -39,6 +39,12 @@ export class ApiService {
   // ─────────────────────────────────────────────────────
   // CUSTOMER MANAGEMENT ENDPOINTS
   // ─────────────────────────────────────────────────────
+  
+  createCustomer(customerData: any): Observable<any> {
+    return this.http.post(`${this.BASE_URL}/customers`, customerData)
+      .pipe(catchError(this.handleError));
+  }
+
   getCustomers(): Observable<any> {
     return this.http.get(`${this.BASE_URL}/customers`)
       .pipe(catchError(this.handleError));

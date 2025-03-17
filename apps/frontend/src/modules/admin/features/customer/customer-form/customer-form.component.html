@@ -1,114 +1,95 @@
 <!-- eslint-disable @angular-eslint/template/elements-content -->
-<form [formGroup]="customerForm" class="customer-form">
-  <div class="grid">
+<div class="customer-form">
+  <form [formGroup]="customerForm">
     <!-- Personal Information Section -->
-    <div class="col-12">
-      <h4>Personal Information</h4>
-      <div class="p-fluid grid">
-        <div class="field col-12 md:col-6">
-          <label for="firstName">First Name*</label>
-          <input pInputText id="firstName" formControlName="firstName" />
-          <small
-            class="p-error"
-            *ngIf="
-              customerForm.get('firstName')?.invalid &&
-              customerForm.get('firstName')?.touched
-            "
-          >
+    <div class="form-section">
+      <h3 class="section-title">Personal Information</h3>
+      
+      <!-- Name Fields Row -->
+      <div class="field-row">
+        <div class="field">
+          <div class="label-with-icon">
+            <i class="pi pi-user"></i>
+            <label for="firstName">First Name*</label>
+          </div>
+          <input pInputText id="firstName" formControlName="firstName" placeholder="Enter first name" />
+          <small class="p-error" *ngIf="customerForm.get('firstName')?.invalid && customerForm.get('firstName')?.touched">
             First name is required.
           </small>
         </div>
 
-        <div class="field col-12 md:col-6">
-          <label for="lastName">Last Name*</label>
-          <input pInputText id="lastName" formControlName="lastName" />
-          <small
-            class="p-error"
-            *ngIf="
-              customerForm.get('lastName')?.invalid &&
-              customerForm.get('lastName')?.touched
-            "
-          >
+        <div class="field">
+          <div class="label-with-icon">
+            <i class="pi pi-user"></i>
+            <label for="lastName">Last Name*</label>
+          </div>
+          <input pInputText id="lastName" formControlName="lastName" placeholder="Enter last name" />
+          <small class="p-error" *ngIf="customerForm.get('lastName')?.invalid && customerForm.get('lastName')?.touched">
             Last name is required.
           </small>
         </div>
+      </div>
 
-        <div class="field col-12 md:col-6">
-          <label for="email">Email*</label>
-          <input pInputText id="email" formControlName="email" type="email" />
-          <small
-            class="p-error"
-            *ngIf="
-              customerForm.get('email')?.invalid &&
-              customerForm.get('email')?.touched
-            "
-          >
-            Valid email is required.
+      <!-- Contact Fields Row -->
+      <div class="field-row">
+        <div class="field">
+          <div class="label-with-icon">
+            <i class="pi pi-phone"></i>
+            <label for="phone">Phone*</label>
+          </div>
+          <input pInputText id="phone" formControlName="phone" placeholder="Enter phone number" />
+          <small class="p-error" *ngIf="customerForm.get('phone')?.invalid && customerForm.get('phone')?.touched">
+            Phone number is required.
           </small>
         </div>
 
-        <div class="field col-12 md:col-6">
-          <label for="phone">Phone*</label>
-          <input pInputText id="phone" formControlName="phone" />
-          <small
-            class="p-error"
-            *ngIf="
-              customerForm.get('phone')?.invalid &&
-              customerForm.get('phone')?.touched
-            "
-          >
-            Phone number is required.
+        <div class="field">
+          <div class="label-with-icon">
+            <i class="pi pi-envelope"></i>
+            <label for="email">Email*</label>
+          </div>
+          <input pInputText id="email" formControlName="email" type="email" placeholder="Enter email address" />
+          <small class="p-error" *ngIf="customerForm.get('email')?.invalid && customerForm.get('email')?.touched">
+            Valid email is required.
           </small>
         </div>
       </div>
     </div>
 
     <!-- Address Section -->
-    <div class="col-12">
-      <h4>Address Information</h4>
-      <div class="p-fluid grid">
-        <div class="field col-12">
-          <label for="address">Address*</label>
-          <textarea
-            pInputTextarea
-            id="address"
-            formControlName="address"
-            rows="3"
-          ></textarea>
-          <small
-            class="p-error"
-            *ngIf="
-              customerForm.get('address')?.invalid &&
-              customerForm.get('address')?.touched
-            "
-          >
+     <div class="form-section">
+      <h3 class="section-title">Address Information</h3>
+      <div class="field-row">
+        <div class="field full-width">
+          <div class="label-with-icon">
+            <i class="pi pi-home"></i>
+            <label for="address">Address*</label>
+          </div>
+          <textarea pInputTextarea id="address" formControlName="address" rows="3" placeholder="Enter complete address"></textarea>
+          <small class="p-error" *ngIf="customerForm.get('address')?.invalid && customerForm.get('address')?.touched">
             Address is required.
           </small>
         </div>
       </div>
-    </div>
+    </div> 
 
     <!-- Location Section -->
-    <div class="col-12">
-      <h4>Preferred Locations</h4>
+    <!-- <div class="form-section">
+      <h3 class="section-title">Preferred Locations</h3>
       <app-map-location></app-map-location>
-    </div>
-  </div>
-</form>
+    </div> -->
 
-<button
-  pButton
-  pRipple
-  label="Cancel"
-  icon="pi pi-times"
-  class="p-button-text"
-></button>
-<button
-  pButton
-  pRipple
-  [label]="editMode ? 'Update' : 'Save'"
-  icon="pi pi-check"
-  class="p-button-primary"
-  (click)="addCustomer()"
-  [disabled]="!customerForm.valid"
-></button>
+    <!-- Action Buttons -->
+    <div class="actions">
+      <button pButton pRipple type="button" label="Cancel" icon="pi pi-times" 
+              class="p-button-text" (click)="cancel()"></button>
+      <button pButton pRipple type="submit" [label]="editMode ? 'Update' : 'Save'" 
+              icon="pi pi-check" class="p-button-primary" 
+              (click)="addCustomer()" 
+              [disabled]="!customerForm.valid"></button>
+    </div>
+  </form>
+</div>
+
+<!-- Toast for messages -->
+<p-toast></p-toast>

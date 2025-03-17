@@ -5,17 +5,19 @@ import { ApiService } from 'apps/frontend/src/services/api.service';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { Table } from 'primeng/table';
 import { Subscription } from 'rxjs';
+import { Router } from '@angular/router';
 
 interface Customer {
   id: number;
-  firstName: string;
-  lastName: string;
+  name: string;
+  firstName?: string;
+  lastName?: string;
   email: string;
   phone: string;
   address: string;
-  pickupLocation: string;
+  pickupLocation?: string;
   pickupLatLng?: any;
-  destination: string;
+  destination?: string;
   destinationLatLng?: any;
   createdAt: Date;
 }
@@ -38,15 +40,23 @@ export class CustomerComponent implements OnInit, OnDestroy {
   constructor(
     private confirmationService: ConfirmationService,
     private messageService: MessageService,
-    public apiService: ApiService
+    public apiService: ApiService,
+    private router: Router
   ) {}
   ngOnInit(): void {
       this.getCustomers();
   }
   getCustomers() {
     this.apiService.getCustomers().subscribe(res => {
-      this.customers = res;
-    })
+      this.customers = res.map((customer: Customer) => {
+        const nameParts = customer.name.split(' ');
+        return {
+          ...customer,
+          firstName: nameParts[0] || '',
+          lastName: nameParts.slice(1).join(' ') || ''
+        };
+      });
+    });
   }
   ngOnDestroy() {
     this.subscription.unsubscribe();
@@ -56,19 +66,29 @@ export class CustomerComponent implements OnInit, OnDestroy {
     this.customerDialog = true;
   }
 
-
-
   deleteCustomer(customer: Customer) {
     this.confirmationService.confirm({
       message: 'Are you sure you want to delete this customer?',
       header: 'Confirm Delete',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.customers = this.customers.filter(c => c.id !== customer.id);
-        this.messageService.add({
-          severity: 'success',
-          summary: 'Success',
-          detail: 'Customer deleted successfully'
+        this.apiService.deleteCustomerAccount(customer.id.toString()).subscribe({
+          next: () => {
+            // Remove from local array
+            this.customers = this.customers.filter(c => c.id !== customer.id);
+            this.messageService.add({
+              severity: 'success',
+              summary: 'Success',
+              detail: 'Customer deleted successfully'
+            });
+          },
+          error: (error) => {
+            this.messageService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: 'Failed to delete customer'
+            });
+          }
         });
       }
     });
@@ -78,7 +98,25 @@ export class CustomerComponent implements OnInit, OnDestroy {
     console.log('here');
   }
   editCustomer(customer: Customer) {
-    console.log('here');
+    console.log('Editing customer:', customer); // Debug log
+    
+    // Create a clean customer data object with all required fields
+    const customerData = {
+      id: customer.id,
+      name: customer.name,
+      firstName: customer.firstName,
+      lastName: customer.lastName,
+      email: customer.email,
+      phone: customer.phone,
+      address: customer.address
+    };
+    
+    this.router.navigate(['/customer-form'], { 
+      state: { 
+        customer: customerData, 
+        isEdit: true 
+      }
+    });
   }
   onGlobalFilter(table: Table, event: Event) {
     const filterValue = (event.target as HTMLInputElement).value;

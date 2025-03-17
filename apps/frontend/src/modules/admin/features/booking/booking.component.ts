@@ -109,16 +109,16 @@ export class BookingComponent implements OnInit {
     table.filterGlobal(searchTerm, 'contains');
   }
 
-  openNew() {
-    this.editMode = false;
-    this.selectedBooking = null;
-    this.bookingForm.reset();
-    this.bookingForm.patchValue({
-      scheduledDateTime: new Date(),
-      features: []
-    });
-    this.bookingDialog = true;
-  }
+  // openNew() {
+  //   this.editMode = false;
+  //   this.selectedBooking = null;
+  //   this.bookingForm.reset();
+  //   this.bookingForm.patchValue({
+  //     scheduledDateTime: new Date(),
+  //     features: []
+  //   });
+  //   this.bookingDialog = true;
+  // }
 
   editBooking(booking: Booking) {
     this.editMode = true;

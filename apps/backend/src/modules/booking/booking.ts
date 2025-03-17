@@ -18,11 +18,17 @@ export class Booking {
   scheduledDate: Date;
 
   @Column()
+  scheduledTime: Date;
+
+  @Column()
   vehicleType: string;
 
   @Column()
   tripType: string;
 
+  @Column()
+  vehicleAddons: string;
+  
   @Column({ nullable: false, default: false })
   isChildPresent: boolean;
 
@@ -30,8 +36,5 @@ export class Booking {
   extraChildSeat: boolean;
 
   @Column({ nullable: false, default: 0 })
-  luggageQuantity: number;
-
-  @Column({ nullable: false, default: '' })
-  luggageSize: string;
+  luggageDetails: string;
 }

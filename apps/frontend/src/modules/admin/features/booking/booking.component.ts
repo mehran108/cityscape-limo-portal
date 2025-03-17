@@ -1,6 +1,8 @@
+/* eslint-disable @nx/enforce-module-boundaries */
 /* eslint-disable @angular-eslint/prefer-standalone */
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ApiService } from 'apps/frontend/src/services/api.service';
 import { ConfirmationService, MessageService } from 'primeng/api';
 
 interface Booking {
@@ -26,23 +28,7 @@ interface Booking {
   styleUrl: './booking.component.css'
 })
 export class BookingComponent implements OnInit {
-  bookings: Booking[] = [
-    {
-      id: 1,
-      customerName: 'Mashood Altaf',
-      vehicleType: 'Sedan',
-      features: ['Wi-Fi', 'Mini-Bar'],
-      tripType: 'Single Trip',
-      hasChild: true,
-      childSeat: true,
-      luggageDetails: '2 Large, 1 Small',
-      pickupLocation: 'Airport Terminal 1',
-      pickupLatLng: { lat: 40.7128, lng: -74.0060 },
-      destination: 'Downtown Hotel',
-      destinationLatLng: { lat: 40.7614, lng: -73.9776 },
-      scheduledDateTime: new Date('2024-03-20T10:00:00')
-    }
-  ];
+  bookings: Booking[] = [];
 
   bookingDialog = false;
   bookingForm: FormGroup;
@@ -73,15 +59,21 @@ export class BookingComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private confirmationService: ConfirmationService,
-    private messageService: MessageService
+    private messageService: MessageService,
+    private apiService: ApiService
   ) {
     this.bookingForm = this.createForm();
   }
 
   ngOnInit() {
+    this.getBookings();
     this.initializeLocationAutocomplete();
   }
-
+  getBookings() {
+    this.apiService.getBookings().subscribe(res => {
+      this.bookings = res;
+    })
+  }
   private createForm(): FormGroup {
     return this.fb.group({
       customerName: ['', Validators.required],

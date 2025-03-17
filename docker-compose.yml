@@ -2,7 +2,7 @@ version: '3.8'
 
 services:
   backend:
-    build: ./backend
+    build: ./apps/backend
     ports:
       - "3100:3100"
     environment:
@@ -28,7 +28,7 @@ services:
       - mysql
 
   frontend:
-    build: ./frontend
+    build: ./apps/frontend
     ports:
       - "4200:80"  # Running frontend on port 4200
     depends_on:

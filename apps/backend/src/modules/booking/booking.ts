@@ -1,5 +1,6 @@
 import { Entity, Column, PrimaryGeneratedColumn, ManyToOne } from 'typeorm';
 import { Customer } from '../customer/customer';
+
 @Entity()
 export class Booking {
   @PrimaryGeneratedColumn()

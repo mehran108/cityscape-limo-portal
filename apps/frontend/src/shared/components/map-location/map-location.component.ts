@@ -1,4 +1,4 @@
-import { Component, AfterViewInit } from '@angular/core';
+import { Component, AfterViewInit, Output, EventEmitter } from '@angular/core';
 import 'ol/ol.css';
 import { Map, View } from 'ol';
 import TileLayer from 'ol/layer/Tile';
@@ -21,6 +21,9 @@ import { CommonModule } from '@angular/common';
   styleUrls: ['./map-location.component.css']
 })
 export class MapLocationComponent implements AfterViewInit {
+  @Output() pickupLocationSelected = new EventEmitter<any>();
+  @Output() destinationSelected = new EventEmitter<any>();
+
   map!: Map;
   pickupLayer!: VectorLayer;
   destinationLayer!: VectorLayer;
@@ -99,8 +102,16 @@ export class MapLocationComponent implements AfterViewInit {
 
     if (type === 'pickup') {
       this.pickupCoords = lonLat;
+      this.pickupLocationSelected.emit({
+        display_name: address.display_name,
+        coordinates: lonLat
+      });
     } else {
       this.destinationCoords = lonLat;
+      this.destinationSelected.emit({
+        display_name: address.display_name,
+        coordinates: lonLat
+      });
     }
 
     // ✅ Calculate Distance & Time when both addresses are selected

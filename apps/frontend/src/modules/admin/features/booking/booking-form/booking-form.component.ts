@@ -317,12 +317,12 @@ export class BookingFormComponent implements OnInit {
                   message: `Booking ${this.editMode ? 'updated' : 'confirmed'} successfully! A confirmation email has been sent to ${this.customerEmail}`,
                   header: 'Booking Confirmed',
                   icon: 'pi pi-check-circle',
+                  acceptLabel: 'Back',
+                  rejectVisible: false,
                   accept: () => {
                     this.router.navigate(['/bookings']);
-                  },
-                  reject: () => {
-                    this.router.navigate(['/bookings']);
                   }
+                 
                 });
               },
               error: (error) => {

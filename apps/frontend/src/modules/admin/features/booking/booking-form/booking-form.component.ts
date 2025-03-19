@@ -248,23 +248,28 @@ export class BookingFormComponent implements OnInit {
   onSubmit(): void {
     // Validate required fields
     if (!this.validateRequiredFields()) {
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Validation Error',
+        detail: 'Please fill in all required fields before submitting.'
+      });
       return;
     }
 
     // Combine date and time
-    const scheduledDateTime = new Date();
+    let scheduledDateTime = new Date();
     if (this.scheduledDate && this.scheduledTime) {
-      scheduledDateTime.setFullYear(this.scheduledDate.getFullYear());
-      scheduledDateTime.setMonth(this.scheduledDate.getMonth());
-      scheduledDateTime.setDate(this.scheduledDate.getDate());
+      scheduledDateTime = new Date(this.scheduledDate);
       scheduledDateTime.setHours(this.scheduledTime.getHours());
       scheduledDateTime.setMinutes(this.scheduledTime.getMinutes());
+      scheduledDateTime.setSeconds(0);
+      scheduledDateTime.setMilliseconds(0);
     }
 
-    // Show confirmation dialog
+    // Show confirmation dialog with appropriate message for edit mode
     this.confirmationService.confirm({
-      message: 'Are you sure you want to confirm this booking?',
-      header: 'Confirm Booking',
+      message: `Are you sure you want to ${this.editMode ? 'update' : 'confirm'} this booking?`,
+      header: `${this.editMode ? 'Update' : 'Confirm'} Booking`,
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.submitBooking(scheduledDateTime);
@@ -273,7 +278,7 @@ export class BookingFormComponent implements OnInit {
         this.messageService.add({
           severity: 'info',
           summary: 'Cancelled',
-          detail: 'Booking confirmation cancelled'
+          detail: `Booking ${this.editMode ? 'update' : 'confirmation'} cancelled`
         });
       }
     });
@@ -294,11 +299,13 @@ export class BookingFormComponent implements OnInit {
 
     const missingFields = requiredFields.filter(field => !field.field);
     if (missingFields.length > 0) {
-      this.messageService.add({
-        severity: 'error',
-        summary: 'Validation Error',
-        detail: `Please fill in the following required fields: ${missingFields.map(f => f.name).join(', ')}`
-      });
+      if (!this.editMode) {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Validation Error',
+          detail: `Please fill in the following required fields: ${missingFields.map(f => f.name).join(', ')}`
+        });
+      }
       return false;
     }
     return true;
@@ -325,8 +332,8 @@ export class BookingFormComponent implements OnInit {
           const bookingData = {
             pickupLocation: this.pickupLocation,
             destination: this.destination,
-            scheduledDate: this.scheduledDate,
-            scheduledTime: this.scheduledTime,
+            scheduledDate: scheduledDateTime,
+            scheduledTime: scheduledDateTime,
             vehicleType: this.selectedVehicleType,
             tripType: this.selectedTripType,
             vehicleAddons: this.selectedFeatures.join(', '),
@@ -437,8 +444,14 @@ export class BookingFormComponent implements OnInit {
         this.childSeat = booking.extraChildSeat;
         this.luggageDetails = booking.luggageDetails;
 
-        // Wait for the view to be initialized
-        
+        // Validate all required fields for edit mode
+        if (!this.validateRequiredFields()) {
+          this.messageService.add({
+            severity: 'warn',
+            summary: 'Missing Information',
+            detail: 'Some required information is missing in this booking. Please review and update all required fields.'
+          });
+        }
 
         // Start at the first step
         this.activeIndex = 0;
@@ -452,5 +465,22 @@ export class BookingFormComponent implements OnInit {
         });
       }
     });
+  }
+
+  getFormattedDateTime(): string {
+    if (this.scheduledDate && this.scheduledTime) {
+      const date = new Date(this.scheduledDate);
+      date.setHours(this.scheduledTime.getHours());
+      date.setMinutes(this.scheduledTime.getMinutes());
+      return date.toLocaleString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true
+      });
+    }
+    return '';
   }
 } 

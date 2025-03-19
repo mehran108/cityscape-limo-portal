@@ -447,4 +447,139 @@ textarea {
         grid-template-columns: 1fr;
         gap: 1.5rem;
     }
+}
+
+/* Payment Dialog Styles */
+.payment-dialog-content {
+    padding: 1.5rem 0;
+}
+
+.success-message {
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+
+.success-message i {
+    display: block;
+    margin-bottom: 1rem;
+}
+
+.success-message p {
+    font-size: 1.1rem;
+    color: #4CAF50;
+    margin: 0;
+}
+
+.booking-link-section {
+    margin-bottom: 1.5rem;
+}
+
+.booking-link-section p {
+    margin-bottom: 0.5rem;
+    color: #666;
+}
+
+.link-container {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.link-container input {
+    flex: 1;
+    background-color: #f5f5f5;
+}
+
+.payment-section {
+    text-align: center;
+}
+
+.payment-section p {
+    margin-bottom: 1rem;
+    color: #666;
+}
+
+:host ::ng-deep {
+    .p-dialog .p-dialog-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .p-dialog .p-dialog-header h3 {
+        margin: 0;
+        font-size: 1.25rem;
+        color: #2c3e50;
+    }
+
+    .p-dialog .p-dialog-content {
+        padding: 0 1.5rem;
+    }
+
+    .p-dialog .p-dialog-footer {
+        padding: 1.5rem;
+        border-top: 1px solid #dee2e6;
+    }
+
+    .p-button.p-button-success {
+        background: #4CAF50;
+        border-color: #4CAF50;
+
+        &:hover {
+            background: #43A047;
+            border-color: #43A047;
+        }
+    }
+}
+
+.total-amount {
+    margin: 2rem 0;
+    padding: 1rem;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.total-amount h4 {
+    margin: 0;
+    color: #2c3e50;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.summary-actions {
+    display: flex;
+    justify-content: center;
+    margin-top: 2rem;
+}
+
+.summary-actions .p-button {
+    min-width: 200px;
+    justify-content: center;
+}
+
+.summary-actions .p-button.p-button-success {
+    background: #4CAF50;
+    border-color: #4CAF50;
+}
+
+.summary-actions .p-button.p-button-success:hover {
+    background: #43A047;
+    border-color: #43A047;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+@media (max-width: 768px) {
+    .total-amount {
+        margin: 1.5rem 0;
+        padding: 0.75rem;
+    }
+
+    .total-amount h4 {
+        font-size: 1.25rem;
+    }
+
+    .summary-actions .p-button {
+        min-width: 100%;
+    }
 } 

@@ -4,6 +4,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ApiService } from 'apps/frontend/src/services/api.service';
 import { ConfirmationService, MessageService } from 'primeng/api';
+import { Router } from '@angular/router';
 
 interface Booking {
   id: number;
@@ -19,6 +20,12 @@ interface Booking {
   destination: string;
   destinationLatLng?: { lat: number; lng: number };
   scheduledDateTime: Date;
+  customer?: {
+    id: number;
+    name: string;
+    email: string;
+    phone: string;
+  };
 }
 
 @Component({
@@ -60,7 +67,8 @@ export class BookingComponent implements OnInit {
     private fb: FormBuilder,
     private confirmationService: ConfirmationService,
     private messageService: MessageService,
-    private apiService: ApiService
+    private apiService: ApiService,
+    private router: Router
   ) {
     this.bookingForm = this.createForm();
   }
@@ -71,8 +79,14 @@ export class BookingComponent implements OnInit {
   }
   getBookings() {
     this.apiService.getBookings().subscribe(res => {
-      this.bookings = res;
-    })
+      this.bookings = res.map((booking: any) => ({
+        ...booking,
+        customerName: booking.customer?.name || 'N/A',
+        features: booking.vehicleAddons ? booking.vehicleAddons.split(', ').filter(Boolean) : [],
+        scheduledDateTime: booking.scheduledDate ? new Date(booking.scheduledDate) : null,
+        childSeat: booking.extraChildSeat
+      }));
+    });
   }
   private createForm(): FormGroup {
     return this.fb.group({
@@ -113,13 +127,10 @@ export class BookingComponent implements OnInit {
   // }
 
   editBooking(booking: Booking) {
-    this.editMode = true;
-    this.selectedBooking = booking;
-    this.bookingForm.patchValue({
-      ...booking,
-      scheduledDateTime: new Date(booking.scheduledDateTime)
+    // Navigate to booking form with the booking ID
+    this.router.navigate(['/booking-form'], {
+      queryParams: { id: booking.id }
     });
-    this.bookingDialog = true;
   }
 
   deleteBooking(booking: Booking) {

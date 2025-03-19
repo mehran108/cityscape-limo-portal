@@ -28,8 +28,8 @@
                         <th pSortableColumn="tripType" style="width: 10%">Trip Type <p-sortIcon field="tripType"></p-sortIcon></th>
                         <th style="width: 20%">Features</th>
                         <th style="width: 10%">Child Seat</th>
-                        <th pSortableColumn="scheduledDateTime" style="width: 15%">Schedule <p-sortIcon field="scheduledDateTime"></p-sortIcon></th>
-                        <th style="width: 15%">Actions</th>
+                        <th pSortableColumn="scheduledDateTime" style="width: 20%">Schedule <p-sortIcon field="scheduledDateTime"></p-sortIcon></th>
+                        <th style="width: 10%">Action</th>
                     </tr>
                 </ng-template>
                 <ng-template pTemplate="body" let-booking>
@@ -46,17 +46,12 @@
                         </td>
                         <td>{{booking.scheduledDateTime | date:'medium'}}</td>
                         <td>
-                            <div class="flex gap-2 justify-content-center">
+                            <div class="flex justify-content-center">
                                 <button pButton pRipple type="button" icon="pi pi-pencil" 
                                         class="p-button-rounded p-button-text p-button-success"
                                         pTooltip="Edit booking"
                                         tooltipPosition="top"
                                         (click)="editBooking(booking)"></button>
-                                <button pButton pRipple type="button" icon="pi pi-trash" 
-                                        class="p-button-rounded p-button-text p-button-danger"
-                                        pTooltip="Delete booking"
-                                        tooltipPosition="top"
-                                        (click)="deleteBooking(booking)"></button>
                             </div>
                         </td>
                     </tr>
@@ -69,133 +64,4 @@
             </p-table>
         </div>
     </div>
-
-    <p-dialog [(visible)]="bookingDialog" [style]="{width: '70vw'}" [modal]="true" 
-              styleClass="p-fluid booking-dialog" [maximizable]="true" [draggable]="false">
-        <ng-template pTemplate="header">
-            <h3 class="m-0">Booking Details</h3>
-        </ng-template>
-        <form [formGroup]="bookingForm" class="booking-form">
-            <div class="grid">
-                <!-- Customer Information Section -->
-                <div class="col-12">
-                    <h4>Customer Information</h4>
-                    <div class="p-fluid grid">
-                        <div class="field col-12 md:col-6">
-                            <label for="customerName">Customer Name*</label>
-                            <input pInputText id="customerName" formControlName="customerName" />
-                            <small class="p-error" *ngIf="bookingForm.get('customerName')?.invalid && bookingForm.get('customerName')?.touched">
-                                Customer name is required.
-                            </small>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Location Section -->
-                <div class="col-12">
-                    <h4>Trip Details</h4>
-                    <div class="p-fluid grid">
-                        <div class="field col-12 md:col-6">
-                            <label for="pickupLocation">Pickup Location*</label>
-                            <div class="p-inputgroup">
-                                <span class="p-inputgroup-addon"><i class="pi pi-map-marker"></i></span>
-                                <input pInputText id="pickupLocation" formControlName="pickupLocation" 
-                                       placeholder="Search pickup location..." class="location-input"/>
-                            </div>
-                            <small class="p-error" *ngIf="bookingForm.get('pickupLocation')?.invalid && bookingForm.get('pickupLocation')?.touched">
-                                Pickup location is required.
-                            </small>
-                        </div>
-
-                        <div class="field col-12 md:col-6">
-                            <label for="destination">Destination*</label>
-                            <div class="p-inputgroup">
-                                <span class="p-inputgroup-addon"><i class="pi pi-map-marker"></i></span>
-                                <input pInputText id="destination" formControlName="destination" 
-                                       placeholder="Search destination..." class="location-input"/>
-                            </div>
-                            <small class="p-error" *ngIf="bookingForm.get('destination')?.invalid && bookingForm.get('destination')?.touched">
-                                Destination is required.
-                            </small>
-                        </div>
-
-                        <div class="field col-12 md:col-6">
-                            <label for="scheduledDateTime">Pickup Date & Time*</label>
-                            <p-calendar id="scheduledDateTime" formControlName="scheduledDateTime" 
-                                      [showTime]="true" [showIcon]="true" [minDate]="minDate"></p-calendar>
-                            <small class="p-error" *ngIf="bookingForm.get('scheduledDateTime')?.invalid && bookingForm.get('scheduledDateTime')?.touched">
-                                Schedule date and time is required.
-                            </small>
-                        </div>
-
-                        <div class="field col-12 md:col-6">
-                            <label for="tripType">Trip Type*</label>
-                            <p-dropdown id="tripType" [options]="tripTypes" formControlName="tripType" 
-                                      placeholder="Select Trip Type" [style]="{'width':'100%'}"></p-dropdown>
-                            <small class="p-error" *ngIf="bookingForm.get('tripType')?.invalid && bookingForm.get('tripType')?.touched">
-                                Trip type is required.
-                            </small>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Vehicle Section -->
-                <div class="col-12">
-                    <h4>Vehicle Details</h4>
-                    <div class="p-fluid grid">
-                        <div class="field col-12 md:col-6">
-                            <label for="vehicleType">Vehicle Type*</label>
-                            <p-dropdown id="vehicleType" [options]="vehicleTypes" formControlName="vehicleType" 
-                                      placeholder="Select Vehicle Type"></p-dropdown>
-                            <small class="p-error" *ngIf="bookingForm.get('vehicleType')?.invalid && bookingForm.get('vehicleType')?.touched">
-                                Vehicle type is required.
-                            </small>
-                        </div>
-
-                        <div class="field col-12 md:col-6">
-                            <label for="features">Additional Features</label>
-                            <p-multiSelect id="features" [options]="vehicleFeatures" formControlName="features" 
-                                         defaultLabel="Select Features" [style]="{'width':'100%'}"></p-multiSelect>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Additional Details Section -->
-                <div class="col-12">
-                    <h4>Additional Details</h4>
-                    <div class="p-fluid grid">
-                        <div class="field col-12 md:col-6">
-                            <div class="flex flex-column">
-                                <label>Child & Seat Options</label>
-                                <div class="flex gap-3">
-                                    <div class="flex align-items-center">
-                                        <p-checkbox formControlName="hasChild" [binary]="true" inputId="hasChild"></p-checkbox>
-                                        <label for="hasChild" class="ml-2">Has Child</label>
-                                    </div>
-                                    <div class="flex align-items-center">
-                                        <p-checkbox formControlName="childSeat" [binary]="true" inputId="childSeat"></p-checkbox>
-                                        <label for="childSeat" class="ml-2">Need Child Seat</label>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="field col-12">
-                            <label for="luggageDetails">Luggage Details*</label>
-                            <textarea pInputTextarea id="luggageDetails" formControlName="luggageDetails" 
-                                    rows="3" placeholder="Enter luggage quantity and size details"></textarea>
-                            <small class="p-error" *ngIf="bookingForm.get('luggageDetails')?.invalid && bookingForm.get('luggageDetails')?.touched">
-                                Luggage details are required.
-                            </small>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </form>
-
-        <ng-template pTemplate="footer">
-            <button pButton pRipple label="Cancel" icon="pi pi-times" class="p-button-text" (click)="bookingDialog = false"></button>
-            <button pButton pRipple label="Save" icon="pi pi-check" class="p-button-primary" (click)="addBooking()" [disabled]="!bookingForm.valid"></button>
-        </ng-template>
-    </p-dialog>
 </div>

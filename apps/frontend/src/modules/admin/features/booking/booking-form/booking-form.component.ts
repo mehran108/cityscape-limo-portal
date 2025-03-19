@@ -1,7 +1,9 @@
-import { Component, Output, EventEmitter, OnInit } from '@angular/core';
+import { Component, Output, EventEmitter, OnInit, ViewChild } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../../environments/environment';
 import { ConfirmationService, MessageService } from 'primeng/api';
+import { ActivatedRoute, Router } from '@angular/router';
+
 
 @Component({
   selector: 'app-booking-form',
@@ -12,9 +14,12 @@ import { ConfirmationService, MessageService } from 'primeng/api';
 })
 export class BookingFormComponent implements OnInit {
   @Output() bookingSubmitted = new EventEmitter<any>();
-  
+ 
+
   activeIndex: number = 0;
   minDate: Date = new Date();
+  editMode: boolean = false;
+  bookingId: number | null = null;
   
   // Form data
   scheduledDate: Date | null = null;
@@ -80,14 +85,33 @@ export class BookingFormComponent implements OnInit {
     }
   ];
 
+  showPaymentDialog: boolean = false;
+  bookingData: any = null;
+  bookingLink: string = '';
+
+  isPaymentMode: boolean = false;
+
   constructor(
     private http: HttpClient,
+    private messageService: MessageService,
     private confirmationService: ConfirmationService,
-    private messageService: MessageService
+    private route: ActivatedRoute,
+    private router: Router,
+   
   ) {}
 
   ngOnInit() {
     this.loadCustomers();
+    
+    // Check for booking ID in query params for edit mode
+    this.route.queryParams.subscribe(params => {
+      if (params['id']) {
+        this.bookingId = parseInt(params['id']);
+        this.editMode = true;
+        this.loadBookingData(this.bookingId);
+      }
+      
+    });
   }
 
   loadCustomers() {
@@ -220,9 +244,6 @@ export class BookingFormComponent implements OnInit {
       phone: this.customerPhone
     };
 
-    console.log('Submitting customer data:', customerData);
-
-    // If we have a selected customer, update them, otherwise create new
     const customerEndpoint = this.selectedCustomer 
       ? `${environment.AppCustomer}/${this.selectedCustomer.id}`
       : environment.AppCustomer;
@@ -232,9 +253,7 @@ export class BookingFormComponent implements OnInit {
     this.http[customerMethod](customerEndpoint, customerData)
       .subscribe({
         next: (customerResponse: any) => {
-          console.log('Customer created/updated:', customerResponse);
-          
-          // After customer is created/updated, create the booking with customer ID
+          // Create booking data
           const bookingData = {
             pickupLocation: this.pickupLocation,
             destination: this.destination,
@@ -246,80 +265,91 @@ export class BookingFormComponent implements OnInit {
             isChildPresent: this.hasChild,
             extraChildSeat: this.childSeat,
             luggageDetails: this.luggageDetails,
-            customer: { id: customerResponse.id } // Properly format the customer object
+            customer: { id: customerResponse.id }
           };
 
-          console.log('Creating booking with data:', bookingData);
+          // Determine if we're creating or updating a booking
+          const bookingEndpoint = this.editMode && this.bookingId
+            ? `${environment.AppBooking}/${this.bookingId}`
+            : environment.AppBooking;
+          
+          const bookingMethod = this.editMode ? 'put' : 'post';
 
-          // Create booking with customer ID
-          this.http.post(environment.AppBooking, bookingData)
+          this.http[bookingMethod](bookingEndpoint, bookingData)
             .subscribe({
               next: (response: any) => {
-                console.log('Booking created successfully:', response);
-                
-                // Show success message with email confirmation
                 this.messageService.add({
                   severity: 'success',
                   summary: 'Success',
-                  detail: `Booking confirmed successfully! A confirmation email has been sent to ${customerResponse.email}`
+                  detail: `Booking ${this.editMode ? 'updated' : 'created'} successfully!`
                 });
 
-                // Show confirmation dialog with email message
+                // Generate booking summary link
+                const bookingSummaryLink = `${window.location.origin}/booking-form?id=${response.id}&payment=true`;
+
+                // Send email with booking details and link
+                const emailData = {
+                  to: this.customerEmail,
+                  subject: 'Booking Confirmation',
+                  bookingDetails: {
+                    ...bookingData,
+                    id: response.id,
+                    summaryLink: bookingSummaryLink
+                  }
+                };
+
+                // this.http.post(`${environment.AppEmail}/send-booking-confirmation`, emailData)
+                //   .subscribe({
+                //     next: () => {
+                //       this.messageService.add({
+                //         severity: 'success',
+                //         summary: 'Email Sent',
+                //         detail: 'Booking confirmation email has been sent!'
+                //       });
+                //     },
+                //     error: (error) => {
+                //       console.error('Error sending email:', error);
+                //     }
+                //   });
+
+                // Show confirmation dialog
                 this.confirmationService.confirm({
-                  message: `Booking confirmed successfully! A confirmation email has been sent to ${customerResponse.email}`,
+                  message: `Booking ${this.editMode ? 'updated' : 'confirmed'} successfully! A confirmation email has been sent to ${this.customerEmail}`,
                   header: 'Booking Confirmed',
                   icon: 'pi pi-check-circle',
-                  acceptLabel: 'OK',
-                  rejectVisible: false
+                  accept: () => {
+                    this.router.navigate(['/bookings']);
+                  },
+                  reject: () => {
+                    this.router.navigate(['/bookings']);
+                  }
                 });
-
-                // Reset form and reload customers
-                this.resetForm();
-                this.loadCustomers();
-                this.bookingSubmitted.emit(response);
               },
               error: (error) => {
                 console.error('Error submitting booking:', error);
                 this.messageService.add({
                   severity: 'error',
                   summary: 'Error',
-                  detail: 'Failed to confirm booking. Please try again.'
+                  detail: 'Failed to submit booking. Please try again.'
                 });
               }
             });
         },
         error: (error) => {
-          console.error('Error creating/updating customer:', error);
+          console.error('Error with customer:', error);
           this.messageService.add({
             severity: 'error',
             summary: 'Error',
-            detail: 'Failed to create/update customer. Please try again.'
+            detail: 'Failed to process customer data. Please try again.'
           });
         }
       });
   }
 
-  private resetForm(): void {
-    this.selectedCustomer = null;
-    this.customerName = '';
-    this.customerEmail = '';
-    this.customerPhone = '';
-    this.pickupLocation = '';
-    this.destination = '';
-    this.scheduledDate = null;
-    this.scheduledTime = null;
-    this.selectedVehicleType = '';
-    this.selectedFeatures = [];
-    this.selectedTripType = '';
-    this.hasChild = false;
-    this.childSeat = false;
-    this.luggageDetails = '';
-    this.activeIndex = 0;
-  }
 
-  // Add method to load booking data for editing
-  loadBookingForEdit(bookingId: number) {
-    this.http.get(`${environment.AppBooking}/${bookingId}`).subscribe({
+
+  loadBookingData(id: number) {
+    this.http.get(`${environment.AppBooking}/${id}`).subscribe({
       next: (booking: any) => {
         // Set customer details
         this.selectedCustomer = booking.customer;
@@ -334,13 +364,16 @@ export class BookingFormComponent implements OnInit {
         this.scheduledTime = new Date(booking.scheduledTime);
         this.selectedVehicleType = booking.vehicleType;
         this.selectedTripType = booking.tripType;
-        this.selectedFeatures = booking.vehicleAddons.split(', ').filter(Boolean);
+        this.selectedFeatures = booking.vehicleAddons ? booking.vehicleAddons.split(', ').filter(Boolean) : [];
         this.hasChild = booking.isChildPresent;
         this.childSeat = booking.extraChildSeat;
         this.luggageDetails = booking.luggageDetails;
 
-        // Set active step to summary
-        this.activeIndex = this.items.length - 1;
+        // Wait for the view to be initialized
+        
+
+        // Start at the first step
+        this.activeIndex = 0;
       },
       error: (error) => {
         console.error('Error loading booking:', error);

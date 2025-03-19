@@ -53,8 +53,8 @@ export class BookingFormComponent implements OnInit {
     { label: 'Wi-Fi', value: 'Wi-Fi' },
     { label: 'Mini-Bar', value: 'Mini-Bar' },
     { label: 'Entertainment System', value: 'Entertainment System' },
-    { label: 'Premium Sound System', value: 'Premium Sound System' },
-    { label: 'Leather Seats', value: 'Leather Seats' }
+    // { label: 'Premium Sound System', value: 'Premium Sound System' },
+    // { label: 'Leather Seats', value: 'Leather Seats' }
   ];
 
   tripTypes: any[] = [
@@ -151,8 +151,76 @@ export class BookingFormComponent implements OnInit {
     }
   }
 
+  // Validation methods for each step
+  private validateCustomerDetails(): boolean {
+    if (!this.customerName || !this.customerEmail || !this.customerPhone) {
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Validation Error',
+        detail: 'Please fill in all required customer details'
+      });
+      return false;
+    }
+    return true;
+  }
+
+  private validateTripDetails(): boolean {
+    if (!this.pickupLocation || !this.destination || !this.scheduledDate || !this.scheduledTime) {
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Validation Error',
+        detail: 'Please fill in all required trip details'
+      });
+      return false;
+    }
+    return true;
+  }
+
+  private validateVehicleSelection(): boolean {
+    if (!this.selectedVehicleType) {
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Validation Error',
+        detail: 'Please select a vehicle type'
+      });
+      return false;
+    }
+    return true;
+  }
+
+  private validatePreferences(): boolean {
+    if (!this.selectedTripType) {
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Validation Error',
+        detail: 'Please select a trip type'
+      });
+      return false;
+    }
+    return true;
+  }
+
   nextStep(): void {
-    if (this.activeIndex < this.items.length - 1) {
+    let canProceed = true;
+
+    // Validate based on current step
+    switch (this.activeIndex) {
+      case 0:
+        canProceed = this.validateCustomerDetails();
+        break;
+      case 1:
+        canProceed = this.validateTripDetails();
+        break;
+      case 2:
+        canProceed = this.validateVehicleSelection();
+        break;
+      case 3:
+        canProceed = this.validatePreferences();
+        break;
+    }
+
+    // Only proceed if validation passes
+    if (canProceed && this.activeIndex < this.items.length - 1) {
       this.activeIndex++;
     }
   }

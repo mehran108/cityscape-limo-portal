@@ -16,6 +16,8 @@ import { MultiSelectModule } from 'primeng/multiselect';
 import { CheckboxModule } from 'primeng/checkbox';
 import { InputTextarea } from 'primeng/inputtextarea';
 import { ButtonModule } from 'primeng/button';
+import { PaymentComponent } from '../../shared/components/payment/payment.component';
+import { PaymentSuccessComponent } from '../../shared/components/payment-success/payment-success.component';
 
 const routes: Route[] = [
   {
@@ -60,7 +62,9 @@ const routes: Route[] = [
     MultiSelectModule,
     CheckboxModule,
     InputTextarea,
-    ButtonModule
+    ButtonModule,
+    PaymentComponent,
+   PaymentSuccessComponent
   ],
   declarations: [
     AdminComponent,

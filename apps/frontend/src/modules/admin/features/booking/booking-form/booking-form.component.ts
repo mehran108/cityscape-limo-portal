@@ -3,6 +3,8 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../../environments/environment';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { ActivatedRoute, Router } from '@angular/router';
+import { PaymentComponent } from '../../../../../shared/components/payment/payment.component';
+import { PaymentSuccessComponent } from '../../../../../shared/components/payment-success/payment-success.component';
 
 
 @Component({
@@ -90,6 +92,7 @@ export class BookingFormComponent implements OnInit {
   bookingLink: string = '';
 
   isPaymentMode: boolean = false;
+ 
 
   constructor(
     private http: HttpClient,
@@ -103,7 +106,7 @@ export class BookingFormComponent implements OnInit {
   ngOnInit() {
     this.loadCustomers();
     
-    // Check for booking ID in query params for edit mode
+    // Check for booking ID and activeIndex in query params
     this.route.queryParams.subscribe(params => {
       if (params['id']) {
         this.bookingId = parseInt(params['id']);
@@ -111,6 +114,18 @@ export class BookingFormComponent implements OnInit {
         this.loadBookingData(this.bookingId);
       }
       
+      // Set active index if provided in URL
+      if (params['activeIndex']) {
+        const index = parseInt(params['activeIndex']);
+        // Set activeIndex immediately if we're not loading booking data
+        if (!this.bookingId) {
+          this.activeIndex = index;
+        }
+        // Set payment mode if we're on the summary step
+        if (index === 4) {
+          this.isPaymentMode = true;
+        }
+      }
     });
   }
 
@@ -444,17 +459,16 @@ export class BookingFormComponent implements OnInit {
         this.childSeat = booking.extraChildSeat;
         this.luggageDetails = booking.luggageDetails;
 
-        // Validate all required fields for edit mode
-        if (!this.validateRequiredFields()) {
-          this.messageService.add({
-            severity: 'warn',
-            summary: 'Missing Information',
-            detail: 'Some required information is missing in this booking. Please review and update all required fields.'
-          });
-        }
-
-        // Start at the first step
-        this.activeIndex = 0;
+        // Check URL params for activeIndex after data is loaded
+        this.route.queryParams.subscribe(params => {
+          if (params['activeIndex']) {
+            // Force the activeIndex to 4 (summary step) after data is loaded
+            setTimeout(() => {
+              this.activeIndex = parseInt(params['activeIndex']); // Use the index from URL
+              this.isPaymentMode = true; // Set payment mode when redirected from email
+            }, 100); // Small delay to ensure view is updated
+          }
+        });
       },
       error: (error) => {
         console.error('Error loading booking:', error);
@@ -466,6 +480,8 @@ export class BookingFormComponent implements OnInit {
       }
     });
   }
+
+
 
   getFormattedDateTime(): string {
     if (this.scheduledDate && this.scheduledTime) {
@@ -482,5 +498,86 @@ export class BookingFormComponent implements OnInit {
       });
     }
     return '';
+  }
+
+  onPayNow() {
+    if (!this.bookingId) {
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Booking ID is required for payment'
+      });
+      return;
+    }
+
+    // Prepare booking data for payment
+    this.bookingData = {
+      id: this.bookingId,
+      customer: {
+        name: this.customerName,
+        email: this.customerEmail
+      },
+      amount: this.calculateTotalAmount(),
+      tripDetails: {
+        pickupLocation: this.pickupLocation,
+        destination: this.destination,
+        scheduledDate: this.scheduledDate,
+        scheduledTime: this.scheduledTime,
+        vehicleType: this.selectedVehicleType,
+        tripType: this.selectedTripType
+      }
+    };
+
+    // Show payment dialog
+    this.showPaymentDialog = true;
+  }
+
+  calculateTotalAmount(): number {
+    // Base amount based on vehicle type
+    let baseAmount = 0;
+    switch (this.selectedVehicleType) {
+      case 'Sedan':
+        baseAmount = 100;
+        break;
+      case 'SUV':
+        baseAmount = 150;
+        break;
+      case 'Stretch Limo':
+        baseAmount = 200;
+        break;
+      case 'Van':
+        baseAmount = 180;
+        break;
+    }
+
+    // Add extra charges for features
+    const featureCharges = this.selectedFeatures.length * 20;
+
+    // Add child seat charge if needed
+    const childSeatCharge = this.childSeat ? 30 : 0;
+
+    // Add round trip charge if applicable
+    const roundTripCharge = this.selectedTripType === 'Round Trip' ? baseAmount * 0.5 : 0;
+
+    return baseAmount + featureCharges + childSeatCharge + roundTripCharge;
+  }
+
+  onPaymentSuccess() {
+    this.showPaymentDialog = false;
+    this.messageService.add({
+      severity: 'success',
+      summary: 'Success',
+      detail: 'Payment completed successfully!'
+    });
+    // Navigate to success page
+    this.router.navigate(['/admin/success-payment'], {
+      queryParams: {
+        bookingId: this.bookingId
+      }
+    });
+  }
+
+  onPaymentCancel() {
+    this.showPaymentDialog = false;
   }
 } 

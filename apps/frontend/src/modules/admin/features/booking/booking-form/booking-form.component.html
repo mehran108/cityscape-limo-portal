@@ -324,10 +324,22 @@
         <div class="step-navigation">
             <i class="pi pi-arrow-left" (click)="previousStep()" *ngIf="activeIndex > 0"></i>
             <i class="pi pi-arrow-right" (click)="nextStep()" *ngIf="activeIndex < items.length - 1"></i>
-            <button pButton *ngIf="activeIndex === items.length - 1" 
-                    label="Confirm Booking" 
-                    icon="pi pi-check" 
-                    (click)="onSubmit()"></button>
+            <div class="form-actions">
+                <p-button 
+                    *ngIf="activeIndex === 4 && isPaymentMode"
+                    label="Pay Now" 
+                    icon="pi pi-credit-card" 
+                    (onClick)="onPayNow()"
+                    styleClass="p-button-success mr-2">
+                </p-button>
+                <button pButton *ngIf="activeIndex === items.length - 1 && !isPaymentMode" 
+                label="Confirm Booking" 
+                icon="pi pi-check" 
+                (click)="onSubmit()"></button>
+               
+               
+               
+            </div>
         </div>
     </div>
 
@@ -337,6 +349,23 @@
     <!-- Toast for Messages -->
     <p-toast></p-toast>
 </div>
+
+<!-- Payment Dialog -->
+<p-dialog 
+  [(visible)]="showPaymentDialog" 
+  [style]="{width: '50vw'}" 
+  [modal]="true" 
+  [draggable]="false" 
+  [resizable]="false"
+  header="Complete Your Payment"
+  (onHide)="onPaymentCancel()">
+  <ng-container *ngIf="showPaymentDialog">
+    <app-payment
+      (paymentSuccess)="onPaymentSuccess()"
+      (paymentCancel)="onPaymentCancel()">
+    </app-payment>
+  </ng-container>
+</p-dialog>
 
 <style>
 .card {

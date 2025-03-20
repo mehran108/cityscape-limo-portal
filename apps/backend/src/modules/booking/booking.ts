@@ -29,7 +29,10 @@ export class Booking {
 
   @Column()
   vehicleAddons: string;
-  
+
+  @Column({ nullable: false, default: 'Booked' })
+  status: string;
+
   @Column({ nullable: false, default: false })
   isChildPresent: boolean;
 

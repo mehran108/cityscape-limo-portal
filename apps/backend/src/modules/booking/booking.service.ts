@@ -77,8 +77,8 @@ export class BookingService {
               <ul>
                 <li><b>Pickup Location:</b> ${newBooking.pickupLocation}</li>
                 <li><b>Destination:</b> ${newBooking.destination}</li>
-                // <li><b>Scheduled Date:</b> ${formattedDate}</li>
-                // <li><b>Scheduled Time:</b> ${formattedTime}</li>
+                <li><b>Scheduled Date:</b> ${formattedDate}</li>
+                <li><b>Scheduled Time:</b> ${formattedTime}</li>
                 <li><b>Vehicle Type:</b> ${newBooking.vehicleType}</li>
                 <li><b>Trip Type:</b> ${newBooking.tripType}</li>
               </ul>

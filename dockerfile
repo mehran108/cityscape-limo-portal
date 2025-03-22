@@ -24,8 +24,3 @@ COPY --from=build /app/node_modules /app/node_modules
 EXPOSE 3100
 CMD ["node", "dist/apps/backend/main.js"]
 
-# --- Frontend Setup ---
-FROM nginx:alpine AS frontend
-COPY --from=build /app/dist/apps/frontend/browser /usr/share/nginx/html
-EXPOSE 4200
-CMD ["nginx", "-g", "daemon off;"]

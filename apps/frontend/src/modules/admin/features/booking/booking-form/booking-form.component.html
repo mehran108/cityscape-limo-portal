@@ -1,11 +1,26 @@
 <div class="card">
+    <!-- Loading Spinner Overlay -->
+    <div class="loading-overlay" *ngIf="isLoading">
+        <div class="loading-spinner">
+            <p-progressSpinner 
+                [style]="{width: '50px', height: '50px'}"
+                strokeWidth="8"
+                fill="var(--surface-ground)"
+                animationDuration=".5s">
+            </p-progressSpinner>
+            <div class="loading-text">Processing...</div>
+        </div>
+    </div>
+
     <h2>New Booking</h2>
     
+    <!-- Loading Bar -->
+    <!-- <div class="loading-bar" *ngIf="isLoading">
+        <p-progressBar [value]="100" mode="indeterminate"></p-progressBar>
+    </div> -->
+
     <p-steps [model]="items" [activeIndex]="activeIndex" [readonly]="false" class="booking-steps"></p-steps>
 
-    <!-- Loading Bar -->
-    <p-progressBar *ngIf="isLoading" [value]="100" mode="indeterminate"></p-progressBar> -->
-    <!-- <p-progressSpinner *ngIf="isLoading"  animationDuration=".5s"></p-progressSpinner> -->
     <div class="content-section">
         <!-- Step 1: Customer Details -->
         <div *ngIf="activeIndex === 0" class="step-content">
@@ -486,4 +501,38 @@
 :host ::ng-deep p-confirmdialog:nth-of-type(2) {
     display: none;
 }
+
+/* Loading overlay styles */
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+.loading-spinner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+}
+
+.loading-text {
+    color: white;
+    font-size: 1.1rem;
+    font-weight: 500;
+}
 </style> 
+
+<!-- <div class="loading-overlay" *ngIf="isLoading">
+    <div class="loading-spinner">
+        <p-progressSpinner></p-progressSpinner>
+        <span class="loading-text">Processing your booking...</span>
+    </div>
+</div>  -->

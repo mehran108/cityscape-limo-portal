@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, OnInit, ViewChild } from '@angular/core';
+import { Component, Output, EventEmitter, OnInit, } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../../environments/environment';
 import { ConfirmationService, MessageService } from 'primeng/api';
@@ -17,7 +17,7 @@ import { PaymentService } from '../../../../../services/payment.service';
 })
 export class BookingFormComponent implements OnInit {
   @Output() bookingSubmitted = new EventEmitter<any>();
-  // @ViewChild('calendar') calendar: any;
+ 
 
   activeIndex: number = 0;
   minDate: Date = new Date();
@@ -103,6 +103,7 @@ export class BookingFormComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private paymentService: PaymentService
+   
   ) {}
 
   ngOnInit() {
@@ -119,17 +120,23 @@ export class BookingFormComponent implements OnInit {
       // Set active index if provided in URL
       if (params['activeIndex']) {
         const index = parseInt(params['activeIndex']);
-        // Set activeIndex immediately if we're not loading booking data
         if (!this.bookingId) {
           this.activeIndex = index;
         }
-        // Set payment mode if we're on the summary step
         if (index === 4) {
           this.isPaymentMode = true;
         }
       }
+
+      // Handle payment success
+      if (params['payment'] === 'true' && params['status'] === 'confirmed') {
+        this.handlePaymentSuccess();
+      }
     });
   }
+
+  
+  
 
   loadCustomers() {
     this.http.get(environment.AppCustomer).subscribe({
@@ -168,7 +175,16 @@ export class BookingFormComponent implements OnInit {
     }
   }
 
-  // Validation methods for each step
+  // // Add phone number validation method
+  // onPhoneInput(event: any): void {
+  //   // Remove any non-numeric characters
+  //   const phoneNumber = event.target.value.replace(/\D/g, '');
+  //   // Update the input value with only numbers
+  //   event.target.value = phoneNumber;
+  //   this.customerPhone = phoneNumber;
+  // }
+
+  // Update the validateCustomerDetails method
   private validateCustomerDetails(): boolean {
     if (!this.customerName || !this.customerEmail || !this.customerPhone) {
       this.messageService.add({
@@ -178,6 +194,17 @@ export class BookingFormComponent implements OnInit {
       });
       return false;
     }
+
+    // Add phone number validation
+    if (!/^\d+$/.test(this.customerPhone)) {
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Validation Error',
+        detail: 'Phone number must contain only numbers'
+      });
+      return false;
+    }
+
     return true;
   }
 
@@ -438,8 +465,6 @@ export class BookingFormComponent implements OnInit {
       });
   }
 
-
-
   loadBookingData(id: number) {
     this.http.get(`${environment.AppBooking}/${id}`).subscribe({
       next: (booking: any) => {
@@ -512,13 +537,32 @@ export class BookingFormComponent implements OnInit {
       return;
     }
 
-    this.isLoading = true;
+    this.isLoading = true; // Set loading state before payment
 
-    // Create Stripe checkout session
-    this.paymentService.createCheckoutSession({
-      amount: this.calculateTotalAmount(),
-      customerEmail: this.customerEmail,
-      bookingId: this.bookingId
+    // First update the booking status to 'confirmed'
+    this.http.put(`${environment.AppBooking}/${this.bookingId}`, { 
+      status: 'confirmed',
+      id: this.bookingId
+    }).subscribe({
+      next: () => {
+        // Then create Stripe checkout session
+        this.paymentService.createCheckoutSession({
+          amount: this.calculateTotalAmount(),
+          customerEmail: this.customerEmail,
+          bookingId: this.bookingId,
+          successUrl: `${window.location.origin}/admin/booking` // Redirect directly to booking list
+        });
+      },
+      error: (error) => {
+        console.error('Error updating booking status:', error);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to update booking status',
+          life: 3000
+        });
+        this.isLoading = false; // Reset loading state after error
+      }
     });
   }
 
@@ -550,6 +594,43 @@ export class BookingFormComponent implements OnInit {
     const roundTripCharge = this.selectedTripType === 'Round Trip' ? baseAmount * 0.5 : 0;
 
     return baseAmount + featureCharges + childSeatCharge + roundTripCharge;
+  }
+
+  // Add this method to handle payment success
+  private handlePaymentSuccess() {
+    if (this.bookingId) {
+      console.log('Updating booking status for ID:', this.bookingId); // Debug log
+      
+      // Update the booking status directly
+      this.http.put(`${environment.AppBooking}/${this.bookingId}`, { 
+        status: 'confirmed',
+        id: this.bookingId
+      })
+      .subscribe({
+        next: (response) => {
+          console.log('Status update successful:', response); // Debug log
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Payment Successful',
+            detail: 'Your booking has been confirmed!',
+            life: 3000
+          });
+          // Add a small delay before navigation to ensure the status is updated
+          setTimeout(() => {
+            this.router.navigate(['/admin/booking']);
+          }, 1000);
+        },
+        error: (error) => {
+          console.error('Error updating booking status:', error);
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to update booking status',
+            life: 3000
+          });
+        }
+      });
+    }
   }
 
   // onPaymentSuccess() {

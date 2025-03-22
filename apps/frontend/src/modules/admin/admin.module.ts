@@ -20,6 +20,10 @@ import { PaymentSuccessComponent } from '../../shared/components/payment-success
 import { PaymentFailedComponent } from '../../shared/components/payment-failed/payment-failed.component';
 import { ProgressBarModule } from 'primeng/progressbar';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { ToastModule } from 'primeng/toast';
+import { InputTextModule } from 'primeng/inputtext';
+import { RadioButtonModule } from 'primeng/radiobutton';
 
 const routes: Route[] = [
   {
@@ -76,7 +80,11 @@ const routes: Route[] = [
     PaymentSuccessComponent,
     PaymentFailedComponent,
     ProgressBarModule,
-    ProgressSpinnerModule
+    ProgressSpinnerModule,
+    ConfirmDialogModule,
+    ToastModule,
+    InputTextModule,
+    RadioButtonModule
   ],
   declarations: [
     AdminComponent,

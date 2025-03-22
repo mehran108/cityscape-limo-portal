@@ -22,11 +22,16 @@ import { HandlebarsAdapter } from '@nestjs-modules/mailer/dist/adapters/handleba
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
         type: 'mysql',
-        host: configService.get<string>('DB_HOST'),
-        port: configService.get<number>('DB_PORT'),
-        username: configService.get<string>('DB_USER'),
-        password: configService.get<string>('DB_PASS'),
-        database: configService.get<string>('DB_NAME'),
+        // host: configService.get<string>('DB_HOST'),
+        // port: configService.get<number>('DB_PORT'),
+        // username: configService.get<string>('DB_USER'),
+        // password: configService.get<string>('DB_PASS'),
+        // database: configService.get<string>('DB_NAME'),
+        host: '134.255.183.95',
+        port: 3306,
+        username: 'limo_user',
+        password: 'Abcd@1234',
+        database: 'cityscape_limo',
         entities: [], // Add your entities here
         synchronize: true, // Set to false in production
         autoLoadEntities: true,

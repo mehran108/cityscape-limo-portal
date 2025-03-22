@@ -1,26 +1,27 @@
-# Use Node.js base image
+# Use Node.js base image for building the monorepo
 FROM node:20 AS build
 
-# Set working directory inside the container
+# Set working directory
 WORKDIR /app
 
-# Copy the monorepo package.json and install dependencies
-COPY package.json package-lock.json ./
-COPY nx.json ./
-COPY tsconfig.base.json ./
-COPY . .
+# Copy monorepo files
+COPY package.json package-lock.json nx.json tsconfig.base.json ./
+COPY apps ./apps
+COPY libs ./libs
 
 # Install dependencies
 RUN npm install
 
-# Build backend and frontend
-RUN npm run build:backend
-RUN npm run build:frontend
+# Build the backend and frontend
+RUN npx nx build backend
+RUN npx nx build frontend
 
 # --- Backend Setup ---
 FROM node:20 AS backend
 WORKDIR /app
-COPY --from=build /app /app
+COPY --from=build /app/dist/apps/backend /app/dist/apps/backend
+COPY --from=build /app/package.json /app/
+COPY --from=build /app/node_modules /app/node_modules
 EXPOSE 3100
 CMD ["node", "dist/apps/backend/main.js"]
 

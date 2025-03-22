@@ -9,6 +9,7 @@ services:
       - "3100:3100"  # Backend
     environment:
       - NODE_ENV=production
+      - PORT=3100
       - DB_HOST=134.255.183.95
       - DB_PORT=3306
       - DB_USER=limo_user

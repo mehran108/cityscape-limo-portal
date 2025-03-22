@@ -13,6 +13,8 @@ RUN npm install
 
 # Build the backend and frontend
 RUN npx nx build backend
+RUN npx nx build frontend
+
 # --- Backend Setup ---
 FROM node:20 AS backend
 WORKDIR /app
@@ -22,3 +24,14 @@ COPY --from=build /app/node_modules /app/node_modules
 EXPOSE 3100
 CMD ["node", "dist/apps/backend/main.js"]
 
+# --- Frontend Setup ---
+FROM nginx:alpine AS frontend
+
+# Copy built frontend files to Nginx
+COPY --from=build /app/dist/apps/frontend/browser /usr/share/nginx/html
+
+# Expose frontend port
+EXPOSE 80
+
+# Start Nginx server
+CMD ["nginx", "-g", "daemon off;"]

@@ -1,12 +1,13 @@
 version: '3.8'
 
 services:
-  app:
+  backend:
     build:
       context: .
       dockerfile: dockerfile
+      target: backend
     ports:
-      - "3100:3100"  # Backend
+      - "3100:3100"
     environment:
       - NODE_ENV=production
       - PORT=3100
@@ -27,3 +28,15 @@ services:
       - STRIPE_WEBHOOK_SECRET=whsec_51e4c6b32723fcac127992c8eb9d811d074df86e2181a6c1b9eb62ad0daef20e
       - FRONTEND_SUCCESS_URL=http://localhost:4200/payment-success
       - FRONTEND_CANCEL_URL=http://localhost:4200/payment-failed
+    depends_on:
+      - frontend
+
+  frontend:
+    build:
+      context: .
+      dockerfile: dockerfile
+      target: frontend
+    ports:
+      - "80:80"
+
+version: '3.8'

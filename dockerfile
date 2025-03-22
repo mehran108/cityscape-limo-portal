@@ -7,16 +7,12 @@ WORKDIR /app
 # Copy monorepo files
 COPY package.json package-lock.json nx.json tsconfig.base.json ./
 COPY apps ./apps
-# Copy .env file to the container
-COPY .env /app/.env
 
 # Install dependencies
 RUN npm install
 
 # Build the backend and frontend
 RUN npx nx build backend
-RUN npx nx build frontend
-
 # --- Backend Setup ---
 FROM node:20 AS backend
 WORKDIR /app

@@ -13,12 +13,7 @@ async function bootstrap() {
   app.use(express.json());
   app.useGlobalPipes(new ValidationPipe());
   app.use(express.urlencoded({ extended: true }));
-  app.enableCors({
-    origin: 'http://localhost:4200', // Allow requests from Angular
-    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
-    allowedHeaders: 'Content-Type, Authorization',
-    credentials: true, // Allow cookies and auth headers if needed
-  });
+  app.enableCors();
   const globalPrefix = 'api';
   app.setGlobalPrefix(globalPrefix);
   const port = process.env.PORT || 3000;

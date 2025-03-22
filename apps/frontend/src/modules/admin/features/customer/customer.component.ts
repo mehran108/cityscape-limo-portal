@@ -47,15 +47,31 @@ export class CustomerComponent implements OnInit, OnDestroy {
       this.getCustomers();
   }
   getCustomers() {
-    this.apiService.getCustomers().subscribe(res => {
-      this.customers = res.map((customer: Customer) => {
-        const nameParts = customer.name.split(' ');
-        return {
-          ...customer,
-          firstName: nameParts[0] || '',
-          lastName: nameParts.slice(1).join(' ') || ''
-        };
-      });
+    this.isLoading = true;
+    this.apiService.getCustomers().subscribe({
+      next: (res) => {
+        this.customers = res.map((customer: Customer) => {
+          const nameParts = customer.name.split(' ');
+          return {
+            ...customer,
+            firstName: nameParts[0] || '',
+            lastName: nameParts.slice(1).join(' ') || ''
+          };
+        });
+        setTimeout(() => {
+          this.isLoading = false;
+        }, 1000);
+      },
+      error: (error) => {
+        console.error('Error loading customers:', error);
+        this.isLoading = false;
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to load customers',
+          life: 3000
+        });
+      }
     });
   }
   ngOnDestroy() {

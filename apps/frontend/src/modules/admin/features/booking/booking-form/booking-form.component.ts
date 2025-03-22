@@ -6,6 +6,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { PaymentComponent } from '../../../../../shared/components/payment/payment.component';
 import { PaymentSuccessComponent } from '../../../../../shared/components/payment-success/payment-success.component';
 import { PaymentService } from '../../../../../services/payment.service';
+import { ApiService } from '../../../../../services/api.service';
 
 
 @Component({
@@ -24,6 +25,9 @@ export class BookingFormComponent implements OnInit {
   editMode: boolean = false;
   bookingId: number | null = null;
   isLoading: boolean = false;
+  isLoadingCustomers: boolean = false;
+  isLoadingBooking: boolean = false;
+  isLoadingPayment: boolean = false;
   
   // Form data
   scheduledDate: Date | null = null;
@@ -103,7 +107,6 @@ export class BookingFormComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private paymentService: PaymentService
-   
   ) {}
 
   ngOnInit() {
@@ -462,6 +465,7 @@ export class BookingFormComponent implements OnInit {
   }
 
   loadBookingData(id: number) {
+    this.isLoading = true; // Show loading spinner while fetching data
     this.http.get(`${environment.AppBooking}/${id}`).subscribe({
       next: (booking: any) => {
         console.log('Raw booking data:', booking); // Debug log for raw data
@@ -497,13 +501,15 @@ export class BookingFormComponent implements OnInit {
         // Check URL params for activeIndex after data is loaded
         this.route.queryParams.subscribe(params => {
           if (params['activeIndex']) {
-            // Force the activeIndex to 4 (summary step) after data is loaded
             setTimeout(() => {
-              this.activeIndex = parseInt(params['activeIndex']); // Use the index from URL
-              this.isPaymentMode = true; // Set payment mode when redirected from email
-            }, 100); // Small delay to ensure view is updated
+              this.activeIndex = parseInt(params['activeIndex']);
+              this.isPaymentMode = true;
+            }, 100);
           }
         });
+        
+          this.isLoading = false; // Hide loading spinner after data is loaded
+        
       },
       error: (error) => {
         console.error('Error loading booking:', error);
@@ -512,6 +518,7 @@ export class BookingFormComponent implements OnInit {
           summary: 'Error',
           detail: 'Failed to load booking details'
         });
+        this.isLoading = false; // Hide loading spinner after error
       }
     });
   }
@@ -558,7 +565,7 @@ export class BookingFormComponent implements OnInit {
           amount: this.calculateTotalAmount(),
           customerEmail: this.customerEmail,
           bookingId: this.bookingId,
-          successUrl: `${window.location.origin}/admin/booking` // Redirect directly to booking list
+          successUrl: `${window.location.origin}/admin/booking`
         });
       },
       error: (error) => {
@@ -604,7 +611,6 @@ export class BookingFormComponent implements OnInit {
     return baseAmount + featureCharges + childSeatCharge + roundTripCharge;
   }
 
-  // Add this method to handle payment success
   private handlePaymentSuccess() {
     if (this.bookingId) {
       console.log('Updating booking status for ID:', this.bookingId); // Debug log

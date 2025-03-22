@@ -5,7 +5,7 @@
             <p-progressSpinner 
                 [style]="{width: '50px', height: '50px'}"
                 strokeWidth="8"
-                fill="var(--surface-ground)"
+                fill="transparent"
                 animationDuration=".5s">
             </p-progressSpinner>
             <div class="loading-text">Processing...</div>
@@ -35,7 +35,8 @@
                                    (onChange)="onCustomerSelect($event)" 
                                    placeholder="Select a customer" [showClear]="true" 
                                    [disabled]="editMode"
-                                   class="w-full custom-dropdown"></p-dropdown>
+                                   class="w-full custom-dropdown">
+                        </p-dropdown>
                     </div>
                 </div>
             </div>
@@ -73,6 +74,8 @@
             </div>
             <div class="location-section">
                 <app-map-location
+                    [initialPickupLocation]="pickupLocation"
+                    [initialDestination]="destination"
                     (pickupLocationSelected)="onPickupLocationSelected($event)"
                     (destinationSelected)="onDestinationSelected($event)">
                 </app-map-location>
@@ -192,7 +195,7 @@
                                     <div class="yes-no-options">
                                         <p-radioButton
                                             name="hasChild"
-                                            value="true"
+                                            [value]="true"
                                             [(ngModel)]="hasChild"
                                             [inputId]="'hasChildYes'"
                                             class="custom-radio">
@@ -200,7 +203,7 @@
                                         <label [for]="'hasChildYes'" class="option-label">Yes</label>
                                         <p-radioButton
                                             name="hasChild"
-                                            value="false"
+                                            [value]="false"
                                             [(ngModel)]="hasChild"
                                             [inputId]="'hasChildNo'"
                                             class="custom-radio">
@@ -213,7 +216,7 @@
                                     <div class="yes-no-options">
                                         <p-radioButton
                                             name="childSeat"
-                                            value="true"
+                                            [value]="true"
                                             [(ngModel)]="childSeat"
                                             [inputId]="'childSeatYes'"
                                             class="custom-radio">
@@ -221,7 +224,7 @@
                                         <label [for]="'childSeatYes'" class="option-label">Yes</label>
                                         <p-radioButton
                                             name="childSeat"
-                                            value="false"
+                                            [value]="false"
                                             [(ngModel)]="childSeat"
                                             [inputId]="'childSeatNo'"
                                             class="custom-radio">
@@ -377,6 +380,8 @@
 
     <!-- Toast for Messages -->
     <p-toast></p-toast>
+
+   
 </div>
 
 <!-- Remove Payment Dialog -->
@@ -552,5 +557,48 @@
     color: white;
     font-size: 1.1rem;
     font-weight: 500;
+}
+
+/* Data loading overlay styles */
+.data-loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(255, 255, 255, 0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.data-loading-spinner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.data-loading-spinner i {
+    font-size: 2rem;
+    color: var(--primary-color);
+}
+
+.data-loading-spinner span {
+    color: var(--text-color);
+    font-size: 0.9rem;
+}
+
+.dropdown-loading {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0.5rem;
+}
+
+.dropdown-loading i {
+    font-size: 1.2rem;
+    color: var(--primary-color);
 }
  </style>

@@ -4,6 +4,21 @@
 <div class="container-fluid">
     <p-toast></p-toast>
     <p-confirmDialog [style]="{width: '450px'}"></p-confirmDialog>
+    
+    <!-- Loading Spinner -->
+    <div class="loading-overlay" *ngIf="isLoading">
+        <div class="loading-spinner">
+            <p-progressSpinner 
+                [style]="{width: '50px', height: '50px'}"
+                strokeWidth="8"
+                fill="transparent"
+                animationDuration="3s"
+                stroke="#2196F3">
+            </p-progressSpinner>
+            <div class="loading-text">Loading customers...</div>
+        </div>
+    </div>
+
     <div class="card">
         <div class="d-flex justify-content-between align-items-center mb-3">
             <div class="search-container">
@@ -84,3 +99,32 @@
         </div>
     </div>
 </div>
+
+<style>
+/* Loading Overlay Styles */
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(255, 255, 255, 0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+.loading-spinner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+}
+
+.loading-text {
+    color: white;
+    font-size: 1.1rem;
+    font-weight: 500;
+}
+</style>

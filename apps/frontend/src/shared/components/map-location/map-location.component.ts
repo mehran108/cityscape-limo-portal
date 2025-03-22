@@ -1,4 +1,4 @@
-import { Component, AfterViewInit, Output, EventEmitter } from '@angular/core';
+import { Component, AfterViewInit, Output, EventEmitter, Input, OnChanges, SimpleChanges } from '@angular/core';
 import 'ol/ol.css';
 import { Map, View } from 'ol';
 import TileLayer from 'ol/layer/Tile';
@@ -12,15 +12,19 @@ import { Style, Icon } from 'ol/style';
 import { HttpClient } from '@angular/common/http';
 import { UIModule } from '../../ui.module';
 import { CommonModule } from '@angular/common';
+import { AutoCompleteModule } from 'primeng/autocomplete';
+import { TooltipModule } from 'primeng/tooltip';
 
 @Component({
   standalone: true,
-  imports: [UIModule, CommonModule ],
+  imports: [UIModule, CommonModule, AutoCompleteModule, TooltipModule],
   selector: 'app-map-location',
   templateUrl: './map-location.component.html',
   styleUrls: ['./map-location.component.css']
 })
-export class MapLocationComponent implements AfterViewInit {
+export class MapLocationComponent implements AfterViewInit, OnChanges {
+  @Input() initialPickupLocation: string = '';
+  @Input() initialDestination: string = '';
   @Output() pickupLocationSelected = new EventEmitter<any>();
   @Output() destinationSelected = new EventEmitter<any>();
 
@@ -49,6 +53,17 @@ export class MapLocationComponent implements AfterViewInit {
 
   ngAfterViewInit(): void {
     this.initializeMap();
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes['initialPickupLocation'] && this.initialPickupLocation) {
+      this.pickupQuery = this.initialPickupLocation;
+      this.fetchAddressSuggestions({ query: this.initialPickupLocation }, 'pickup');
+    }
+    if (changes['initialDestination'] && this.initialDestination) {
+      this.destinationQuery = this.initialDestination;
+      this.fetchAddressSuggestions({ query: this.initialDestination }, 'destination');
+    }
   }
 
   // ✅ Initialize OpenStreetMap using OpenLayers

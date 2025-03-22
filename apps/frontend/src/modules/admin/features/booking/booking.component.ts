@@ -36,6 +36,7 @@ interface Booking {
 })
 export class BookingComponent implements OnInit {
   bookings: Booking[] = [];
+  isLoading: boolean = false;
 
   bookingDialog = false;
   bookingForm: FormGroup;
@@ -78,14 +79,32 @@ export class BookingComponent implements OnInit {
     this.initializeLocationAutocomplete();
   }
   getBookings() {
-    this.apiService.getBookings().subscribe(res => {
-      this.bookings = res.map((booking: any) => ({
-        ...booking,
-        customerName: booking.customer?.name || 'N/A',
-        features: booking.vehicleAddons ? booking.vehicleAddons.split(', ').filter(Boolean) : [],
-        scheduledDateTime: booking.scheduledDate ? new Date(booking.scheduledDate) : null,
-        childSeat: booking.extraChildSeat
-      }));
+    this.isLoading = true;
+    this.apiService.getBookings().subscribe({
+      next: (res) => {
+        if (res) {
+          this.bookings = res.map((booking: any) => ({
+            ...booking,
+            customerName: booking.customer?.name || 'N/A',
+            features: booking.vehicleAddons ? booking.vehicleAddons.split(', ').filter(Boolean) : [],
+            scheduledDateTime: booking.scheduledDate ? new Date(booking.scheduledDate) : null,
+            childSeat: booking.extraChildSeat
+          }));
+        }
+        setTimeout(() => {
+          this.isLoading = false;
+        }, 1000);
+      },
+      error: (error) => {
+        console.error('Error loading bookings:', error);
+        this.isLoading = false;
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to load bookings',
+          life: 3000
+        });
+      }
     });
   }
   private createForm(): FormGroup {

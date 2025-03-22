@@ -17,6 +17,8 @@
           [style]="{'width':'100%'}"
           [inputStyle]="{'width':'100%'}"
           placeholder="Enter pickup location"
+          pTooltip="{{pickupQuery || 'Enter pickup location'}}"
+          [tooltipOptions]="{showDelay: 200, hideDelay: 0}"
         >
         </p-autoComplete>
       </div>
@@ -36,6 +38,8 @@
           [style]="{'width':'100%'}"
           [inputStyle]="{'width':'100%'}"
           placeholder="Enter drop location"
+          pTooltip="{{destinationQuery || 'Enter drop location'}}"
+          [tooltipOptions]="{showDelay: 200, hideDelay: 0}"
         >
         </p-autoComplete>
       </div>

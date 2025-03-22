@@ -16,8 +16,10 @@ import { MultiSelectModule } from 'primeng/multiselect';
 import { CheckboxModule } from 'primeng/checkbox';
 import { InputTextarea } from 'primeng/inputtextarea';
 import { ButtonModule } from 'primeng/button';
-import { PaymentComponent } from '../../shared/components/payment/payment.component';
 import { PaymentSuccessComponent } from '../../shared/components/payment-success/payment-success.component';
+import { PaymentFailedComponent } from '../../shared/components/payment-failed/payment-failed.component';
+import { ProgressBarModule } from 'primeng/progressbar';
+import { ProgressSpinnerModule } from 'primeng/progressspinner';
 
 const routes: Route[] = [
   {
@@ -40,6 +42,14 @@ const routes: Route[] = [
         path: 'booking-form',
         component: BookingFormComponent,
       },
+      {
+        path: 'payment-success',
+        component: PaymentSuccessComponent,
+      },
+      {
+        path: 'payment-failed',
+        component: PaymentFailedComponent,
+      }
     ],
   },
   {
@@ -63,8 +73,10 @@ const routes: Route[] = [
     CheckboxModule,
     InputTextarea,
     ButtonModule,
-    PaymentComponent,
-   PaymentSuccessComponent
+    PaymentSuccessComponent,
+    PaymentFailedComponent,
+    ProgressBarModule,
+    ProgressSpinnerModule
   ],
   declarations: [
     AdminComponent,

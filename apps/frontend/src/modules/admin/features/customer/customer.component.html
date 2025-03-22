@@ -22,7 +22,7 @@
                     styleClass="p-datatable-striped p-datatable-sm" [tableStyle]="{'min-width': '50rem'}">
                 <ng-template pTemplate="header">
                     <tr>
-                        <th pSortableColumn="id" >ID <p-sortIcon field="id"></p-sortIcon></th>
+                        <!-- <th pSortableColumn="id" >ID <p-sortIcon field="id"></p-sortIcon></th> -->
                         <th pSortableColumn="firstName">First Name <p-sortIcon field="firstName"></p-sortIcon></th>
                         <th pSortableColumn="lastName" >Last Name <p-sortIcon field="lastName"></p-sortIcon></th>
                         <th pSortableColumn="email" >Email <p-sortIcon field="email"></p-sortIcon></th>
@@ -33,7 +33,7 @@
                 </ng-template>
                 <ng-template pTemplate="body" let-customer>
                     <tr>
-                        <td>{{customer.id}}</td>
+                        <!-- <td>{{customer.id}}</td> -->
                         <td class="text-truncate" style="max-width: 150px;" pTooltip="{{customer.firstName}}">{{customer.firstName}}</td>
                         <td class="text-truncate" style="max-width: 150px;" pTooltip="{{customer.lastName}}">{{customer.lastName}}</td>
                         <td class="text-truncate" style="max-width: 200px;" pTooltip="{{customer.email}}">{{customer.email}}</td>

@@ -5,6 +5,7 @@ import { ConfirmationService, MessageService } from 'primeng/api';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PaymentComponent } from '../../../../../shared/components/payment/payment.component';
 import { PaymentSuccessComponent } from '../../../../../shared/components/payment-success/payment-success.component';
+import { PaymentService } from '../../../../../services/payment.service';
 
 
 @Component({
@@ -16,12 +17,13 @@ import { PaymentSuccessComponent } from '../../../../../shared/components/paymen
 })
 export class BookingFormComponent implements OnInit {
   @Output() bookingSubmitted = new EventEmitter<any>();
- 
+  // @ViewChild('calendar') calendar: any;
 
   activeIndex: number = 0;
   minDate: Date = new Date();
   editMode: boolean = false;
   bookingId: number | null = null;
+  isLoading: boolean = false;
   
   // Form data
   scheduledDate: Date | null = null;
@@ -100,7 +102,7 @@ export class BookingFormComponent implements OnInit {
     private confirmationService: ConfirmationService,
     private route: ActivatedRoute,
     private router: Router,
-   
+    private paymentService: PaymentService
   ) {}
 
   ngOnInit() {
@@ -510,26 +512,14 @@ export class BookingFormComponent implements OnInit {
       return;
     }
 
-    // Prepare booking data for payment
-    this.bookingData = {
-      id: this.bookingId,
-      customer: {
-        name: this.customerName,
-        email: this.customerEmail
-      },
-      amount: this.calculateTotalAmount(),
-      tripDetails: {
-        pickupLocation: this.pickupLocation,
-        destination: this.destination,
-        scheduledDate: this.scheduledDate,
-        scheduledTime: this.scheduledTime,
-        vehicleType: this.selectedVehicleType,
-        tripType: this.selectedTripType
-      }
-    };
+    this.isLoading = true;
 
-    // Show payment dialog
-    this.showPaymentDialog = true;
+    // Create Stripe checkout session
+    this.paymentService.createCheckoutSession({
+      amount: this.calculateTotalAmount(),
+      customerEmail: this.customerEmail,
+      bookingId: this.bookingId
+    });
   }
 
   calculateTotalAmount(): number {
@@ -562,22 +552,27 @@ export class BookingFormComponent implements OnInit {
     return baseAmount + featureCharges + childSeatCharge + roundTripCharge;
   }
 
-  onPaymentSuccess() {
-    this.showPaymentDialog = false;
-    this.messageService.add({
-      severity: 'success',
-      summary: 'Success',
-      detail: 'Payment completed successfully!'
-    });
-    // Navigate to success page
-    this.router.navigate(['/admin/success-payment'], {
-      queryParams: {
-        bookingId: this.bookingId
-      }
-    });
-  }
+  // onPaymentSuccess() {
+  //   this.isLoading = false;
+  //   this.messageService.add({
+  //     severity: 'success',
+  //     summary: 'Success',
+  //     detail: 'Payment completed successfully!'
+  //   });
+  //   // Navigate to success page
+  //   this.router.navigate(['/admins/success'], {
+  //     queryParams: {
+  //       bookingId: this.bookingId
+  //     }
+  //   });
+  // }
 
-  onPaymentCancel() {
-    this.showPaymentDialog = false;
-  }
+  // onPaymentCancel() {
+  //   this.isLoading = false;
+  //   this.router.navigate(['/admin/payment-failed'], {
+  //     queryParams: {
+  //       bookingId: this.bookingId
+  //     }
+  //   });
+  // }
 } 

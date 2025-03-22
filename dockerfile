@@ -14,7 +14,7 @@ COPY . .
 RUN npm install
 
 # Build backend and frontend
-RUN npm run backend
+RUN npm run build:backend
 RUN npm run build:frontend
 
 # --- Backend Setup ---
@@ -26,6 +26,6 @@ CMD ["node", "dist/apps/backend/main.js"]
 
 # --- Frontend Setup ---
 FROM nginx:alpine AS frontend
-COPY --from=build /app/dist/apps/frontend /usr/share/nginx/html
+COPY --from=build /app/dist/apps/frontend/browser /usr/share/nginx/html
 EXPOSE 4200
 CMD ["nginx", "-g", "daemon off;"]

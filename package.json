@@ -5,7 +5,8 @@
   "scripts": {
     "backend": "nx serve backend",
     "frontend": "nx serve frontend",
-    "build:frontend": "nx build frontend"
+    "build:frontend": "nx build frontend",
+    "build:backend": "nx build backend"
   },
   "private": true,
   "dependencies": {

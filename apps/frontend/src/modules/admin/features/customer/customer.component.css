@@ -21,11 +21,11 @@
     max-width: 300px;
     margin-right: 1rem;
 }
-.p-button {
+/* .p-button {
     background-color:  #1883bb;
-}
+} */
 .p-button:hover {
-    background-color:  #126e9f;
+    background-color:  #0f964a;
 }
 .search-container input {
     width: 100%;
@@ -244,6 +244,11 @@ h4 {
             margin-top: 0.25rem;
         }
     }
+
+    .p-button.p-button-text.no-hover:enabled:hover {
+        background: transparent !important;
+        color: inherit !important;
+    }
 }
 
 /* Responsive Design */
@@ -328,4 +333,24 @@ h4 {
             padding: 0.5rem 0;
         }
     }
+}
+.p-button-success{
+    background: transparent !important;
+    color: #032b12 !important;
+}
+
+.p-button-success:enabled:hover {
+    background: transparent !important;
+    color: #032b12 !important;
+}
+
+/* New Customer button styles */
+.p-button.p-button-success:not(.p-button-text) {
+    background: #032b12 !important;
+    color: #ffffff !important;
+}
+
+.p-button.p-button-success:not(.p-button-text):enabled:hover {
+    background: #0f964a !important;
+    color: #ffffff !important;
 }

@@ -34,20 +34,40 @@
                 <ng-template pTemplate="body" let-customer>
                     <tr>
                         <!-- <td>{{customer.id}}</td> -->
-                        <td class="text-truncate" style="max-width: 150px;" pTooltip="{{customer.firstName}}">{{customer.firstName}}</td>
-                        <td class="text-truncate" style="max-width: 150px;" pTooltip="{{customer.lastName}}">{{customer.lastName}}</td>
-                        <td class="text-truncate" style="max-width: 200px;" pTooltip="{{customer.email}}">{{customer.email}}</td>
-                        <td class="text-truncate" style="max-width: 120px;" pTooltip="{{customer.phone}}">{{customer.phone}}</td>
-                        <td class="text-truncate" style="max-width: 200px;" pTooltip="{{customer.address}}">{{customer.address}}</td>
+                        <td>
+                            <span pTooltip="{{customer.firstName}}" tooltipPosition="top">
+                                {{customer.firstName}}
+                            </span>
+                        </td>
+                        <td>
+                            <span pTooltip="{{customer.lastName}}" tooltipPosition="top">
+                                {{customer.lastName}}
+                            </span>
+                        </td>
+                        <td>
+                            <span pTooltip="{{customer.email}}" tooltipPosition="top">
+                                {{customer.email}}
+                            </span>
+                        </td>
+                        <td>
+                            <span pTooltip="{{customer.phone}}" tooltipPosition="top">
+                                {{customer.phone}}
+                            </span>
+                        </td>
+                        <td>
+                            <span pTooltip="{{customer.address}}" tooltipPosition="top">
+                                {{customer.address}}
+                            </span>
+                        </td>
                         <td>
                             <div class="action-buttons">
                                 <button pButton pRipple type="button" icon="pi pi-pencil" 
-                                        class="p-button-rounded p-button-text p-button-success"
+                                        class="p-button-rounded p-button-text p-button-success no-hover"
                                         pTooltip="Edit customer"
                                         tooltipPosition="top"
                                         (click)="editCustomer(customer)"></button>
                                 <button pButton pRipple type="button" icon="pi pi-trash" 
-                                        class="p-button-rounded p-button-text p-button-danger"
+                                        class="p-button-rounded p-button-text p-button-danger no-hover"
                                         pTooltip="Delete customer"
                                         tooltipPosition="top"
                                         (click)="deleteCustomer(customer)"></button>

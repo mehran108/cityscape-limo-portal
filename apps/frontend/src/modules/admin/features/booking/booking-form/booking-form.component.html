@@ -322,12 +322,21 @@
 
                 <div class="summary-item">
                     <div class="label">
-                        <i class="pi pi-user"></i> Child Options
+                        <i class="pi pi-user"></i> Child Existence
                     </div>
                     <div class="value">
-                        <span *ngIf="hasChild">Child Present</span>
-                        <span *ngIf="!hasChild">No Child</span>
-                        <span *ngIf="hasChild && childSeat">, Extra Child Seat</span>
+                        <span *ngIf="hasChild">Yes</span>
+                        <span *ngIf="!hasChild">No</span>
+                    </div>
+                </div>
+
+                <div class="summary-item" *ngIf="hasChild">
+                    <div class="label">
+                        <i class="pi pi-car"></i> Extra Child Seat
+                    </div>
+                    <div class="value">
+                        <span *ngIf="childSeat">Yes</span>
+                        <span *ngIf="!childSeat">No</span>
                     </div>
                 </div>
 
@@ -342,8 +351,8 @@
 
         <!-- Navigation Buttons -->
         <div class="step-navigation">
-            <i class="pi pi-arrow-left" (click)="previousStep()" *ngIf="activeIndex > 0"></i>
-            <i class="pi pi-arrow-right" (click)="nextStep()" *ngIf="activeIndex < items.length - 1"></i>
+            <i class="pi pi-arrow-left left-arrow" (click)="previousStep()"></i>
+            <i class="pi pi-arrow-right right-arrow" (click)="nextStep()"></i>
             <div class="form-actions">
                 <p-button 
                     *ngIf="activeIndex === 4 && isPaymentMode"
@@ -373,8 +382,7 @@
 <!-- Remove Payment Dialog -->
 <!-- <p-dialog [(visible)]="showPaymentDialog" ... > -->
 <!-- </p-dialog> -->
-
-<style>
+ <style>
 .card {
     padding: 2rem;
     max-width: 1200px;
@@ -422,22 +430,39 @@
 
 .step-navigation {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-end;
     align-items: center;
     margin-top: 2rem;
+    padding-right: 1rem;
+}
 
-    i {
-        font-size: 1.5rem;
-        cursor: pointer;
-        padding: 0.5rem;
-        padding-right: 11px;
-        border-radius: 50%;
-        transition: background-color 0.2s;
+.step-navigation i {
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 0.5rem;
+    padding-right: 11px;
+    border-radius: 50%;
+    transition: background-color 0.2s;
+}
 
-        &:hover {
-            background-color: #f0f0f0;
-        }
-    }
+.step-navigation i:hover {
+    background-color: #f0f0f0;
+}
+
+/* Hide left arrow only in first step */
+.step-navigation:first-child i.left-arrow {
+    display: none;
+}
+
+/* Show left arrow in all other steps */
+.step-navigation:not(:first-child) i.left-arrow {
+    display: block;
+    margin-right: 1rem;
+}
+
+/* Show right arrow in all steps */
+.step-navigation i.right-arrow {
+    display: block;
 }
 
 :host ::ng-deep {
@@ -528,11 +553,4 @@
     font-size: 1.1rem;
     font-weight: 500;
 }
-</style> 
-
-<!-- <div class="loading-overlay" *ngIf="isLoading">
-    <div class="loading-spinner">
-        <p-progressSpinner></p-progressSpinner>
-        <span class="loading-text">Processing your booking...</span>
-    </div>
-</div>  -->
+ </style>

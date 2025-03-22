@@ -356,6 +356,8 @@ export class BookingFormComponent implements OnInit {
   }
 
   private submitBooking(scheduledDateTime: Date): void {
+    this.isLoading = true; // Show loading spinner at the start
+    
     // Create or update customer data
     const customerData = {
       name: this.customerName,
@@ -372,6 +374,10 @@ export class BookingFormComponent implements OnInit {
     this.http[customerMethod](customerEndpoint, customerData)
       .subscribe({
         next: (customerResponse: any) => {
+          // Debug logs before creating booking data
+          console.log('Submitting booking with hasChild:', this.hasChild);
+          console.log('Submitting booking with childSeat:', this.childSeat);
+
           // Create booking data
           const bookingData = {
             pickupLocation: this.pickupLocation,
@@ -381,11 +387,13 @@ export class BookingFormComponent implements OnInit {
             vehicleType: this.selectedVehicleType,
             tripType: this.selectedTripType,
             vehicleAddons: this.selectedFeatures.join(', '),
-            isChildPresent: this.hasChild,
-            extraChildSeat: this.childSeat,
+            isChildPresent: Boolean(this.hasChild),
+            extraChildSeat: Boolean(this.childSeat),
             luggageDetails: this.luggageDetails,
             customer: { id: customerResponse.id }
           };
+
+          console.log('Final booking data being sent:', bookingData);
 
           // Determine if we're creating or updating a booking
           const bookingEndpoint = this.editMode && this.bookingId
@@ -417,20 +425,6 @@ export class BookingFormComponent implements OnInit {
                   }
                 };
 
-                // this.http.post(`${environment.AppEmail}/send-booking-confirmation`, emailData)
-                //   .subscribe({
-                //     next: () => {
-                //       this.messageService.add({
-                //         severity: 'success',
-                //         summary: 'Email Sent',
-                //         detail: 'Booking confirmation email has been sent!'
-                //       });
-                //     },
-                //     error: (error) => {
-                //       console.error('Error sending email:', error);
-                //     }
-                //   });
-
                 // Show confirmation dialog
                 this.confirmationService.confirm({
                   message: `Booking ${this.editMode ? 'updated' : 'confirmed'} successfully! A confirmation email has been sent to ${this.customerEmail}`,
@@ -441,8 +435,8 @@ export class BookingFormComponent implements OnInit {
                   accept: () => {
                     this.router.navigate(['/bookings']);
                   }
-                 
                 });
+                this.isLoading = false; // Hide loading spinner after success
               },
               error: (error) => {
                 console.error('Error submitting booking:', error);
@@ -451,6 +445,7 @@ export class BookingFormComponent implements OnInit {
                   summary: 'Error',
                   detail: 'Failed to submit booking. Please try again.'
                 });
+                this.isLoading = false; // Hide loading spinner after error
               }
             });
         },
@@ -461,6 +456,7 @@ export class BookingFormComponent implements OnInit {
             summary: 'Error',
             detail: 'Failed to process customer data. Please try again.'
           });
+          this.isLoading = false; // Hide loading spinner after error
         }
       });
   }
@@ -468,6 +464,8 @@ export class BookingFormComponent implements OnInit {
   loadBookingData(id: number) {
     this.http.get(`${environment.AppBooking}/${id}`).subscribe({
       next: (booking: any) => {
+        console.log('Raw booking data:', booking); // Debug log for raw data
+        
         // Set customer details
         this.selectedCustomer = booking.customer;
         this.customerName = booking.customer.name;
@@ -482,8 +480,18 @@ export class BookingFormComponent implements OnInit {
         this.selectedVehicleType = booking.vehicleType;
         this.selectedTripType = booking.tripType;
         this.selectedFeatures = booking.vehicleAddons ? booking.vehicleAddons.split(', ').filter(Boolean) : [];
-        this.hasChild = booking.isChildPresent;
-        this.childSeat = booking.extraChildSeat;
+        
+        // Debug logs for child options
+        console.log('isChildPresent raw value:', booking.isChildPresent);
+        console.log('extraChildSeat raw value:', booking.extraChildSeat);
+        
+        // Handle child options with more robust type checking
+        this.hasChild = Boolean(booking.isChildPresent);
+        this.childSeat = Boolean(booking.extraChildSeat);
+        
+        console.log('Processed hasChild:', this.hasChild);
+        console.log('Processed childSeat:', this.childSeat);
+        
         this.luggageDetails = booking.luggageDetails;
 
         // Check URL params for activeIndex after data is loaded

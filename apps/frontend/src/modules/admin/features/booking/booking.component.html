@@ -2,6 +2,7 @@
     <p-toast></p-toast>
     <p-confirmDialog [style]="{width: '450px'}"></p-confirmDialog>
 
+
     <div class="card">
         <!-- <button routerLink="/booking-form" pButton pRipple label="New" icon="pi pi-plus" class="p-button-success"></button> -->
         <div class="d-flex justify-content-between align-items-center mb-3">
@@ -12,7 +13,7 @@
                            (input)="onGlobalFilter(dt, $event)" />
                 </span>
             </div>
-            <button routerLink="/booking-form" pButton pRipple label="New" icon="pi pi-plus" class="p-button-success"></button>
+            <button routerLink="/booking-form" pButton pRipple label="New Booking" icon="pi pi-plus" class="p-button-success"></button>
             <!-- <button pButton pRipple label="New Booking" icon="pi pi-plus" class="p-button-success" (click)="openNew()"></button> -->
         </div>
 
@@ -33,18 +34,38 @@
                 </ng-template>
                 <ng-template pTemplate="body" let-booking>
                     <tr>
-                        <td>{{booking.customerName}}</td>
-                        <td>{{booking.vehicleType}}</td>
-                        <td>{{booking.tripType}}</td>
                         <td>
-                            <i class="pi" [class.pi-check-circle]="booking.childSeat" [class.pi-times-circle]="!booking.childSeat"></i>
-                        </td>
-                        <td>
-                            <span [class]="'status-badge ' + booking.status.toLowerCase()">
-                                {{booking.status}}
+                            <span pTooltip="{{booking.customerName}}" tooltipPosition="top">
+                                {{booking.customerName}}
                             </span>
                         </td>
-                        <td>{{booking.scheduledDateTime | date:'medium'}}</td>
+                        <td>
+                            <span pTooltip="{{booking.vehicleType}}" tooltipPosition="top">
+                                {{booking.vehicleType}}
+                            </span>
+                        </td>
+                        <td>
+                            <span pTooltip="{{booking.tripType}}" tooltipPosition="top">
+                                {{booking.tripType}}
+                            </span>
+                        </td>
+                        <td>
+                            <span pTooltip="{{booking.childSeat ? 'Yes' : 'No'}}" tooltipPosition="top">
+                                <i class="pi" [class.pi-check-circle]="booking.childSeat" [class.pi-times-circle]="!booking.childSeat"></i>
+                            </span>
+                        </td>
+                        <td>
+                            <span pTooltip="{{booking.status}}" tooltipPosition="top">
+                                <span [class]="'status-badge ' + booking.status.toLowerCase()">
+                                    {{booking.status}}
+                                </span>
+                            </span>
+                        </td>
+                        <td>
+                            <span pTooltip="{{booking.scheduledDateTime | date:'medium'}}" tooltipPosition="top">
+                                {{booking.scheduledDateTime | date:'medium'}}
+                            </span>
+                        </td>
                         <td>
                             <div class="flex justify-content-center">
                                 <button pButton pRipple type="button" icon="pi pi-pencil" 
@@ -52,6 +73,7 @@
                                         pTooltip="Edit booking"
                                         tooltipPosition="top"
                                         (click)="editBooking(booking)"></button>
+                                
                             </div>
                         </td>
                     </tr>

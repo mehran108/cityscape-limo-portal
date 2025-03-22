@@ -1,10 +1,13 @@
 version: '3.8'
 
 services:
-  backend:
-    build: ./apps/backend
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
     ports:
-      - "3100:3100"
+      - "3100:3100"  # Backend
+      - "4200:4200"  # Frontend
     environment:
       - NODE_ENV=production
       - DB_HOST=mysql
@@ -26,13 +29,6 @@ services:
       - FRONTEND_CANCEL_URL=http://localhost:4200/payment-failed
     depends_on:
       - mysql
-
-  frontend:
-    build: ./apps/frontend
-    ports:
-      - "4200:80"  # Running frontend on port 4200
-    depends_on:
-      - backend
 
   mysql:
     image: mysql:8

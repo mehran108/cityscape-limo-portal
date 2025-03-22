@@ -31,7 +31,7 @@ FROM nginx:alpine AS frontend
 COPY --from=build /app/dist/apps/frontend/browser /usr/share/nginx/html
 
 # Expose frontend port
-EXPOSE 4200
+EXPOSE 80
 
 # Start Nginx server
 CMD ["nginx", "-g", "daemon off;"]

@@ -37,6 +37,6 @@ services:
       dockerfile: dockerfile
       target: frontend
     ports:
-      - "4200:4200"
+      - "80:80"
 
 version: '3.8'

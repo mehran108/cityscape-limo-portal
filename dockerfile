@@ -7,7 +7,6 @@ WORKDIR /app
 # Copy monorepo files
 COPY package.json package-lock.json nx.json tsconfig.base.json ./
 COPY apps ./apps
-COPY libs ./libs
 
 # Install dependencies
 RUN npm install

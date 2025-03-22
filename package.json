@@ -4,7 +4,8 @@
   "license": "MIT",
   "scripts": {
     "backend": "nx serve backend",
-    "frontend": "nx serve frontend"
+    "frontend": "nx serve frontend",
+    "build:frontend": "nx build frontend"
   },
   "private": true,
   "dependencies": {

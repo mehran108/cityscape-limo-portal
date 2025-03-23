@@ -47,19 +47,19 @@ const routes: Route[] = [
         component: BookingFormComponent,
       },
       {
-        path: 'payment-success',
-        component: PaymentSuccessComponent,
-      },
-      {
-        path: 'payment-failed',
-        component: PaymentFailedComponent,
-      },
-      {
         path: '',
         redirectTo: 'customers',
         pathMatch: 'full'
       }
     ],
+  },
+  {
+    path: 'payment-success',
+    component: PaymentSuccessComponent,
+  },
+  {
+    path: 'payment-failed',
+    component: PaymentFailedComponent,
   },
 ];
 

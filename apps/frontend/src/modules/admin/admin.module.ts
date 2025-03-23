@@ -53,13 +53,13 @@ const routes: Route[] = [
       {
         path: 'payment-failed',
         component: PaymentFailedComponent,
+      },
+      {
+        path: '',
+        redirectTo: 'customers',
+        pathMatch: 'full'
       }
     ],
-  },
-  {
-    path: '',
-    redirectTo: 'customers',
-    pathMatch: 'full',
   },
 ];
 

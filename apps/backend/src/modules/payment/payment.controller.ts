@@ -3,6 +3,7 @@ import { PaymentService } from './payment.service';
 interface PaymentModel {
     amount: number;
     customerEmail: string;
+    bookingId: number
 }
 @Controller('payments')
 export class PaymentController {
@@ -12,11 +13,11 @@ export class PaymentController {
   @Post('/create-checkout-session')
   async createCheckoutSession(@Body() _PaymentModel: PaymentModel) {
     console.log(_PaymentModel)
-    return this.paymentService.createCheckoutSession(_PaymentModel.amount, _PaymentModel.customerEmail);
+    return this.paymentService.createCheckoutSession(_PaymentModel.amount, _PaymentModel.customerEmail, _PaymentModel.bookingId);
   }
     // ✅ Confirm Payment After Redirect
     @Get('/verify-payment')
-    async verifyPayment(@Query('session_id') sessionId: string) {
-      return this.paymentService.verifyPayment(sessionId);
+    async verifyPayment(@Query('session_id') sessionId: string, @Query('booking_id') bookingId: number) {
+      return this.paymentService.verifyPayment(sessionId, bookingId);
     }
 }

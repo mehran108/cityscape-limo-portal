@@ -8,6 +8,9 @@ export class Payment {
   @Column()
   stripeSessionId: string;
 
+  @Column({default: 0, nullable: true})
+  bookingId: number;
+
   @Column()
   amount: number;
 

@@ -19,7 +19,7 @@ export class PaymentService {
   }
 
   // ✅ Create Stripe Checkout Session
-  async createCheckoutSession(amount: number, customerEmail: string) {
+  async createCheckoutSession(amount: number, customerEmail: string, bookingId: number) {
     try {
       const session = await this.stripe.checkout.sessions.create({
         payment_method_types: ['card'],
@@ -35,8 +35,8 @@ export class PaymentService {
             quantity: 1,
           },
         ],
-        success_url: `${this.configService.get<string>('FRONTEND_SUCCESS_URL')}?session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${this.configService.get<string>('FRONTEND_CANCEL_URL')}?session_id={CHECKOUT_SESSION_ID}`,
+        success_url: `${this.configService.get<string>('FRONTEND_SUCCESS_URL')}?session_id={CHECKOUT_SESSION_ID}&booking_id=${encodeURIComponent(bookingId)}`,
+        cancel_url: `${this.configService.get<string>('FRONTEND_CANCEL_URL')}?session_id={CHECKOUT_SESSION_ID}&booking_id=${encodeURIComponent(bookingId)}`,
       });
 
       return { sessionId: session.id };
@@ -44,12 +44,12 @@ export class PaymentService {
       throw new HttpException(error.message, HttpStatus.INTERNAL_SERVER_ERROR);
     }
   }
-  async verifyPayment(sessionId: string) {
+  async verifyPayment(sessionId: string, bookingId: number) {
     try {
       const session = await this.stripe.checkout.sessions.retrieve(sessionId);
   
       if (session.payment_status === 'paid') {
-        await this.processPayment(sessionId, session.amount_total / 100, session.currency, session.customer_email);
+        await this.processPayment(sessionId, session.amount_total / 100, session.currency, session.customer_email, bookingId);
         return { success: true, message: 'Payment verified and stored in DB' };
       } else {
         return { success: false, message: 'Payment not completed' };
@@ -59,13 +59,14 @@ export class PaymentService {
     }
   }
   // ✅ Store Payment in Database & Send Email
-  async processPayment(sessionId: string, amount: number, currency: string, email: string) {
+  async processPayment(sessionId: string, amount: number, currency: string, email: string, bookingId: number) {
     const payment = this.paymentRepository.create({
       stripeSessionId: sessionId,
       amount,
       currency,
-      status: 'completed',
+      status: 'Completed',
       customerEmail: email,
+      bookingId
     });
 
     await this.paymentRepository.save(payment);
@@ -88,7 +89,6 @@ export class PaymentService {
 
           <h3>Payment Details:</h3>
           <ul>
-            <li><b>Transaction ID:</b> ${transactionId}</li>
             <li><b>Amount Paid:</b> $${amount}</li>
             <li><b>Payment Status:</b> Completed</li>
           </ul>

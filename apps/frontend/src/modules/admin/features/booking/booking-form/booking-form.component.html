@@ -1,3 +1,7 @@
+<!-- eslint-disable @angular-eslint/template/label-has-associated-control -->
+<!-- eslint-disable @angular-eslint/template/interactive-supports-focus -->
+<!-- eslint-disable @angular-eslint/template/click-events-have-key-events -->
+<!-- eslint-disable @angular-eslint/template/elements-content -->
 <div class="card">
     <!-- Loading Spinner Overlay -->
     <div class="loading-overlay" *ngIf="isLoading">
@@ -353,7 +357,7 @@
         <div class="step-navigation">
             <i class="pi pi-arrow-left left-arrow" (click)="previousStep()"></i>
             <i class="pi pi-arrow-right right-arrow" (click)="nextStep()"></i>
-            <div class="form-actions">
+            <div *ngIf="!isPaid" class="form-actions">
                 <p-button 
                     *ngIf="activeIndex === 4 && isPaymentMode"
                     label="Pay Now" 

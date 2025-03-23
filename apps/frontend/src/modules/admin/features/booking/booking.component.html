@@ -1,0 +1,109 @@
+<div class="container-fluid">
+    <p-toast></p-toast>
+    <p-confirmDialog [style]="{width: '450px'}"></p-confirmDialog>
+
+
+    <div class="card">
+        <!-- <button routerLink="/booking-form" pButton pRipple label="New" icon="pi pi-plus" class="p-button-success"></button> -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="search-container">
+                <span class="p-input-icon-left">
+                    <!-- <i class="pi pi-search"></i> -->
+                    <input type="text" pInputText placeholder="Search bookings..." 
+                           (input)="onGlobalFilter(dt, $event)" />
+                </span>
+            </div>
+            <button routerLink="/booking-form" pButton pRipple label="New Booking" icon="pi pi-plus" class="p-button-success"></button>
+            <!-- <button pButton pRipple label="New Booking" icon="pi pi-plus" class="p-button-success" (click)="openNew()"></button> -->
+        </div>
+
+        <div class="table-container">
+            <p-table #dt [value]="bookings" [rows]="10" [paginator]="true" [responsive]="true"
+                    [globalFilterFields]="['customerName', 'vehicleType', 'tripType', 'features', 'pickupLocation', 'destination']"
+                    styleClass="p-datatable-striped p-datatable-sm" [tableStyle]="{'min-width': '50rem'}">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th pSortableColumn="customerName" style="width: 15%">Customer <p-sortIcon field="customerName"></p-sortIcon></th>
+                        <th pSortableColumn="vehicleType" style="width: 10%">Vehicle <p-sortIcon field="vehicleType"></p-sortIcon></th>
+                        <th pSortableColumn="tripType" style="width: 10%">Trip Type <p-sortIcon field="tripType"></p-sortIcon></th>
+                        <th style="width: 10%">Child Seat</th>
+                        <th style="width: 10%">Status</th>
+                        <th pSortableColumn="scheduledDateTime" style="width: 20%">Schedule <p-sortIcon field="scheduledDateTime"></p-sortIcon></th>
+                        <th style="width: 10%">Action</th>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-booking>
+                    <tr>
+                        <td>
+                            <span pTooltip="{{booking.customerName}}" tooltipPosition="top">
+                                {{booking.customerName}}
+                            </span>
+                        </td>
+                        <td>
+                            <span pTooltip="{{booking.vehicleType}}" tooltipPosition="top">
+                                {{booking.vehicleType}}
+                            </span>
+                        </td>
+                        <td>
+                            <span pTooltip="{{booking.tripType}}" tooltipPosition="top">
+                                {{booking.tripType}}
+                            </span>
+                        </td>
+                        <td>
+                            <span pTooltip="{{booking.childSeat ? 'Yes' : 'No'}}" tooltipPosition="top">
+                                <i class="pi" [class.pi-check-circle]="booking.childSeat" [class.pi-times-circle]="!booking.childSeat"></i>
+                            </span>
+                        </td>
+                        <td>
+                            <span pTooltip="{{booking.status}}" tooltipPosition="top">
+                                <span [class]="'status-badge ' + booking.status.toLowerCase()">
+                                    {{booking.status}}
+                                </span>
+                            </span>
+                        </td>
+                        <td>
+                            <span pTooltip="{{booking.scheduledDateTime | date:'medium'}}" tooltipPosition="top">
+                                {{booking.scheduledDateTime | date:'medium'}}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="flex justify-content-center">
+                                <button pButton pRipple type="button" icon="pi pi-pencil" 
+                                        class="p-button-rounded p-button-text p-button-success"
+                                        pTooltip="Edit booking"
+                                        tooltipPosition="top"
+                                        (click)="editBooking(booking)"></button>
+                                
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="emptymessage">
+                    <tr>
+                        <td colspan="8" class="text-center p-4">No bookings found.</td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+</div>
+
+<style>
+.status-badge {
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-transform: capitalize;
+}
+
+.status-badge.booked {
+    background-color: #e3f2fd;
+    color: #1976d2;
+}
+
+.status-badge.confirmed {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+}
+</style>

@@ -1,5 +1,200 @@
 <div class="payment-container">
-  <h2>Stripe Payment</h2>
-  <p>Amount: ${{ amount }}</p>
-  <button (click)="pay()">Pay with Stripe</button>
+  <div class="payment-header">
+    <div class="payment-icon">
+      <i class="pi pi-credit-card"></i>
+    </div>
+    <h2>Secure Payment</h2>
+    <p class="subtitle">Complete your booking with a secure payment</p>
+  </div>
+
+  <div class="payment-card">
+    <div class="card-header">
+      <i class="pi pi-lock"></i>
+      <span>Secure Payment Gateway</span>
+    </div>
+    
+    <div class="amount-section">
+      <span class="amount-label">Amount to Pay</span>
+      <span class="amount">${{ amount }}</span>
+    </div>
+
+    <div class="payment-methods">
+      <div class="method-header">
+        <i class="pi pi-credit-card"></i>
+        <span>Payment Method</span>
+      </div>
+      <div class="stripe-badge">
+        <span class="stripe-text">Powered by Stripe</span>
+      </div>
+    </div>
+
+    <div class="payment-actions">
+      <p-button 
+        label="Pay with Stripe" 
+        icon="pi pi-credit-card" 
+        (onClick)="pay()"
+        styleClass="p-button-success p-button-raised">
+      </p-button>
+      <!-- <p-button 
+        label="Cancel" 
+        icon="pi pi-times" 
+        (onClick)="cancel()"
+        styleClass="p-button-danger p-button-text">
+      </p-button> -->
+    </div>
+  </div>
+
+  <div class="security-info">
+    <i class="pi pi-shield"></i>
+    <span>Your payment is secure and encrypted</span>
+  </div>
 </div>
+
+<style>
+.payment-container {
+  padding: 2rem;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.payment-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.payment-icon {
+  width: 80px;
+  height: 80px;
+  background: #f8f9fa;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1rem;
+}
+
+.payment-icon i {
+  font-size: 2.5rem;
+  color: #3B82F6;
+}
+
+.payment-header h2 {
+  color: #2c3e50;
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: 600;
+}
+
+.subtitle {
+  color: #6c757d;
+  margin: 0.5rem 0 0;
+  font-size: 1rem;
+}
+
+.payment-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  padding: 2rem;
+  margin-bottom: 1.5rem;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #2c3e50;
+  font-weight: 500;
+  margin-bottom: 1.5rem;
+}
+
+.card-header i {
+  color: #3B82F6;
+}
+
+.amount-section {
+  text-align: center;
+  padding: 1.5rem;
+  background: #f8f9fa;
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+}
+
+.amount-label {
+  display: block;
+  color: #6c757d;
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.amount {
+  font-size: 2.5rem;
+  font-weight: 600;
+  color: #2c3e50;
+}
+
+.payment-methods {
+  margin-bottom: 2rem;
+}
+
+.method-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #2c3e50;
+  margin-bottom: 1rem;
+}
+
+.method-header i {
+  color: #3B82F6;
+}
+
+.stripe-badge {
+  text-align: center;
+  margin-top: 1rem;
+}
+
+.stripe-text {
+  display: inline-block;
+  background: #f8f9fa;
+  color: #6772e5;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  font-weight: 500;
+  font-size: 0.9rem;
+  border: 1px solid #e9ecef;
+}
+
+.payment-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+}
+
+.security-info {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  color: #6c757d;
+  font-size: 0.9rem;
+}
+
+.security-info i {
+  color: #3B82F6;
+}
+
+:host ::ng-deep .p-button {
+  min-width: 150px;
+}
+
+:host ::ng-deep .p-button.p-button-success {
+  background: #3B82F6;
+  border-color: #3B82F6;
+}
+
+:host ::ng-deep .p-button.p-button-success:hover {
+  background: #2563eb;
+  border-color: #2563eb;
+}
+</style>

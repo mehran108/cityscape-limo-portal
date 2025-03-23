@@ -1,6 +1,8 @@
+/* eslint-disable @nx/enforce-module-boundaries */
 import { HttpClient } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { environment } from 'apps/frontend/src/environments/environment';
 
 @Component({
   selector: 'app-payment-success',
@@ -12,8 +14,9 @@ export class PaymentSuccessComponent implements OnInit {
 
   ngOnInit() {
     const sessionId = this.route.snapshot.queryParamMap.get('session_id');
+    const bookingId = this.route.snapshot.queryParamMap.get('booking_id');
     if (sessionId) {
-      this.http.get(`http://localhost:3000/api/payments/verify-payment?session_id=${sessionId}`)
+      this.http.get(`${environment.AppPayment}/verify-payment?session_id=${sessionId}&booking_id=${bookingId}`)
         .subscribe(response => {
           console.log('Payment Verified:', response);
         }, error => {

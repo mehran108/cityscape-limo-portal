@@ -1,0 +1,64 @@
+<div class="map-container">
+  <div class="row">
+    <!-- Left Column - Location Fields -->
+    <div class="col-md-6 location-column">
+      <div class="location-field">
+        <div class="label-with-icon">
+          <i class="pi pi-map-marker"></i>
+          <label for="pickup">Pickup Location*</label>
+        </div>
+        <p-autoComplete
+          id="pickup"
+          [(ngModel)]="pickupQuery"
+          [suggestions]="pickupSuggestions"
+          (completeMethod)="fetchAddressSuggestions($event, 'pickup')"
+          (onSelect)="selectAddress($event.value, 'pickup')"
+          field="display_name"
+          [style]="{'width':'100%'}"
+          [inputStyle]="{'width':'100%'}"
+          placeholder="Enter pickup location"
+        >
+        </p-autoComplete>
+      </div>
+
+      <div class="location-field">
+        <div class="label-with-icon">
+          <i class="pi pi-map-marker"></i>
+          <label for="destination">Drop Location*</label>
+        </div>
+        <p-autoComplete
+          id="destination"
+          [(ngModel)]="destinationQuery"
+          [suggestions]="destinationSuggestions"
+          (completeMethod)="fetchAddressSuggestions($event, 'destination')"
+          (onSelect)="selectAddress($event.value, 'destination')"
+          field="display_name"
+          [style]="{'width':'100%'}"
+          [inputStyle]="{'width':'100%'}"
+          placeholder="Enter drop location"
+        >
+        </p-autoComplete>
+      </div>
+    </div>
+
+    <!-- Right Column - Map and Info -->
+    <div class="col-md-6 map-column">
+      <!-- Map Section -->
+      <div class="map-section">
+        <div id="map"></div>
+      </div>
+
+      <!-- Travel Info -->
+      <div *ngIf="distance && travelTime" class="travel-info">
+        <div class="info-item">
+          <i class="pi pi-arrows-h"></i>
+          <span><b>Distance:</b> {{ distance }}</span>
+        </div>
+        <div class="info-item">
+          <i class="pi pi-clock"></i>
+          <span><b>Estimated Time:</b> {{ travelTime }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

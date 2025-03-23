@@ -1,0 +1,25 @@
+# Use Node.js base image
+FROM node:20
+
+# Set working directory inside the container
+WORKDIR /app
+
+# Copy package.json and install dependencies (from root)
+COPY package.json package-lock.json ./
+COPY nx.json ./
+COPY tsconfig.base.json ./
+
+# Copy the whole monorepo workspace
+COPY . .
+
+# Install dependencies
+RUN npm install --only=production
+
+# Build the NestJS backend
+RUN npm run backend
+
+# Expose port 3100 for the backend
+EXPOSE 3100
+
+# Start the backend application
+CMD ["node", "dist/apps/backend/main.js"]

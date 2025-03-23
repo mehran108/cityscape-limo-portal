@@ -11,7 +11,7 @@ export class CustomerController {
 
   @Post()
   create(@Body() customerData: Customer): Promise<Customer> {
-    console.log(customerData)
+    console.log('Creating customer with data:', customerData);
     return this.customerService.create(customerData);
   }
 
@@ -27,6 +27,7 @@ export class CustomerController {
 
   @Put(':id')
   update(@Param('id') id: number, @Body() customerData: Customer): Promise<Customer> {
+    console.log('Updating customer with data:', customerData);
     return this.customerService.update(id, customerData);
   }
 

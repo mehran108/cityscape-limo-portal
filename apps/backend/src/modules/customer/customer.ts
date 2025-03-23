@@ -8,7 +8,7 @@ export class Customer {
   @Column({ nullable: false, default: '' }) // Ensuring default value to avoid NULL errors
   name: string;
 
-  @Column({ unique: true, nullable: false,  default: '' }) // Email must always be provided
+  @Column({ nullable: false, default: '' }) // Email must always be provided but not unique
   email: string;
 
   @Column({ nullable: false, default: '' }) // Default empty string for phone

@@ -1,5 +1,6 @@
 import { Entity, Column, PrimaryGeneratedColumn, ManyToOne } from 'typeorm';
 import { Customer } from '../customer/customer';
+
 @Entity()
 export class Booking {
   @PrimaryGeneratedColumn()
@@ -18,10 +19,19 @@ export class Booking {
   scheduledDate: Date;
 
   @Column()
+  scheduledTime: Date;
+
+  @Column()
   vehicleType: string;
 
   @Column()
   tripType: string;
+
+  @Column()
+  vehicleAddons: string;
+
+  @Column({ nullable: false, default: 'Booked' })
+  status: string;
 
   @Column({ nullable: false, default: false })
   isChildPresent: boolean;
@@ -30,8 +40,5 @@ export class Booking {
   extraChildSeat: boolean;
 
   @Column({ nullable: false, default: 0 })
-  luggageQuantity: number;
-
-  @Column({ nullable: false, default: '' })
-  luggageSize: string;
+  luggageDetails: string;
 }

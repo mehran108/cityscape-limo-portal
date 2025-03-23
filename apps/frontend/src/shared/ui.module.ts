@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+
 //Import PrimeNG modules
 import { AutoCompleteModule } from 'primeng/autocomplete';
 import { CalendarModule } from 'primeng/calendar';
@@ -9,7 +10,7 @@ import { DropdownModule } from 'primeng/dropdown';
 import { InputSwitchModule } from 'primeng/inputswitch';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { SelectButtonModule } from 'primeng/selectbutton';
-import { ButtonModule } from 'primeng/button';
+import { ToolbarModule } from 'primeng/toolbar';
 import { PaginatorModule } from 'primeng/paginator';
 import { AccordionModule } from 'primeng/accordion';
 import { CardModule } from 'primeng/card';
@@ -30,7 +31,7 @@ import { TreeSelectModule } from 'primeng/treeselect';
 import { OverlayPanelModule } from 'primeng/overlaypanel';
 import { DockModule } from 'primeng/dock';
 import { PanelModule } from 'primeng/panel';
-import { TreeDragDropService } from 'primeng/api';
+import { ConfirmationService, TreeDragDropService } from 'primeng/api';
 import { MessageService } from 'primeng/api';
 import { ImageModule } from 'primeng/image';
 import { OrganizationChartModule } from 'primeng/organizationchart';
@@ -50,8 +51,12 @@ import { MenuModule } from 'primeng/menu';
 import { ListboxModule } from 'primeng/listbox';
 
 import { Select } from 'primeng/select';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
-import { PaymentService } from '../services/payment.service';
+import { ButtonModule } from 'primeng/button';
+import { ConfirmDialog } from 'primeng/confirmdialog';
+
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { ProgressSpinnerModule } from 'primeng/progressspinner';
+import { InputTextarea } from 'primeng/inputtextarea';
 
 @NgModule({
   imports: [
@@ -69,6 +74,7 @@ import { PaymentService } from '../services/payment.service';
     PaginatorModule,
     AccordionModule,
     CardModule,
+    ToolbarModule,
     TabViewModule,
     DialogModule,
     SidebarModule,
@@ -100,22 +106,29 @@ import { PaymentService } from '../services/payment.service';
     InputIconModule,
     MenuModule,
     ListboxModule,
+    ConfirmDialog,
+    InputTextarea,
+    ProgressSpinnerModule,
+    ConfirmDialogModule
   ],
   declarations: [
+    
   ],
   exports: [
-    RadioButtonModule,
+    FormsModule,
     AutoCompleteModule,
     CalendarModule,
     CheckboxModule,
     DropdownModule,
     InputSwitchModule,
     MultiSelectModule,
+    Select,
     SelectButtonModule,
     ButtonModule,
     PaginatorModule,
     AccordionModule,
     CardModule,
+    ToolbarModule,
     TabViewModule,
     DialogModule,
     SidebarModule,
@@ -123,13 +136,8 @@ import { PaymentService } from '../services/payment.service';
     ChipModule,
     TooltipModule,
     ReactiveFormsModule,
-    FormsModule,
     RadioButtonModule,
     InputTextModule,
-    AvatarModule,
-    TreeModule,
-    ToggleButtonModule,
-    ToastModule,
     AvatarModule,
     TreeModule,
     ToggleButtonModule,
@@ -145,22 +153,21 @@ import { PaymentService } from '../services/payment.service';
     SkeletonModule,
     PanelMenuModule,
     StepperModule,
-    ScrollTopModule,
     FileUploadModule,
+    ScrollTopModule,
     BadgeModule,
     IconFieldModule,
     InputIconModule,
     MenuModule,
     ListboxModule,
-    Select
+    ConfirmDialog
   ],
   providers: [
-    provideHttpClient(withInterceptorsFromDi()),
     TreeDragDropService,
     MessageService,
     FilterService,
     DialogService,
-    PaymentService
+    ConfirmationService
   ],
 })
 export class UIModule {}

@@ -24,6 +24,4 @@ jobs:
             cd apps/mehran/cityscape-limo-portal
             git pull origin dev
             
-            docker-compose down
-            docker-compose build
-            docker-compose up -d --remove-orphans
+            docker-compose up -d --build --remove-orphans

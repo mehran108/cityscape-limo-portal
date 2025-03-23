@@ -26,7 +26,7 @@ CMD ["node", "dist/apps/backend/main.js"]
 
 # --- Frontend Setup ---
 FROM nginx:alpine AS frontend
-
+COPY ./nginx.conf /etc/nginx/conf.d/default.conf # Not /etc/nginx/nginx.conf
 # Copy built frontend files to Nginx
 COPY --from=build /app/dist/apps/frontend/browser /usr/share/nginx/html
 

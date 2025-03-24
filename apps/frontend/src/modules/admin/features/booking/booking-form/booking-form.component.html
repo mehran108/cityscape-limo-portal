@@ -358,9 +358,9 @@
 
         <!-- Navigation Buttons -->
         <div class="step-navigation">
-            <i class="pi pi-arrow-left left-arrow" (click)="previousStep()"></i>
-            <i class="pi pi-arrow-right right-arrow" (click)="nextStep()"></i>
-            <div *ngIf="!isPaid" class="form-actions">
+            <i class="pi pi-arrow-left left-arrow" [ngClass]="activeIndex === 1 || activeIndex === 2 || activeIndex === 3 || activeIndex === 4 ? 'show-icon' : 'hide-icon'" (click)="previousStep()"></i>
+            <i class="pi pi-arrow-right right-arrow"[ngClass]="activeIndex === 0 || activeIndex === 1 || activeIndex === 2|| activeIndex === 3 ? 'show-icon' : 'hide-icon'"  (click)="nextStep()"></i>
+            <div class="form-actions">
                 <p-button 
                     *ngIf="activeIndex === 4 && isPaymentMode"
                     label="Pay Now" 

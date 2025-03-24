@@ -1042,3 +1042,6 @@ textarea {
 
 
 
+.step-navigation .hide-icon{
+    display: none !important;
+}

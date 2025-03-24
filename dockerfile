@@ -10,7 +10,7 @@ COPY apps ./apps
 
 # Install dependencies
 RUN npm install
-
+RUN rm -rf dist/apps/frontend 
 # Build the backend and frontend
 RUN npx nx build backend
 RUN npx nx build frontend

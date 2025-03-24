@@ -7,6 +7,7 @@ import { Repository } from 'typeorm';
 import { Booking } from './booking';
 import { MailerService } from '@nestjs-modules/mailer';
 import { Customer } from '../customer/customer';
+import { Payment } from '../payment/payment';
 
 @Injectable()
 export class BookingService {
@@ -15,6 +16,8 @@ export class BookingService {
     private readonly bookingRepository: Repository<Booking>,
     @InjectRepository(Customer)
     private readonly customerRepository: Repository<Customer>,
+    @InjectRepository(Payment)
+    private readonly paymentrRepository: Repository<Payment>,
     private readonly mailerService: MailerService
   ) {}
 
@@ -86,7 +89,7 @@ export class BookingService {
               <div style="margin: 20px 0; padding: 15px; background-color: #f8f9fa; border-radius: 5px;">
                 <h3 style="color: #2c3e50; margin-bottom: 10px;">Complete Your Payment</h3>
                 <p>Please click the button below to complete your payment and confirm your booking:</p>
-                <a href="http://localhost:4200/booking-form?id=${newBooking.id}&activeIndex=4" 
+                <a href="${process.env.APP_HOST}/#/booking-form?id=${newBooking.id}&activeIndex=4" 
                    style="display: inline-block; padding: 10px 20px; background-color: #3B82F6; color: white; text-decoration: none; border-radius: 5px; margin-top: 10px;">
                    Pay Now
                 </a>
@@ -127,11 +130,18 @@ export class BookingService {
     });
   }
 
-  async findOne(id: number): Promise<Booking> {
-    return this.bookingRepository.findOne({
+  async findOne(id: number): Promise<Booking | any> {
+    const booking = await this.bookingRepository.findOne({
       where: { id },
-      relations: ['customer'] // Include customer relation
+      relations: ['customer'], // Include customer relation
     });
+    // Check if a completed payment exists for this booking
+    const payment = await this.paymentrRepository.findOne({
+      where: { bookingId: id, status: 'completed' },
+    });
+  
+    // Attach isPaid flag to the booking
+    return { ...booking, isPaid: !!payment };
   }
 
   async update(id: number, bookingData: Booking): Promise<Booking> {

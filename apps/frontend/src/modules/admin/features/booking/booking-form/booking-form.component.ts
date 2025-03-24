@@ -1,10 +1,9 @@
+/* eslint-disable @angular-eslint/prefer-standalone */
 import { Component, Output, EventEmitter, OnInit, } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../../environments/environment';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { ActivatedRoute, Router } from '@angular/router';
-import { PaymentComponent } from '../../../../../shared/components/payment/payment.component';
-import { PaymentSuccessComponent } from '../../../../../shared/components/payment-success/payment-success.component';
 import { PaymentService } from '../../../../../services/payment.service';
 import { ApiService } from '../../../../../services/api.service';
 
@@ -20,35 +19,32 @@ export class BookingFormComponent implements OnInit {
   @Output() bookingSubmitted = new EventEmitter<any>();
  
 
-  activeIndex: number = 0;
+  activeIndex = 0;
   minDate: Date = new Date();
-  editMode: boolean = false;
-  bookingId: number | null = null;
-  isLoading: boolean = false;
-  isLoadingCustomers: boolean = false;
-  isLoadingBooking: boolean = false;
-  isLoadingPayment: boolean = false;
+  editMode = false;
+  bookingId = 0;
+  isLoading = false;
   
   // Form data
   scheduledDate: Date | null = null;
   scheduledTime: Date | null = null;
-  selectedVehicleType: string = '';
-  selectedFeatures: string[] = [];
-  selectedTripType: string = '';
-  hasChild: boolean = false;
-  childSeat: boolean = false;
-  luggageDetails: string = '';
-  pickupLocation: string = '';
-  destination: string = '';
+  selectedVehicleType = '';
+  selectedFeatures = [];
+  selectedTripType = '';
+  hasChild = false;
+  childSeat = false;
+  luggageDetails = '';
+  pickupLocation = '';
+  destination = '';
 
   // Customer details
   customers: any[] = [];
   selectedCustomer: any = null;
-  customerName: string = '';
-  customerEmail: string = '';
-  customerPhone: string = '';
-  customerAddress: string = '';
-
+  customerName = '';
+  customerEmail = '';
+  customerPhone = '';
+  customerAddress = '';
+  isPaid = false;
   // Options
   vehicleTypes: any[] = [
     { label: 'Sedan', value: 'Sedan' },
@@ -93,11 +89,11 @@ export class BookingFormComponent implements OnInit {
     }
   ];
 
-  showPaymentDialog: boolean = false;
+  showPaymentDialog = false;
   bookingData: any = null;
-  bookingLink: string = '';
+  bookingLink = '';
 
-  isPaymentMode: boolean = false;
+  isPaymentMode = false;
  
 
   constructor(
@@ -471,6 +467,7 @@ export class BookingFormComponent implements OnInit {
         console.log('Raw booking data:', booking); // Debug log for raw data
         
         // Set customer details
+        this.isPaid = booking.isPaid;
         this.selectedCustomer = booking.customer;
         this.customerName = booking.customer.name;
         this.customerEmail = booking.customer.email;

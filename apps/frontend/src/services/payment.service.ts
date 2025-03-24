@@ -1,13 +1,13 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { loadStripe } from '@stripe/stripe-js';
+import { environment } from '../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class PaymentService {
-  private stripePromise = loadStripe(`pk_test_51Hj2gqB9ilB7jpgFN2bHruCWhqo0epRZ5NUBgtClQl2y2iK7ajR6vbUf1PzMwxI7T6CoyZNyPlRP31odDNxdpkGo00HYn4KU8o`); // Replace with your real Stripe test key
-  private backendUrl = 'http://localhost:3000/api/payments'; // NestJS Backend URL
+  private stripePromise = loadStripe(environment.STRIPE_KEY); // Replace with your real Stripe test key
 
   constructor(private http: HttpClient) {}
 
@@ -15,7 +15,7 @@ export class PaymentService {
   async createCheckoutSession(session: any) {
     const stripe = await this.stripePromise;
 
-    this.http.post<{ sessionId: string }>(`${this.backendUrl}/create-checkout-session`, session)
+    this.http.post<{ sessionId: string }>(`${environment.AppPayment}/create-checkout-session`, session)
       .subscribe(async (response) => {
         if (response.sessionId) {
           stripe?.redirectToCheckout({ sessionId: response.sessionId });

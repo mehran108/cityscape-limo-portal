@@ -10,6 +10,7 @@ import { MenuItem } from 'primeng/api';
 })
 export class AdminComponent {
   menuItems: MenuItem[];
+  // isCollapsed = false;
 
   constructor() {
     this.menuItems = [

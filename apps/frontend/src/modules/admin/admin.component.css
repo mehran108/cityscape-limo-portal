@@ -1,7 +1,7 @@
-.admin-layout {
+  .admin-layout {
     display: flex;
     height: 100vh;
-}
+} 
 
 .sidebar {
     width: 300px;
@@ -15,3 +15,15 @@
     padding: 2rem;
     overflow-y: auto;
 }
+ 
+
+/* .main-content {
+    margin-left: 250px;
+    padding: 20px;
+    transition: margin-left 0.3s ease;
+    min-height: 100vh;
+    background: #f5f6fa;
+  }
+  .main-content.sidebar-collapsed {
+    margin-left: 70px;
+  } */

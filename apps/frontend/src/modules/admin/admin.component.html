@@ -1,8 +1,14 @@
 <div class="admin-layout">
+  <!-- <app-sidebar></app-sidebar>
+    <div class="main-content" [class.sidebar-collapsed]="isCollapsed">
+      <router-outlet></router-outlet>
+    </div> -->
+	
   <div class="sidebar">
       <p-panelMenu [model]="menuItems" [style]="{'width':'250px'}"></p-panelMenu>
   </div>
   <div class="content">
       <router-outlet></router-outlet>
   </div>
-</div>
+</div> 
+

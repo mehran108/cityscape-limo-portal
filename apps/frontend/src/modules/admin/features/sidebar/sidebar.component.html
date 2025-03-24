@@ -1,0 +1,31 @@
+<div class="sidebar" [class.collapsed]="isCollapsed">
+  <div class="sidebar-header">
+    <img src="assets/images/logo.png" alt="Logo" class="logo" *ngIf="!isCollapsed">
+    <img src="assets/images/logo-icon.png" alt="Logo Icon" class="logo-icon" *ngIf="isCollapsed">
+    <button class="toggle-btn" (click)="toggleSidebar()">
+      <i class="pi" [ngClass]="isCollapsed ? 'pi-angle-right' : 'pi-angle-left'"></i>
+    </button>
+  </div>
+
+  <nav class="sidebar-nav">
+    <ul>
+      <li *ngFor="let item of menuItems" 
+          [class.active]="activeItem === item.route"
+          (click)="onItemClick(item.route)">
+        <i [class]="item.icon"></i>
+        <span *ngIf="!isCollapsed">{{ item.label }}</span>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <i class="pi pi-user"></i>
+      <span *ngIf="!isCollapsed">Admin User</span>
+    </div>
+    <button class="logout-btn" (click)="logout()">
+      <i class="pi pi-sign-out"></i>
+      <span *ngIf="!isCollapsed">Logout</span>
+    </button>
+  </div>
+</div> 

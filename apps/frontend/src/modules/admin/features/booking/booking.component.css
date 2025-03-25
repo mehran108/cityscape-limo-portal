@@ -215,36 +215,248 @@ h4 {
     }
 }
 
-/* Responsive Design */
-@media screen and (max-width: 768px) {
-    .container-fluid {
-        padding: 0.5rem;
+/* Enhanced Responsive Design */
+@media screen and (max-width: 1200px) {
+    .container {
+        max-width: 100%;
+        padding: 1rem;
+    }
+
+    .card {
+        padding: 1.25rem;
+    }
+}
+
+@media screen and (max-width: 992px) {
+    .container {
+        padding: 0.75rem;
     }
 
     .card {
         padding: 1rem;
     }
 
-    .booking-form {
-        padding: 0;
-    }
-
-    :host ::ng-deep .p-dialog {
-        width: 90vw !important;
-    }
-
-    .grid > div[class*="col-"] {
-        padding: 0.5rem;
-    }
-
-    h4 {
-        font-size: 1.1rem;
+    .search-container {
+        max-width: 100%;
         margin-bottom: 1rem;
+    }
+
+    .search-container input {
+        width: 100%;
+        min-width: 100%;
+    }
+}
+
+/* Enhanced Mobile Responsive Design */
+@media screen and (max-width: 768px) {
+    .container {
+        padding: 0.5rem;
+        margin: 0;
+    }
+
+    .card {
+        padding: 0.75rem;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .table-container {
+        margin-top: 0.75rem;
+        overflow-x: auto;
     }
 
     .search-container {
         max-width: 100%;
-        margin-bottom: 1rem;
+        margin: 0 0 0.75rem 0;
+    }
+
+    .search-container input {
+        width: 100%;
+        min-width: 100%;
+        height: 40px;
+        font-size: 0.9rem;
+    }
+
+    .booking-form {
+        padding: 0;
+    }
+
+    h4 {
+        font-size: 1rem;
+        margin-bottom: 0.75rem;
+        padding-bottom: 0.4rem;
+    }
+
+    .field {
+        margin-bottom: 0.75rem;
+    }
+
+    .field label {
+        font-size: 0.85rem;
+        margin-bottom: 0.4rem;
+    }
+
+    :host ::ng-deep {
+        .p-datatable {
+            .p-datatable-thead > tr > th {
+                padding: 0.5rem;
+                font-size: 0.85rem;
+            }
+
+            .p-datatable-tbody > tr > td {
+                padding: 0.5rem;
+                font-size: 0.85rem;
+            }
+        }
+
+        .p-datatable-responsive .p-datatable-tbody > tr > td {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 0.5rem;
+            border-bottom: 1px solid #dee2e6;
+
+            &:before {
+                content: attr(data-label);
+                font-weight: 600;
+                margin-bottom: 0.25rem;
+                font-size: 0.8rem;
+            }
+
+            .p-column-title {
+                display: none;
+            }
+        }
+
+        .p-dialog {
+            width: 100vw !important;
+            height: 100vh !important;
+            margin: 0;
+            max-height: 100vh;
+            border-radius: 0;
+        }
+
+        .p-dialog .p-dialog-header {
+            padding: 0.75rem;
+        }
+
+        .p-dialog .p-dialog-content {
+            padding: 0.75rem;
+        }
+
+        .p-dialog .p-dialog-footer {
+            padding: 0.75rem;
+        }
+
+        .p-button {
+            height: 40px;
+            font-size: 0.9rem;
+            padding: 0 1rem;
+        }
+
+        .p-button.p-button-rounded {
+            width: 40px;
+            height: 40px;
+        }
+
+        .p-dropdown,
+        .p-multiselect {
+            width: 100%;
+        }
+
+        .p-inputgroup-addon {
+            padding: 0.5rem;
+        }
+
+        .p-calendar {
+            width: 100%;
+            
+            .p-inputtext {
+                font-size: 0.85rem;
+                padding: 0.5rem;
+            }
+        }
+
+        .p-chip {
+            font-size: 0.85rem;
+            padding: 0.25rem 0.5rem;
+        }
+    }
+}
+
+/* Additional Small Screen Optimizations */
+@media screen and (max-width: 480px) {
+    .container {
+        padding: 0.25rem;
+    }
+
+    .card {
+        padding: 0.5rem;
+    }
+
+    h4 {
+        font-size: 0.95rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .field label {
+        font-size: 0.8rem;
+    }
+
+    :host ::ng-deep {
+        .p-datatable {
+            .p-datatable-thead > tr > th {
+                padding: 0.4rem;
+                font-size: 0.8rem;
+            }
+
+            .p-datatable-tbody > tr > td {
+                padding: 0.4rem;
+                font-size: 0.8rem;
+            }
+        }
+
+        .p-button {
+            height: 36px;
+            font-size: 0.85rem;
+            padding: 0 0.75rem;
+        }
+
+        .p-button.p-button-rounded {
+            width: 36px;
+            height: 36px;
+        }
+
+        .p-inputtext {
+            font-size: 0.8rem;
+            padding: 0.4rem;
+        }
+    }
+}
+
+/* Touch Device Optimizations */
+@media (hover: none) and (pointer: coarse) {
+    :host ::ng-deep {
+        .p-button,
+        .p-inputtext,
+        .p-dropdown {
+            min-height: 44px;
+        }
+
+        .p-button.p-button-rounded {
+            width: 44px;
+            height: 44px;
+        }
+
+        .p-datatable-responsive .p-datatable-tbody > tr > td {
+            min-height: 44px;
+            padding: 0.75rem;
+        }
+
+        .p-checkbox,
+        .p-radiobutton {
+            transform: scale(1.2);
+        }
     }
 }
 

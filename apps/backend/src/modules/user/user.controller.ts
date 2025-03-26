@@ -24,6 +24,12 @@ export class UserController {
     return this.UserService.findOne(id);
   }
 
+  @Get('findByEmail/:email')
+  findByEmail(@Param('email') email: string): Promise<User> {
+    console.log(email);
+    return this.UserService.findByEmail(email);
+  }
+
   @Put(':id')
   update(@Param('id') id: number, @Body() UserData: User): Promise<User> {
     return this.UserService.update(id, UserData);

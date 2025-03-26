@@ -57,6 +57,9 @@ import { ConfirmDialog } from 'primeng/confirmdialog';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { InputTextarea } from 'primeng/inputtextarea';
+import { InputNumberModule } from 'primeng/inputnumber';
+import { ProgressBarModule } from 'primeng/progressbar';
+import { StepsModule } from 'primeng/steps';
 
 @NgModule({
   imports: [
@@ -109,7 +112,10 @@ import { InputTextarea } from 'primeng/inputtextarea';
     ConfirmDialog,
     InputTextarea,
     ProgressSpinnerModule,
-    ConfirmDialogModule
+    ConfirmDialogModule,
+    StepsModule,
+    ProgressBarModule,
+    InputNumberModule
   ],
   declarations: [
     
@@ -160,7 +166,11 @@ import { InputTextarea } from 'primeng/inputtextarea';
     InputIconModule,
     MenuModule,
     ListboxModule,
-    ConfirmDialog
+    ConfirmDialog,
+    StepsModule,
+    ProgressBarModule,
+    InputNumberModule,
+    ProgressSpinnerModule
   ],
   providers: [
     TreeDragDropService,

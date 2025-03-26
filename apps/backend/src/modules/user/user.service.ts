@@ -27,6 +27,10 @@ export class UserService {
         const User = await this.UserRepository.findOne({ where: { id } });
         return User;
     }
+    async findByEmail(email: string): Promise<User> {
+        const User = await this.UserRepository.findOne({ where: { email } });
+        return User;
+    }
     
     async update(id: number, UserData: User): Promise<User> {
         await this.UserRepository.update(id, UserData);

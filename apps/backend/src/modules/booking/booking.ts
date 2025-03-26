@@ -47,6 +47,9 @@ export class Booking {
   @Column({ nullable: false, default: 1 })
   passengerCount: number;
   
+  @Column({ nullable: false, default: 1 })
+  luggageCount: number;
+  
   @Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
   basePrice: number;
 

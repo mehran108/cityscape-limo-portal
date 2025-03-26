@@ -24,6 +24,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ToastModule } from 'primeng/toast';
 import { InputTextModule } from 'primeng/inputtext';
 import { RadioButtonModule } from 'primeng/radiobutton';
+import { InputNumberModule } from 'primeng/inputnumber';
 
 const routes: Route[] = [
   {
@@ -84,7 +85,8 @@ const routes: Route[] = [
     ConfirmDialogModule,
     ToastModule,
     InputTextModule,
-    RadioButtonModule
+    RadioButtonModule,
+    InputNumberModule
   ],
   declarations: [
     AdminComponent,

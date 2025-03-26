@@ -36,6 +36,7 @@ export class BookingFormComponent implements OnInit {
   luggageDetails = '';
   pickupLocation = '';
   destination = '';
+  flightNo = '';
 
   // Customer details
   customers: any[] = [];
@@ -84,6 +85,10 @@ export class BookingFormComponent implements OnInit {
       icon: 'pi pi-sliders-h'
     },
     {
+      label: 'Price Details',
+      icon: 'pi pi-dollar'
+    },
+    {
       label: 'Summary',
       icon: 'pi pi-credit-card'
     }
@@ -96,6 +101,17 @@ export class BookingFormComponent implements OnInit {
   isPaymentMode = false;
  
 
+  // Add price details fields
+  basePrice: number = 0;
+  tolls: number = 0;
+  gratuity: number=0;
+  administrativeCharges: number = 0;
+  extras: number = 0;
+  discount: number = 0;
+  subtotalPrice: number = 0;
+  discountAmount: number = 0;
+  totalPrice: number = 0;
+   
   constructor(
     private http: HttpClient,
     private messageService: MessageService,
@@ -243,6 +259,37 @@ export class BookingFormComponent implements OnInit {
     return true;
   }
 
+  calculateTotalPrice(): void {
+    // Calculate subtotal
+    this.subtotalPrice = (this.basePrice || 0) + 
+                        (this.tolls || 0) + (this.gratuity || 0) +
+                        (this.administrativeCharges || 0) + 
+                        (this.extras || 0);
+
+    // Set discount amount directly (not as percentage)
+    this.discountAmount = this.discount || 0;
+
+    // Calculate final total by subtracting discount amount
+    this.totalPrice = this.subtotalPrice - this.discountAmount;
+  }
+
+  onPriceFieldChange(): void {
+    this.calculateTotalPrice();
+  }
+
+  private validatePriceDetails(): boolean {
+    if (this.basePrice < 0 || this.tolls < 0 || this.gratuity <0 ||
+        this.administrativeCharges < 0 || this.extras < 0) {
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Validation Error',
+        detail: 'Prices cannot be negative'
+      });
+      return false;
+    }
+    return true;
+  }
+
   nextStep(): void {
     let canProceed = true;
 
@@ -259,6 +306,9 @@ export class BookingFormComponent implements OnInit {
         break;
       case 3:
         canProceed = this.validatePreferences();
+        break;
+      case 4:
+        canProceed = this.validatePriceDetails();
         break;
     }
 
@@ -286,6 +336,11 @@ export class BookingFormComponent implements OnInit {
     if (event && event.display_name) {
       this.destination = event.display_name;
     }
+  }
+
+  onFlightNoChange(flightNo: string): void {
+    console.log('Booking form received flight number:', flightNo); // Add debug log
+    this.flightNo = flightNo;
   }
 
   onSubmit(): void {
@@ -381,6 +436,7 @@ export class BookingFormComponent implements OnInit {
           const bookingData = {
             pickupLocation: this.pickupLocation,
             destination: this.destination,
+            flightNo: this.flightNo,
             scheduledDate: scheduledDateTime,
             scheduledTime: scheduledDateTime,
             vehicleType: this.selectedVehicleType,
@@ -389,6 +445,13 @@ export class BookingFormComponent implements OnInit {
             isChildPresent: Boolean(this.hasChild),
             extraChildSeat: Boolean(this.childSeat),
             luggageDetails: this.luggageDetails,
+            basePrice: this.basePrice || 0,
+            tolls: this.tolls || 0,
+            gratuity: this.gratuity || 0,
+            administrativeCharges: this.administrativeCharges || 0,
+            extras: this.extras || 0,
+            discount: this.discount || 0,
+            totalPrice: this.totalPrice || 0,
             customer: { id: customerResponse.id }
           };
 
@@ -476,6 +539,8 @@ export class BookingFormComponent implements OnInit {
         // Set booking details
         this.pickupLocation = booking.pickupLocation;
         this.destination = booking.destination;
+        this.flightNo = booking.flightNo || ''; // Ensure flightNo is set even if null
+        console.log('Loaded flight number:', this.flightNo); // Add debug log
         this.scheduledDate = new Date(booking.scheduledDate);
         this.scheduledTime = new Date(booking.scheduledTime);
         this.selectedVehicleType = booking.vehicleType;

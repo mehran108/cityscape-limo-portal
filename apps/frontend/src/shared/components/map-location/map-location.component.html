@@ -43,6 +43,20 @@
         >
         </p-autoComplete>
       </div>
+
+      <div class="form-group">
+        <label for="flightNo">
+          <i class="pi pi-plane"></i> Flight No
+        </label>
+        <input 
+          id="flightNo"
+          type="text"
+          pInputText
+          [(ngModel)]="flightNo"
+          (input)="onFlightNoChange($event)"
+          placeholder="Enter flight number"
+          class="w-100">
+      </div>
     </div>
 
     <!-- Right Column - Map and Info -->

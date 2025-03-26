@@ -71,40 +71,26 @@ export class BookingService {
             cc: process.env.SMTP_USER,
             from: process.env.SMTP_USER,
             subject: `Booking Confirmation - ${newBooking.tripType} Trip ✔`,
-            html: `
-              <h2>Booking Confirmation</h2>
-              <p>Dear ${customer.name},</p>
-              <p>Your ${newBooking.tripType.toLowerCase()} trip has been successfully booked.</p>
+            template: 'booking-confirmation',
+            context: {
+              customerName: customer.name,
+              amount: newBooking.totalPrice,
+              scheduledDateTime: newBooking.scheduledDate,
+              paymentLink: `${process.env.APP_HOST}/#/booking-form?id=${newBooking.id}&activeIndex=5`,
+              pickupLocation: newBooking.pickupLocation,
+              destination: newBooking.destination,
 
-              <h3>Trip Details:</h3>
-              <ul>
-                <li><b>Pickup Location:</b> ${newBooking.pickupLocation}</li>
-                <li><b>Destination:</b> ${newBooking.destination}</li>
-                <li><b>Scheduled Date:</b> ${formattedDate}</li>
-                <li><b>Scheduled Time:</b> ${formattedTime}</li>
-                <li><b>Vehicle Type:</b> ${newBooking.vehicleType}</li>
-                <li><b>Trip Type:</b> ${newBooking.tripType}</li>
-              </ul>
-
-              <div style="margin: 20px 0; padding: 15px; background-color: #f8f9fa; border-radius: 5px;">
-                <h3 style="color: #2c3e50; margin-bottom: 10px;">Complete Your Payment</h3>
-                <p>Please click the button below to complete your payment and confirm your booking:</p>
-                <a href="${process.env.APP_HOST}/#/booking-form?id=${newBooking.id}&activeIndex=4" 
-                   style="display: inline-block; padding: 10px 20px; background-color: #3B82F6; color: white; text-decoration: none; border-radius: 5px; margin-top: 10px;">
-                   Pay Now
-                </a>
-                <p style="margin-top: 10px; font-size: 0.9em; color: #666;">
-                  Note: Your booking will be confirmed once the payment is completed successfully.
-                </p>
-              </div>
-
-              <p>Thank you for choosing us. If you have any questions, please contact our support team.</p>
-
-              <p>Best Regards,<br>
-              ${process.env.MERCHANT_NAME || 'Support Team'}<br>
-              <a href="${process.env.MERCHANT_WEBSITE || '#'}">${process.env.MERCHANT_WEBSITE || 'Our Website'}</a>
-              </p>
-            `,
+              vehicleType: newBooking.vehicleType,
+              noOfPassengers: '2', // You might want to add this to your booking entity
+              noOfLuggages: newBooking.luggageDetails,
+              notes: newBooking.vehicleAddons,
+              logoUrl: `${process.env.APP_HOST}/assets/images/cityscape-logo.png`,
+              facebookIcon: `${process.env.APP_HOST}/assets/images/facebook.png`,
+              whatsappIcon: `${process.env.APP_HOST}/assets/images/whatsapp.png`,
+              instagramIcon: `${process.env.APP_HOST}/assets/images/instagram.png`,
+              currentYear: new Date().getFullYear()
+              
+            }
           });
 
           console.log(`✅ Email sent successfully to ${customer.email}`);

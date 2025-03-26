@@ -80,9 +80,12 @@
                 <app-map-location
                     [initialPickupLocation]="pickupLocation"
                     [initialDestination]="destination"
+                    [flightNo]="flightNo"
                     (pickupLocationSelected)="onPickupLocationSelected($event)"
-                    (destinationSelected)="onDestinationSelected($event)">
+                    (destinationSelected)="onDestinationSelected($event)"
+                    (flightNoChange)="onFlightNoChange($event)">
                 </app-map-location>
+                
             </div>
             <div class="date-time-section">
                 <div class="form-group">
@@ -119,6 +122,7 @@
                     </p-calendar>
                 </div>
             </div>
+           
         </div>
 
 
@@ -260,8 +264,137 @@
             </div>
         </div>
 
-        <!-- Step 5: Summary -->
+        <!-- Step 5: Price Details -->
         <div *ngIf="activeIndex === 4" class="step-content">
+            <div class="step-header">
+                <h3>Price Details</h3>
+            </div>
+            <div class="price-details-section">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="basePrice">
+                                <i class="pi pi-dollar"></i> Base Price
+                            </label>
+                            <p-inputNumber 
+                                id="basePrice"
+                                [(ngModel)]="basePrice"
+                                (onInput)="onPriceFieldChange()"
+                                mode="currency"
+                                currency="USD"
+                                [min]="0"
+                                
+                                class="custom-input price-input">
+                            </p-inputNumber>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="tollsCharges">
+                                <i class="pi pi-dollar"></i> Tolls
+                            </label>
+                            <p-inputNumber 
+                                id="tollsCharges"
+                                [(ngModel)]="tolls"
+                                (onInput)="onPriceFieldChange()"
+                                mode="currency"
+                                currency="USD"
+                                [min]="0"
+                                
+                                class="custom-input price-input">
+                            </p-inputNumber>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="Gratuity">
+                                <i class="pi pi-dollar"></i>Gratuity
+                            </label>
+                            <p-inputNumber 
+                                id="Gratuity"
+                                [(ngModel)]="gratuity"
+                                (onInput)="onPriceFieldChange()"
+                                mode="currency"
+                                currency="USD"
+                                [min]="0"
+                               
+                                class="custom-input price-input">
+                            </p-inputNumber>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="administrativeCharges">
+                                <i class="pi pi-dollar"></i> Administrative Charges
+                            </label>
+                            <p-inputNumber 
+                                id="administrativeCharges"
+                                [(ngModel)]="administrativeCharges"
+                                (onInput)="onPriceFieldChange()"
+                                mode="currency"
+                                currency="USD"
+                                [min]="0"
+                               
+                                class="custom-input price-input">
+                            </p-inputNumber>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="extras">
+                                <i class="pi pi-dollar"></i> Extras
+                            </label>
+                            <p-inputNumber 
+                                id="extras"
+                                [(ngModel)]="extras"
+                                (onInput)="onPriceFieldChange()"
+                                mode="currency"
+                                currency="USD"
+                                [min]="0"
+                               
+                                class="custom-input price-input">
+                            </p-inputNumber>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="discount">
+                                <i class="pi pi-percentage"></i> Discount (%)
+                            </label>
+                            <p-inputNumber 
+                                id="discount"
+                                [(ngModel)]="discount"
+                                (onInput)="onPriceFieldChange()"
+                                mode="decimal"
+                                [min]="0"
+                                [max]="100"
+                               
+                                class="custom-input price-input">
+                            </p-inputNumber>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="total-price-section">
+                    <div class="total-label">
+                        <i class="pi pi-calculator"></i>Total
+                    </div>
+                    <div class="total-amount">
+                        {{ totalPrice | currency:'USD' }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 6: Summary -->
+        <div *ngIf="activeIndex === 5" class="step-content">
             <h3>Booking Summary</h3>
             <div class="summary-grid">
                 <div class="summary-item">
@@ -289,14 +422,21 @@
                     <div class="label">
                         <i class="pi pi-map-marker"></i> Pickup Location
                     </div>
-                    <div class="value location" [attr.data-tooltip]="pickupLocation">{{pickupLocation}}</div>
+                    <div class="value location">{{pickupLocation}}</div>
                 </div>
 
                 <div class="summary-item">
                     <div class="label">
-                        <i class="pi pi-map-marker"></i> Destination
+                        <i class="pi pi-map-marker"></i> Drop Location
                     </div>
                     <div class="value location" [attr.data-tooltip]="destination">{{destination}}</div>
+                </div>
+
+                <div class="summary-item" *ngIf="flightNo">
+                    <div class="label">
+                        <i class="pi pi-plane"></i> Flight No
+                    </div>
+                    <div class="value">{{flightNo}}</div>
                 </div>
 
                 <div class="summary-item">
@@ -353,16 +493,66 @@
                     </div>
                     <div class="value" [attr.data-tooltip]="luggageDetails">{{luggageDetails || 'None'}}</div>
                 </div>
+
+                <!-- Price Details Summary -->
+                <div class="summary-item" *ngIf="basePrice > 0">
+                    <div class="label">
+                        <i class="pi pi-dollar"></i> Base Price
+                    </div>
+                    <div class="value">{{basePrice | currency:'USD'}}</div>
+                </div>
+
+                <div class="summary-item" *ngIf="tolls > 0">
+                    <div class="label">
+                        <i class="pi pi-dollar"></i> Tolls
+                    </div>
+                    <div class="value">{{tolls | currency:'USD'}}</div>
+                </div>
+
+                <div class="summary-item" *ngIf="gratuity > 0">
+                    <div class="label">
+                        <i class="pi pi-dollar"></i> Gratuity
+                    </div>
+                    <div class="value">{{gratuity | currency:'USD'}}</div>
+                </div>
+
+                <div class="summary-item" *ngIf="administrativeCharges > 0">
+                    <div class="label">
+                        <i class="pi pi-dollar"></i> Administrative Charges
+                    </div>
+                    <div class="value">{{administrativeCharges | currency:'USD'}}</div>
+                </div>
+
+                <div class="summary-item" *ngIf="extras > 0">
+                    <div class="label">
+                        <i class="pi pi-dollar"></i> Extras
+                    </div>
+                    <div class="value">{{extras | currency:'USD'}}</div>
+                </div>
+
+                <div class="summary-item" *ngIf="discount > 0">
+                    <div class="label">
+                        <i class="pi pi-percentage"></i> Discount
+                    </div>
+                    <div class="value text-danger">-{{discount | currency:'USD'}}</div>
+                </div>
+
+                <div class="summary-item">
+                    <div class="label">
+                        <i class="pi pi-calculator"></i> Total
+                    </div>
+                    <div class="value">{{totalPrice | currency:'USD'}}</div>
+                </div>
             </div>
         </div>
 
         <!-- Navigation Buttons -->
         <div class="step-navigation">
-            <i class="pi pi-arrow-left left-arrow" [ngClass]="activeIndex === 1 || activeIndex === 2 || activeIndex === 3 || activeIndex === 4 ? 'show-icon' : 'hide-icon'" (click)="previousStep()"></i>
-            <i class="pi pi-arrow-right right-arrow"[ngClass]="activeIndex === 0 || activeIndex === 1 || activeIndex === 2|| activeIndex === 3 ? 'show-icon' : 'hide-icon'"  (click)="nextStep()"></i>
+            <i class="pi pi-arrow-left left-arrow" [ngClass]="activeIndex === 1 || activeIndex === 2 || activeIndex === 3 || activeIndex === 4 || activeIndex === 5  ? 'show-icon' : 'hide-icon'" (click)="previousStep()"></i>
+            <i class="pi pi-arrow-right right-arrow"[ngClass]="activeIndex === 0 || activeIndex === 1 || activeIndex === 2|| activeIndex === 3 || activeIndex ===4 ? 'show-icon' : 'hide-icon'"  (click)="nextStep()"></i>
             <div class="form-actions">
                 <p-button 
-                    *ngIf="activeIndex === 4 && isPaymentMode"
+                    *ngIf="activeIndex === 5 && isPaymentMode"
                     label="Pay Now" 
                     icon="pi pi-credit-card" 
                     (onClick)="onPayNow()"

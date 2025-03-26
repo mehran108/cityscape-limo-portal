@@ -10,6 +10,7 @@ import { CustomerModule } from '../modules/customer/customer.module';
 import { BookingModule } from '../modules/booking/booking.module';
 import { MailerModule } from '@nestjs-modules/mailer';
 import { HandlebarsAdapter } from '@nestjs-modules/mailer/dist/adapters/handlebars.adapter';
+import '../helpers/handlebars.helpers';
 
 @Module({
   imports: [
@@ -43,11 +44,11 @@ import { HandlebarsAdapter } from '@nestjs-modules/mailer/dist/adapters/handleba
         },
       },
       defaults: {
-        from: '"nest-modules" <modules@nestjs.com>',
+        from: '"City Scape Limo" <info@cityscapelimo.com>',
       },
       template: {
-        dir: process.cwd() + '/templates/',
-        adapter: new HandlebarsAdapter(), // or new PugAdapter()
+        dir: process.cwd() + '/apps/backend/src/email-templates',
+        adapter: new HandlebarsAdapter() as any,
         options: {
           strict: true,
         },

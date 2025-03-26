@@ -25,8 +25,10 @@ import { TooltipModule } from 'primeng/tooltip';
 export class MapLocationComponent implements AfterViewInit, OnChanges {
   @Input() initialPickupLocation: string = '';
   @Input() initialDestination: string = '';
+  @Input() flightNo: string = '';
   @Output() pickupLocationSelected = new EventEmitter<any>();
   @Output() destinationSelected = new EventEmitter<any>();
+  @Output() flightNoChange = new EventEmitter<string>();
 
   map!: Map;
   pickupLayer!: VectorLayer;
@@ -64,6 +66,12 @@ export class MapLocationComponent implements AfterViewInit, OnChanges {
       this.destinationQuery = this.initialDestination;
       this.fetchAddressSuggestions({ query: this.initialDestination }, 'destination');
     }
+  }
+
+  onFlightNoChange(event: any): void {
+    console.log('Flight number changed:', event.target.value);
+    this.flightNo = event.target.value;
+    this.flightNoChange.emit(this.flightNo);
   }
 
   // ✅ Initialize OpenStreetMap using OpenLayers

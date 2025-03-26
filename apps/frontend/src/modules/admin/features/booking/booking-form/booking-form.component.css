@@ -285,22 +285,82 @@ textarea {
     color: #1a237e;
 }
 
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+    max-height: 500px;
+    overflow-y: auto;
+    padding-right: 8px;
+}
+
 .summary-item {
     display: flex;
     justify-content: space-between;
-    margin-bottom: 0.5rem;
-    padding: 0.5rem;
+    margin-bottom: 0.4rem;
+    padding: 0.4rem;
     background-color: #f8f9fa;
     border-radius: 4px;
     color: #283593;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
 }
 
-.summary-item .location{
-    white-space: nowrap;   /* Prevents text from wrapping */
-    overflow: hidden;      /* Hides overflow text */
-    text-overflow: ellipsis; /* Adds "..." at the end */
-    width: 330px; /* Adjust width as needed */
+.summary-item .label {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.summary-item .location {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 250px;
+}
+
+.summary-item .value {
+    color: #283593;
+    font-size: 0.85rem;
+}
+
+.summary-item .value.text-danger {
+    color: #dc3545;
+}
+
+/* Custom scrollbar styles */
+.summary-grid::-webkit-scrollbar {
+    width: 4px;
+}
+
+.summary-grid::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 2px;
+}
+
+.summary-grid::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 2px;
+}
+
+.summary-grid::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+.summary-item.final-total {
+    background-color: #007bff;
+    color: white;
+    margin-top: 1rem;
+}
+
+.summary-item.final-total .label,
+.summary-item.final-total .value {
+    color: white;
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+.summary-item.final-total .label i {
+    color: white;
 }
 
 .button-group {
@@ -1241,13 +1301,16 @@ textarea {
     }
 
     .summary-item {
-        padding: 0.5rem;
-        font-size: 0.85rem;
+        padding: 0.35rem;
+        font-size: 0.8rem;
     }
 
     .summary-item .location {
-        width: 100%;
-        max-width: 200px;
+        width: 200px;
+    }
+
+    .summary-item .value {
+        font-size: 0.8rem;
     }
 
     /* Preferences Section */
@@ -1317,7 +1380,11 @@ textarea {
     }
 
     .summary-item .location {
-        max-width: 150px;
+        width: 150px;
+    }
+
+    .summary-item .value {
+        font-size: 0.75rem;
     }
 }
 
@@ -1339,4 +1406,135 @@ textarea {
     input[type="checkbox"] {
         transform: scale(1.2);
     }
+}
+
+.price-details-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 1rem;
+}
+
+.price-details-section .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.price-details-section label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 500;
+    color: var(--text-color);
+}
+
+.price-details-section label i {
+    color: var(--primary-color);
+}
+
+.price-details-section .custom-input {
+    width: 100%;
+}
+
+.price-details-section .total-price-section {
+    margin-top: 1rem;
+    padding: 1rem;
+    background-color: var(--surface-card);
+    border-radius: 6px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.price-details-section .total-price-section.discount {
+    background-color: #f8f9fa;
+}
+
+.price-details-section .total-price-section.final-total {
+    background-color: var(--primary-color);
+    color: white;
+    margin-top: 0.5rem;
+}
+
+.price-details-section .total-price-section.final-total .total-label,
+.price-details-section .total-price-section.final-total .total-amount {
+    color: white;
+}
+
+.price-details-section .total-price-section .total-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    color: var(--text-color);
+}
+
+.price-details-section .total-price-section .total-label i {
+    color: var(--primary-color);
+}
+
+.price-details-section .total-price-section.final-total .total-label i {
+    color: white;
+}
+
+.price-details-section .total-price-section .total-amount {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--primary-color);
+}
+
+.price-details-section .total-price-section .total-amount.discount {
+    color: #dc3545;
+}
+
+.price-details-section .total-price-section.final-total .total-amount {
+    color: white;
+}
+
+.total-price-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    margin-top: 1rem;
+    background-color: #f8f9fa;
+    border-radius: 4px;
+}
+
+.total-price-section.final-total {
+    background-color: #007bff;
+    color: white;
+    margin-top: 1rem;
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
+.total-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 500;
+}
+
+.total-amount {
+    font-weight: 600;
+}
+
+.total-amount.discount {
+    color: #dc3545;
+}
+
+.final-total .total-amount {
+    color: white;
+    font-size: 1.2rem;
+}
+
+.final-total .total-label {
+    color: white;
+}
+
+.final-total .total-label i {
+    color: white;
 }

@@ -43,24 +43,28 @@ export class Booking {
 
   @Column({ nullable: false, default: 0 })
   luggageDetails: string;
+  
+  @Column({ nullable: false, default: 1 })
+  passengerCount: number;
+  
   @Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
-basePrice: number;
+  basePrice: number;
 
-@Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
-tolls: number;
+  @Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
+  tolls: number;
 
-@Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
-gratuity: number;
+  @Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
+  gratuity: number;
 
-@Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
-administrativeCharges: number;
+  @Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
+  administrativeCharges: number;
 
-@Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
-extras: number;
+  @Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
+  extras: number;
 
-@Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
-discount: number;
+  @Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
+  discount: number;
 
-@Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
-totalPrice: number;
+  @Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
+  totalPrice: number;
 }

@@ -11,9 +11,11 @@ import { BookingModule } from '../modules/booking/booking.module';
 import { MailerModule } from '@nestjs-modules/mailer';
 import { HandlebarsAdapter } from '@nestjs-modules/mailer/dist/adapters/handlebars.adapter';
 import '../helpers/handlebars.helpers';
+import { UserModule } from '../modules/user/user.module';
 
 @Module({
   imports: [
+    UserModule,
     PaymentModule,
     CustomerModule,
     BookingModule,
@@ -48,7 +50,7 @@ import '../helpers/handlebars.helpers';
       },
       template: {
         dir: process.cwd() + '/apps/backend/src/email-templates',
-        adapter: new HandlebarsAdapter() as any,
+        adapter: new HandlebarsAdapter() as never,
         options: {
           strict: true,
         },

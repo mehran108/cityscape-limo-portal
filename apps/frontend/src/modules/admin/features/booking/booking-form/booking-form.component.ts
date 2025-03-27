@@ -614,7 +614,7 @@ export class BookingFormComponent implements OnInit {
           amount: this.calculateTotalAmount(),
           customerEmail: this.customerEmail,
           bookingId: this.bookingId,
-          successUrl: `${window.location.origin}/admin/booking`
+          successUrl: `${window.location.origin}/#/payment-success`
         });
       },
       error: (error) => {

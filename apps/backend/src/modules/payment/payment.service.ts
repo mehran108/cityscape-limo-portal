@@ -5,6 +5,7 @@ import { Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Payment } from './payment';
 import { MailerService } from '@nestjs-modules/mailer';
+import { Booking } from '../booking/booking';
 
 @Injectable()
 export class PaymentService {
@@ -13,6 +14,7 @@ export class PaymentService {
   constructor(
     private configService: ConfigService,
     @InjectRepository(Payment) private paymentRepository: Repository<Payment>,
+    @InjectRepository(Booking) private BookingRepository: Repository<Booking>,
     private readonly mailerService: MailerService, // ✅ Inject MailerService
   ) {
     this.stripe = new Stripe(this.configService.get<string>('STRIPE_SECRET_KEY'));
@@ -35,8 +37,8 @@ export class PaymentService {
             quantity: 1,
           },
         ],
-        success_url: `${this.configService.get<string>('FRONTEND_SUCCESS_URL')}?session_id={CHECKOUT_SESSION_ID}&booking_id=${encodeURIComponent(bookingId)}`,
-        cancel_url: `${this.configService.get<string>('FRONTEND_CANCEL_URL')}?session_id={CHECKOUT_SESSION_ID}&booking_id=${encodeURIComponent(bookingId)}`,
+        success_url: `${this.configService.get<string>('FRONTEND_SUCCESS_URL')}/#/payment-success?session_id={CHECKOUT_SESSION_ID}&booking_id=${encodeURIComponent(bookingId)}`,
+        cancel_url: `${this.configService.get<string>('FRONTEND_CANCEL_URL')}#/payment-failed?session_id={CHECKOUT_SESSION_ID}&booking_id=${encodeURIComponent(bookingId)}`,
       });
 
       return { sessionId: session.id };
@@ -70,7 +72,12 @@ export class PaymentService {
     });
 
     await this.paymentRepository.save(payment);
-
+    let booking = await this.BookingRepository.findOne({where: {id: bookingId}});
+    booking  = {
+      ...booking,
+      status: 'Confirmed'
+    }
+    await this.BookingRepository.save(booking);
     // ✅ Send Payment Confirmation Email
     await this.sendPaymentConfirmationEmail(email, amount, sessionId);
   }

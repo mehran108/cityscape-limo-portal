@@ -15,62 +15,74 @@ export class ApiService {
   // Handle Errors
   private handleError(error: HttpErrorResponse) {
     console.error('API Error:', error);
-    return throwError(() => new Error('Something went wrong. Please try again later.'));
+    return throwError(
+      () => new Error('Something went wrong. Please try again later.')
+    );
   }
 
   // ─────────────────────────────────────────────────────
   // AUTHENTICATION ENDPOINTS
   // ─────────────────────────────────────────────────────
   login(credentials: { email: string; password: string }): Observable<any> {
-    return this.http.post(`${this.BASE_URL}/auth/login`, credentials)
+    return this.http
+      .post(`${this.BASE_URL}/auth/login`, credentials)
       .pipe(catchError(this.handleError));
   }
 
   register(userData: any): Observable<any> {
-    return this.http.post(`${this.BASE_URL}/auth/register`, userData)
+    return this.http
+      .post(`${this.BASE_URL}/auth/register`, userData)
       .pipe(catchError(this.handleError));
   }
 
   logout(): Observable<any> {
-    return this.http.post(`${this.BASE_URL}/auth/logout`, {})
+    return this.http
+      .post(`${this.BASE_URL}/auth/logout`, {})
       .pipe(catchError(this.handleError));
   }
 
   // ─────────────────────────────────────────────────────
   // CUSTOMER MANAGEMENT ENDPOINTS
   // ─────────────────────────────────────────────────────
-  
+
   createCustomer(customerData: any): Observable<any> {
-    return this.http.post(`${this.BASE_URL}/customers`, customerData)
+    return this.http
+      .post(`${this.BASE_URL}/customers`, customerData)
       .pipe(catchError(this.handleError));
   }
 
   getCustomers(): Observable<any> {
-    return this.http.get(`${this.BASE_URL}/customers`)
+    return this.http
+      .get(`${this.BASE_URL}/customers`)
       .pipe(catchError(this.handleError));
   }
   getCustomerProfile(customerId: string): Observable<any> {
-    return this.http.get(`${this.BASE_URL}/customers/${customerId}`)
+    return this.http
+      .get(`${this.BASE_URL}/customers/${customerId}`)
       .pipe(catchError(this.handleError));
   }
 
   updateCustomerProfile(customerId: string, updateData: any): Observable<any> {
-    return this.http.put(`${this.BASE_URL}/customers/${customerId}`, updateData)
+    return this.http
+      .put(`${this.BASE_URL}/customers/${customerId}`, updateData)
       .pipe(catchError(this.handleError));
   }
 
   deleteCustomerAccount(customerId: string): Observable<any> {
-    return this.http.delete(`${this.BASE_URL}/customers/${customerId}`)
+    return this.http
+      .delete(`${this.BASE_URL}/customers/${customerId}`)
       .pipe(catchError(this.handleError));
   }
 
   getCustomerBookings(customerId: string): Observable<any> {
-    return this.http.get(`${this.BASE_URL}/customers/${customerId}/bookings`)
+    return this.http
+      .get(`${this.BASE_URL}/customers/${customerId}/bookings`)
       .pipe(catchError(this.handleError));
   }
 
   getCustomerPayments(customerId: string): Observable<any> {
-    return this.http.get(`${this.BASE_URL}/customers/${customerId}/payments`)
+    return this.http
+      .get(`${this.BASE_URL}/customers/${customerId}/payments`)
       .pipe(catchError(this.handleError));
   }
 
@@ -78,17 +90,23 @@ export class ApiService {
   // PAYMENT ENDPOINTS (Stripe Integration)
   // ─────────────────────────────────────────────────────
   createCheckoutSession(amount: number, email: string): Observable<any> {
-    return this.http.post(`${this.BASE_URL}/payment/create-checkout-session`, { amount, email })
+    return this.http
+      .post(`${this.BASE_URL}/payment/create-checkout-session`, {
+        amount,
+        email,
+      })
       .pipe(catchError(this.handleError));
   }
 
   verifyPayment(sessionId: string): Observable<any> {
-    return this.http.get(`${this.BASE_URL}/payment/verify-payment?session_id=${sessionId}`)
+    return this.http
+      .get(`${this.BASE_URL}/payment/verify-payment?session_id=${sessionId}`)
       .pipe(catchError(this.handleError));
   }
 
   getTransactionHistory(customerId: string): Observable<any> {
-    return this.http.get(`${this.BASE_URL}/payment/history/${customerId}`)
+    return this.http
+      .get(`${this.BASE_URL}/payment/history/${customerId}`)
       .pipe(catchError(this.handleError));
   }
 
@@ -96,48 +114,102 @@ export class ApiService {
   // BOOKING ENDPOINTS
   // ─────────────────────────────────────────────────────
   createBooking(bookingData: any): Observable<any> {
-    return this.http.post(`${this.BASE_URL}/bookings`, bookingData)
+    return this.http
+      .post(`${this.BASE_URL}/bookings`, bookingData)
       .pipe(catchError(this.handleError));
   }
 
   getBookings(): Observable<any> {
-    return this.http.get(`${this.BASE_URL}/bookings`)
+    return this.http
+      .get(`${this.BASE_URL}/bookings`)
       .pipe(catchError(this.handleError));
   }
 
   getBookingById(bookingId: string): Observable<any> {
-    return this.http.get(`${this.BASE_URL}/bookings/${bookingId}`)
+    return this.http
+      .get(`${this.BASE_URL}/bookings/${bookingId}`)
       .pipe(catchError(this.handleError));
   }
 
   cancelBooking(bookingId: string): Observable<any> {
-    return this.http.delete(`${this.BASE_URL}/bookings/cancel/${bookingId}`)
+    return this.http
+      .delete(`${this.BASE_URL}/bookings/cancel/${bookingId}`)
       .pipe(catchError(this.handleError));
   }
 
   // ─────────────────────────────────────────────────────
   // LOCATION & DISTANCE CALCULATION
   // ─────────────────────────────────────────────────────
-  getDistanceAndTime(pickup: [number, number], destination: [number, number]): Observable<any> {
-    return this.http.get(`https://api.openrouteservice.org/v2/directions/driving-car`, {
-      params: {
-        api_key: environment.OPEN_ROUTE_API_KEY,
-        start: `${pickup.toString()}`,
-        end: `${destination.toString()}`,
-      }
-    }).pipe(catchError(this.handleError));
+  getDistanceAndTime(
+    pickup: [number, number],
+    destination: [number, number]
+  ): Observable<any> {
+    return this.http
+      .get(`https://api.openrouteservice.org/v2/directions/driving-car`, {
+        params: {
+          api_key: environment.OPEN_ROUTE_API_KEY,
+          start: `${pickup.toString()}`,
+          end: `${destination.toString()}`,
+        },
+      })
+      .pipe(catchError(this.handleError));
   }
 
   // ─────────────────────────────────────────────────────
   // EMAIL & NOTIFICATIONS
   // ─────────────────────────────────────────────────────
   sendBookingConfirmation(email: string, bookingId: string): Observable<any> {
-    return this.http.post(`${this.BASE_URL}/email/send-booking-confirmation`, { email, bookingId })
+    return this.http
+      .post(`${this.BASE_URL}/email/send-booking-confirmation`, {
+        email,
+        bookingId,
+      })
       .pipe(catchError(this.handleError));
   }
 
   sendPaymentReceipt(email: string, transactionId: string): Observable<any> {
-    return this.http.post(`${this.BASE_URL}/email/send-payment-receipt`, { email, transactionId })
+    return this.http
+      .post(`${this.BASE_URL}/email/send-payment-receipt`, {
+        email,
+        transactionId,
+      })
+      .pipe(catchError(this.handleError));
+  }
+
+  // ─────────────────────────────────────────────────────
+  // USER MANAGEMENT ENDPOINTS
+  // ─────────────────────────────────────────────────────
+
+  createUser(UserData: any): Observable<any> {
+    return this.http
+      .post(`${this.BASE_URL}/Users`, UserData)
+      .pipe(catchError(this.handleError));
+  }
+  getUserByEmail(email: string): Observable<any> {
+    return this.http
+      .get(`${this.BASE_URL}/Users/findByEmail/${email}`)
+      .pipe(catchError(this.handleError));
+  }
+  getUsers(): Observable<any> {
+    return this.http
+      .get(`${this.BASE_URL}/Users`)
+      .pipe(catchError(this.handleError));
+  }
+  getUserProfile(UserId: string): Observable<any> {
+    return this.http
+      .get(`${this.BASE_URL}/Users/${UserId}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  updateUserProfile(UserId: string, updateData: any): Observable<any> {
+    return this.http
+      .put(`${this.BASE_URL}/Users/${UserId}`, updateData)
+      .pipe(catchError(this.handleError));
+  }
+
+  deleteUserAccount(UserId: string): Observable<any> {
+    return this.http
+      .delete(`${this.BASE_URL}/Users/${UserId}`)
       .pipe(catchError(this.handleError));
   }
 }

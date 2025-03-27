@@ -8,28 +8,15 @@ import { BookingFormComponent } from './features/booking/booking-form/booking-fo
 import { Route, RouterModule } from '@angular/router';
 import { UIModule } from '../../shared/ui.module';
 import { MapLocationComponent } from "../../shared/components/map-location/map-location.component";
-import { FormsModule } from '@angular/forms';
-import { StepsModule } from 'primeng/steps';
-import { CalendarModule } from 'primeng/calendar';
-import { DropdownModule } from 'primeng/dropdown';
-import { MultiSelectModule } from 'primeng/multiselect';
-import { CheckboxModule } from 'primeng/checkbox';
-import { InputTextarea } from 'primeng/inputtextarea';
-import { ButtonModule } from 'primeng/button';
 import { PaymentSuccessComponent } from '../../shared/components/payment-success/payment-success.component';
 import { PaymentFailedComponent } from '../../shared/components/payment-failed/payment-failed.component';
-import { ProgressBarModule } from 'primeng/progressbar';
-import { ProgressSpinnerModule } from 'primeng/progressspinner';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { ToastModule } from 'primeng/toast';
-import { InputTextModule } from 'primeng/inputtext';
-import { RadioButtonModule } from 'primeng/radiobutton';
-import { InputNumberModule } from 'primeng/inputnumber';
+import { AppMasterGuard } from '../../guards/app-master.guard';
 
 const routes: Route[] = [
   {
     path: '',
     component: AdminComponent,
+    canActivate: [AppMasterGuard],
     children: [
       {
         path: 'customers',
@@ -69,24 +56,7 @@ const routes: Route[] = [
     CommonModule, 
     RouterModule.forChild(routes), 
     UIModule, 
-    MapLocationComponent,
-    FormsModule,
-    StepsModule,
-    CalendarModule,
-    DropdownModule,
-    MultiSelectModule,
-    CheckboxModule,
-    InputTextarea,
-    ButtonModule,
-    PaymentSuccessComponent,
-    PaymentFailedComponent,
-    ProgressBarModule,
-    ProgressSpinnerModule,
-    ConfirmDialogModule,
-    ToastModule,
-    InputTextModule,
-    RadioButtonModule,
-    InputNumberModule
+    MapLocationComponent
   ],
   declarations: [
     AdminComponent,

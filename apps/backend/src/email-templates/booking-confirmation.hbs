@@ -14,162 +14,202 @@
             line-height: 1.6;
         }
         .container {
-            max-width: 800px;
+            max-width: 500px;
             margin: 0 auto;
-            padding: 40px 20px;
+            padding: 20px;
         }
         .logo {
             text-align: center;
-            margin-bottom: 40px;
+            margin-bottom: 30px;
             background-color: #000000;
-            padding: 20px;
+            padding: 15px;
         }
         .logo img {
-            max-width: 300px;
+            max-width: 200px;
             height: auto;
             display: block;
             margin: 0 auto;
         }
         .card {
-            background-color: #1a1a1a;
-            border-radius: 15px;
-            padding: 30px;
-            margin-bottom: 30px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.5);
-            transition: transform 0.3s ease;
-        }
-        .card:hover {
-            transform: translateY(-2px);
-        }
+     background-color: #1a1a1a;
+    border-radius: 16px;
+    padding: 25px;
+    margin-bottom: 25px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}        
         .invoice-section {
-            text-align: center;
-            padding: 20px 0;
+              background: linear-gradient(145deg, #1e1e1e 0%, #262626 100%);
+    border-radius: 12px;
+    padding: 25px;
+    overflow: hidden;
         }
         .invoice-to {
             color: #808080;
-            margin-bottom: 15px;
-            font-size: 18px;
+            font-size: 14px;
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+        .customer-name {
+            color: #ffffff;
+            font-size: 24px;
+            font-weight: 500;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .total-amount {
+            text-align: right;
+            color: #808080;
+            font-size: 14px;
+            margin-top: -65px;
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
         }
         .amount {
-            font-size: 48px;
+            text-align: right;
+            font-size: 36px;
             font-weight: bold;
-            margin: 25px 0;
+            color: #f6893b;
+            margin-bottom: 20px;
+        }
+        .schedule-box {
+            background: #2c2c2c;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+        .schedule-text {
             color: #ffffff;
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            font-size: 14px;
         }
-        .ride-date {
-            color: #808080;
-            margin-bottom: 30px;
-            font-size: 16px;
-        }
-        .ride-date a {
-            color: #3B82F6;
-            text-decoration: none;
-            font-weight: 500;
+        .schedule-text span {
+            color: #f6893b;
         }
         .pay-button {
-            background-color: #3B82F6;
+            background: #f6893b;
             color: #ffffff;
-            padding: 18px 35px;
-            border-radius: 8px;
+            padding: 12px;
+            border-radius: 6px;
             text-decoration: none;
-            display: inline-block;
+            display: block;
             text-align: center;
-            margin: 20px 0;
-            font-size: 18px;
-            font-weight: 600;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 6px rgba(59, 130, 246, 0.2);
-        }
-        .pay-button:hover {
-            background-color: #2563EB;
-            transform: translateY(-1px);
-            box-shadow: 0 6px 8px rgba(59, 130, 246, 0.3);
+            font-size: 15px;
+            font-weight: 500;
+            width: 160px;
+            margin: 0 auto;
         }
         .trip-detail {
-            padding: 20px 0;
+            padding: 25px;
+            background: #1E1E1E;
+            border-radius: 12px;
         }
         .trip-detail h2 {
-            color: #ffffff;
-            margin-bottom: 30px;
+            color: #f6893b;
             font-size: 24px;
-            text-align: center;
             font-weight: 600;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
         }
         .detail-row {
-            margin-bottom: 20px;
-            color: #ffffff;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: flex-start;
-            gap: 10px;
+            padding: 10px;
+            background: #262626;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+        .detail-row:last-child {
+            margin-bottom: 0;
         }
         .detail-label {
-            color: #808080;
-            margin-bottom: 5px;
-            font-size: 16px;
-            flex: 0 0 180px;
+            color: #f6893b;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
         }
         .detail-value {
             color: #ffffff;
-            flex: 1;
-            min-width: 200px;
-            font-size: 16px;
+            font-size: 15px;
+            line-height: 1.5;
         }
         .inquiry-section {
-            background-color: #262626;
-            padding: 20px;
-            border-radius: 10px;
-            margin: 30px 0;
-            text-align: center;
-            font-size: 18px;
+            display: flex-inline;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            color: #ffffff;
+            font-size: 16px;
         }
         .inquiry-section a {
             color: #ffffff;
             text-decoration: none;
             font-weight: 500;
+            font-size: 16px;
             display: inline-flex;
             align-items: center;
             gap: 8px;
+            padding: 10px 15px;
+            background: rgba(246, 137, 59, 0.25);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        .inquiry-section a:hover {
+            background: rgba(246, 137, 59, 0.35);
         }
         .social-links {
-            background-color: #000000;
-            padding: 30px;
-            text-align: center;
-            border-radius: 10px;
-            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin: 25px 0;
         }
         .social-links a {
-            margin: 0 15px;
-            text-decoration: none;
-            display: inline-block;
-            transition: transform 0.3s ease;
-            background-color: #ffffff;
+           background: #f1eded;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+           
             padding: 8px;
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            box-sizing: border-box;
-        }
-        .social-links a:hover {
-            transform: translateY(-2px);
-            background-color: #f0f0f0;
         }
         .social-links img {
-            width: 24px;
-            height: 24px;
-            vertical-align: middle;
+            width: 20px;
+            height: 20px;
+            object-fit: contain;
+        }
+        .more-info {
+            background: rgba(246, 137, 59, 0.15);
+            padding: 15px;
+            border-radius: 12px;
+            margin: 25px 0;
+            text-align: center;
+            border: 1px solid rgba(246, 137, 59, 0.3);
         }
         .footer {
             text-align: center;
-            color: #808080;
-            margin-top: 40px;
-            padding-top: 30px;
-            border-top: 1px solid #262626;
+            padding: 20px;
+            background: rgba(30, 30, 30, 0.5);
+            border-radius: 12px;
+            margin-top: 10px;
+        }
+        .footer a {
+            color: #3B82F6;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+        .footer a:hover {
+            color: #60A5FA;
         }
         .footer div {
-            margin-bottom: 10px;
-            font-size: 16px;
+            margin: 8px 0;
+            color: #ffffff;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        .footer div:last-child {
+            color: #808080;
+            font-size: 14px;
+            margin-top: 12px;
         }
         
         /* Responsive Design */
@@ -187,12 +227,18 @@
             .detail-value {
                 flex: 0 0 100%;
             }
+            .social-links {
+                gap: 12px;
+                padding: 15px;
+                margin: 20px auto;
+            }
             .social-links a {
-                margin: 0 10px;
+                width: 42px;
+                height: 42px;
             }
             .social-links img {
-                width: 28px;
-                height: 28px;
+                width: 20px;
+                height: 20px;
             }
         }
     </style>
@@ -200,18 +246,20 @@
 <body>
     <div class="container">
         <div class="logo">
-            <img src="{{logoUrl}}" alt="City Scape Limo">
+            <img src="cid:company-logo" alt="City Scape Limo">
         </div>
 
         <!-- Invoice Card -->
         <div class="card">
             <div class="invoice-section">
-                <div class="invoice-to">Invoice to {{customerName}}</div>
+                <div class="invoice-to">INVOICE TO</div>
+                <div class="customer-name">{{customerName}}</div>
+                <div class="total-amount">TOTAL AMOUNT</div>
                 <div class="amount">${{amount}}</div>
-                <div class="ride-date">
-                    Ride <a href="#">{{formatDate scheduledDateTime}}</a>
+                <div class="schedule-box">
+                    <div class="schedule-text">Scheduled for <span>{{formatDate scheduledDateTime}}</span></div>
                 </div>
-                <a href="{{paymentLink}}" class="pay-button">Pay this invoice</a>
+                <a href="{{paymentLink}}" class="pay-button">Pay Now</a>
             </div>
         </div>
 
@@ -221,77 +269,60 @@
                 <h2>Trip Detail</h2>
                 
                 <div class="detail-row">
-                    <div class="detail-label">
-                        <i class="pi pi-calendar"></i> Pickup Time
-                    </div>
+                    <div class="detail-label">Pickup Time</div>
                     <div class="detail-value">{{formatDate scheduledDateTime}}</div>
                 </div>
 
                 <div class="detail-row">
-                    <div class="detail-label">
-                        <i class="pi pi-map-marker"></i> Pickup
-                    </div>
+                    <div class="detail-label">Pickup</div>
                     <div class="detail-value">{{pickupLocation}}</div>
                 </div>
 
                 <div class="detail-row">
-                    <div class="detail-label">
-                        <i class="pi pi-map-marker"></i> Destination
-                    </div>
+                    <div class="detail-label">Destination</div>
                     <div class="detail-value">{{destination}}</div>
                 </div>
 
                 <div class="detail-row">
-                    <div class="detail-label">
-                        <i class="pi pi-car"></i> Vehicle Type
-                    </div>
+                    <div class="detail-label">Vehicle Type</div>
                     <div class="detail-value">{{vehicleType}}</div>
                 </div>
 
                 <div class="detail-row">
-                    <div class="detail-label">
-                        <i class="pi pi-users"></i> No of Passengers
-                    </div>
+                    <div class="detail-label">No of Passengers</div>
                     <div class="detail-value">{{noOfPassengers}}</div>
                 </div>
 
                 <div class="detail-row">
-                    <div class="detail-label">
-                        <i class="pi pi-briefcase"></i> No of Luggages
-                    </div>
+                    <div class="detail-label">No of Luggages</div>
                     <div class="detail-value">{{noOfLuggages}}</div>
                 </div>
-
-                {{#if notes}}
                 <div class="detail-row">
-                    <div class="detail-label">
-                        <i class="pi pi-comment"></i> Notes
-                    </div>
+                    <div class="detail-label">Notes</div>
                     <div class="detail-value">{{notes}}</div>
                 </div>
-                {{/if}}
             </div>
-
-            <div class="inquiry-section">
-                For Inquiry: <a href="tel:9144106312"><i class="pi pi-phone"></i>(914) 410-6312</a>
+          <div class="more-info">
+                <div class="inquiry-section">
+                    For Inquiry: <a href="tel:9144106312">(914) 410-6312</a>
+                </div>
             </div>
-
-            <div class="social-links">
+            <div class="social-links d-flex justify-content-center">
                 <a href="https://facebook.com/cityscapelimo" target="_blank">
-                    <img src="{{facebookIcon}}" alt="Facebook">
+                    <img src="cid:facebook-icon" alt="Facebook">
                 </a>
                 <a href="https://wa.me/19144106312" target="_blank">
-                    <img src="{{whatsappIcon}}" alt="WhatsApp">
+                    <img src="cid:whatsapp-icon" alt="WhatsApp">
                 </a>
                 <a href="https://instagram.com/cityscapelimo" target="_blank">
-                    <img src="{{instagramIcon}}" alt="Instagram">
+                    <img src="cid:instagram-icon" alt="Instagram">
                 </a>
             </div>
-        </div>
-
-        <div class="footer">
-            <div>info@cityscapelimo.com</div>
-            <div>© {{currentYear}} City Scape Limo</div>
+ <div class="footer">
+                    <div><a href="mailto:info@cityscapelimo.com">info@cityscapelimo.com</a></div>
+                    <div>© {{currentYear}} City Scape Limo</div>
+                </div>
+           
         </div>
     </div>
 </body>

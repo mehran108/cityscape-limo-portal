@@ -260,6 +260,39 @@
                             </textarea>
                         </div>
                     </div>
+                    <div class="form-group">
+                        <label>Number of Passengers</label>
+                        <p-inputNumber 
+                            [(ngModel)]="noOfPassengers" 
+                            [showButtons]="true" 
+                            [min]="1" 
+                            [max]="10"
+                            buttonLayout="horizontal"
+                            spinnerMode="horizontal"
+                            inputId="horizontal"
+                            decrementButtonClass="p-button-secondary"
+                            incrementButtonClass="p-button-secondary"
+                            incrementButtonIcon="pi pi-plus"
+                            decrementButtonIcon="pi pi-minus">
+                        </p-inputNumber>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Number of Luggages</label>
+                        <p-inputNumber 
+                            [(ngModel)]="noOfLuggages" 
+                            [showButtons]="true" 
+                            [min]="0" 
+                            [max]="10"
+                            buttonLayout="horizontal"
+                            spinnerMode="horizontal"
+                            inputId="horizontal"
+                            decrementButtonClass="p-button-secondary"
+                            incrementButtonClass="p-button-secondary"
+                            incrementButtonIcon="pi pi-plus"
+                            decrementButtonIcon="pi pi-minus">
+                        </p-inputNumber>
+                    </div>
                 </div>
             </div>
         </div>
@@ -397,6 +430,7 @@
         <div *ngIf="activeIndex === 5" class="step-content">
             <h3>Booking Summary</h3>
             <div class="summary-grid">
+               
                 <div class="summary-item">
                     <div class="label">
                         <i class="pi pi-user"></i> Customer Name
@@ -493,7 +527,20 @@
                     </div>
                     <div class="value" [attr.data-tooltip]="luggageDetails">{{luggageDetails || 'None'}}</div>
                 </div>
-
+                <div class="summary-item" *ngIf="noOfPassengers">
+                    <div class="label">
+                        <i class="pi pi-users"></i>
+                        Number of Passengers
+                    </div>
+                    <div class="value">{{ noOfPassengers }}</div>
+                </div>
+                <div class="summary-item" *ngIf="noOfLuggages ">
+                    <div class="label">
+                        <i class="pi pi-briefcase"></i>
+                        Number of Luggages
+                    </div>
+                    <div class="value">{{ noOfLuggages }}</div>
+                </div>
                 <!-- Price Details Summary -->
                 <div class="summary-item" *ngIf="basePrice > 0">
                     <div class="label">

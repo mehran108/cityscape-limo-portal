@@ -37,6 +37,8 @@ export class BookingFormComponent implements OnInit {
   pickupLocation = '';
   destination = '';
   flightNo = '';
+  noOfPassengers = 1;
+  noOfLuggages = 0;
 
   // Customer details
   customers: any[] = [];
@@ -410,9 +412,8 @@ export class BookingFormComponent implements OnInit {
   }
 
   private submitBooking(scheduledDateTime: Date): void {
-    this.isLoading = true; // Show loading spinner at the start
+    this.isLoading = true;
     
-    // Create or update customer data
     const customerData = {
       name: this.customerName,
       email: this.customerEmail,
@@ -428,11 +429,6 @@ export class BookingFormComponent implements OnInit {
     this.http[customerMethod](customerEndpoint, customerData)
       .subscribe({
         next: (customerResponse: any) => {
-          // Debug logs before creating booking data
-          console.log('Submitting booking with hasChild:', this.hasChild);
-          console.log('Submitting booking with childSeat:', this.childSeat);
-
-          // Create booking data
           const bookingData = {
             pickupLocation: this.pickupLocation,
             destination: this.destination,
@@ -445,6 +441,8 @@ export class BookingFormComponent implements OnInit {
             isChildPresent: Boolean(this.hasChild),
             extraChildSeat: Boolean(this.childSeat),
             luggageDetails: this.luggageDetails,
+            passengerCount: this.noOfPassengers,
+            luggageCount: this.noOfLuggages,
             basePrice: this.basePrice || 0,
             tolls: this.tolls || 0,
             gratuity: this.gratuity || 0,
@@ -524,41 +522,30 @@ export class BookingFormComponent implements OnInit {
   }
 
   loadBookingData(id: number) {
-    this.isLoading = true; // Show loading spinner while fetching data
+    this.isLoading = true;
     this.http.get(`${environment.AppBooking}/${id}`).subscribe({
       next: (booking: any) => {
-        console.log('Raw booking data:', booking); // Debug log for raw data
+        console.log('Raw booking data:', booking);
         
-        // Set customer details
         this.isPaid = booking.isPaid;
         this.selectedCustomer = booking.customer;
         this.customerName = booking.customer.name;
         this.customerEmail = booking.customer.email;
         this.customerPhone = booking.customer.phone;
 
-        // Set booking details
         this.pickupLocation = booking.pickupLocation;
         this.destination = booking.destination;
-        this.flightNo = booking.flightNo || ''; // Ensure flightNo is set even if null
-        console.log('Loaded flight number:', this.flightNo); // Add debug log
+        this.flightNo = booking.flightNo;
         this.scheduledDate = new Date(booking.scheduledDate);
         this.scheduledTime = new Date(booking.scheduledTime);
         this.selectedVehicleType = booking.vehicleType;
         this.selectedTripType = booking.tripType;
         this.selectedFeatures = booking.vehicleAddons ? booking.vehicleAddons.split(', ').filter(Boolean) : [];
-        
-        // Debug logs for child options
-        console.log('isChildPresent raw value:', booking.isChildPresent);
-        console.log('extraChildSeat raw value:', booking.extraChildSeat);
-        
-        // Handle child options with more robust type checking
         this.hasChild = Boolean(booking.isChildPresent);
         this.childSeat = Boolean(booking.extraChildSeat);
-        
-        console.log('Processed hasChild:', this.hasChild);
-        console.log('Processed childSeat:', this.childSeat);
-        
         this.luggageDetails = booking.luggageDetails;
+        this.noOfPassengers = booking.passengerCount || 1;
+        this.noOfLuggages = booking.luggageCount || 0;
 
         // Check URL params for activeIndex after data is loaded
         this.route.queryParams.subscribe(params => {

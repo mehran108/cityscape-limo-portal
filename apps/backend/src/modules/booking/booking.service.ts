@@ -72,6 +72,28 @@ export class BookingService {
             from: process.env.SMTP_USER,
             subject: `Booking Confirmation - ${newBooking.tripType} Trip ✔`,
             template: 'booking-confirmation',
+            attachments: [
+              {
+                filename: 'cityscape-logo.png',
+                path: './apps/frontend/src/assets/images/cityscape-logo.png',
+                cid: 'company-logo'
+              },
+              {
+                filename: 'facebook-icon.png',
+                path: './apps/frontend/src/assets/images/facebook-icon.png',
+                cid: 'facebook-icon'
+              },
+              {
+                filename: 'whatsapp-icon.png',
+                path: './apps/frontend/src/assets/images/whatsapp-icon.png',
+                cid: 'whatsapp-icon'
+              },
+              {
+                filename: 'instagram-icon.png',
+                path: './apps/frontend/src/assets/images/instagram-icon.png',
+                cid: 'instagram-icon'
+              }
+            ],
             context: {
               customerName: customer.name,
               amount: newBooking.totalPrice,
@@ -79,17 +101,11 @@ export class BookingService {
               paymentLink: `${process.env.APP_HOST}/#/booking-form?id=${newBooking.id}&activeIndex=5`,
               pickupLocation: newBooking.pickupLocation,
               destination: newBooking.destination,
-
               vehicleType: newBooking.vehicleType,
-              noOfPassengers: '2', // You might want to add this to your booking entity
-              noOfLuggages: newBooking.luggageDetails,
-              notes: newBooking.vehicleAddons,
-              logoUrl: `${process.env.APP_HOST}/assets/images/cityscape-logo.png`,
-              facebookIcon: `${process.env.APP_HOST}/assets/images/facebook.png`,
-              whatsappIcon: `${process.env.APP_HOST}/assets/images/whatsapp.png`,
-              instagramIcon: `${process.env.APP_HOST}/assets/images/instagram.png`,
+              noOfPassengers: newBooking.passengerCount, 
+              noOfLuggages: newBooking.luggageCount,
+              notes: newBooking.luggageDetails,
               currentYear: new Date().getFullYear()
-              
             }
           });
 

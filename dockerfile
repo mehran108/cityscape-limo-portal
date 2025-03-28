@@ -25,13 +25,18 @@ COPY --from=build /app/node_modules /app/node_modules
 EXPOSE 3100
 CMD ["node", "dist/apps/backend/main.js"]
 
-# --- Frontend Setup ---
-FROM nginx:alpine AS frontend
-# Copy built frontend files to Nginx
+# --- Frontend Setup (Using http-server) ---
+FROM node:20 AS frontend
+WORKDIR /app
+
+# Install http-server globally
+RUN npm install -g http-server
+
+# Copy built frontend files
 COPY --from=build /app/dist/apps/frontend/browser /app
 
 # Expose frontend port
 EXPOSE 80
 
-# Serve Angular app and enable SPA fallback
-CMD ["http-server", "--port", "80", "-P", "http://localhost:80?"]
+# Serve Angular app with SPA fallback
+CMD ["http-server", "-p", "80", "-P",  "http://localhost:80?"]

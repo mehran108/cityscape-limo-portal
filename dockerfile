@@ -11,6 +11,7 @@ COPY apps ./apps
 # Install dependencies
 RUN npm install
 RUN rm -rf dist/apps/frontend 
+RUN npm install -g http-server
 # Build the backend and frontend
 RUN npx nx build backend
 RUN npx nx build frontend
@@ -26,8 +27,6 @@ CMD ["node", "dist/apps/backend/main.js"]
 
 # --- Frontend Setup ---
 FROM nginx:alpine AS frontend
-WORKDIR /app
-RUN npm install -g http-server
 # Copy built frontend files to Nginx
 COPY --from=build /app/dist/apps/frontend/browser /app
 

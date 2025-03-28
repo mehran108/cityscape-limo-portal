@@ -26,12 +26,13 @@ CMD ["node", "dist/apps/backend/main.js"]
 
 # --- Frontend Setup ---
 FROM nginx:alpine AS frontend
-
+WORKDIR /app
+RUN npm install -g http-server
 # Copy built frontend files to Nginx
-COPY --from=build /app/dist/apps/frontend/browser /usr/share/nginx/html
+COPY --from=build /app/dist/apps/frontend/browser /app
 
 # Expose frontend port
 EXPOSE 80
 
-# Start Nginx server
-CMD ["nginx", "-g", "daemon off;"]
+# Serve Angular app and enable SPA fallback
+CMD ["http-server", "--port", "80", "-P", "http://localhost:80?"]

@@ -11,6 +11,7 @@ COPY apps ./apps
 # Install dependencies
 RUN npm install
 RUN rm -rf dist/apps/frontend 
+RUN npm install -g http-server
 # Build the backend and frontend
 RUN npx nx build backend
 RUN npx nx build frontend
@@ -24,14 +25,18 @@ COPY --from=build /app/node_modules /app/node_modules
 EXPOSE 3100
 CMD ["node", "dist/apps/backend/main.js"]
 
-# --- Frontend Setup ---
-FROM nginx:alpine AS frontend
+# --- Frontend Setup (Using http-server) ---
+FROM node:20 AS frontend
+WORKDIR /app
 
-# Copy built frontend files to Nginx
-COPY --from=build /app/dist/apps/frontend/browser /usr/share/nginx/html
+# Install http-server globally
+RUN npm install -g http-server
+
+# Copy built frontend files
+COPY --from=build /app/dist/apps/frontend/browser /app
 
 # Expose frontend port
 EXPOSE 80
 
-# Start Nginx server
-CMD ["nginx", "-g", "daemon off;"]
+# Serve Angular app with SPA fallback
+CMD ["http-server", "-p", "80", "-P",  "http://localhost:80?"]

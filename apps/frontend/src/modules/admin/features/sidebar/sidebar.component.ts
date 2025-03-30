@@ -4,21 +4,19 @@ import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-sidebar',
-  standalone: true,
   imports: [CommonModule],
   templateUrl: './sidebar.component.html',
-  styleUrls: ['./sidebar.component.css']
+  styleUrls: ['./sidebar.component.scss']
 })
 export class SidebarComponent {
   isCollapsed = false;
   activeItem = '';
 
   menuItems = [
-    { label: 'Dashboard', icon: 'pi pi-home', route: '/admin/dashboard' },
-    { label: 'Bookings', icon: 'pi pi-calendar', route: '/bookings' },
-    { label: 'Customers', icon: 'pi pi-users', route: '/customers' },
-    // { label: 'Vehicles', icon: 'pi pi-car', route: '/admin/vehicles' },
-    // { label: 'Settings', icon: 'pi pi-cog', route: '/admin/settings' }
+   
+    {  icon: 'pi pi-calendar', route: '/bookings' },
+    {  icon: 'pi pi-users', route: '/customers' },
+ 
   ];
 
   constructor(private router: Router) {

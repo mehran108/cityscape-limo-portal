@@ -98,7 +98,7 @@ export class BookingService {
               customerName: customer.name,
               amount: newBooking.totalPrice,
               scheduledDateTime: newBooking.scheduledDate,
-              paymentLink: `${process.env.APP_HOST}/#/booking-form?id=${newBooking.id}&activeIndex=5`,
+              paymentLink: `${process.env.APP_HOST}/#/booking-summary`,
               pickupLocation: newBooking.pickupLocation,
               destination: newBooking.destination,
               vehicleType: newBooking.vehicleType,
@@ -147,8 +147,102 @@ export class BookingService {
   }
 
   async update(id: number, bookingData: Booking): Promise<Booking> {
-    await this.bookingRepository.update(id, bookingData);
-    return this.findOne(id);
+    try {
+      // Get the customer ID from the booking data
+      const customerId = bookingData.customer?.id;
+      console.log('Updating booking with customer ID:', customerId);
+      
+      if (!customerId) {
+        throw new Error('Customer ID is required');
+      }
+
+      // Get customer details directly from customer repository
+      const customer = await this.customerRepository.findOne({
+        where: { id: customerId }
+      });
+
+      console.log('Found customer for booking:', customer);
+
+      if (!customer) {
+        throw new Error(`Customer not found with ID: ${customerId}`);
+      }
+
+      // Update the booking
+      await this.bookingRepository.update(id, bookingData);
+      const updatedBooking = await this.findOne(id);
+
+      // Send confirmation email
+      if (customer.email) {
+        try {
+          const scheduledDate = new Date(updatedBooking.scheduledDate);
+          const formattedDate = scheduledDate.toLocaleDateString();
+          const formattedTime = scheduledDate.toLocaleTimeString();
+
+          // Log the email being sent for debugging
+          console.log(`Preparing to send email to customer:`, {
+            customerId: customer.id,
+            customerEmail: customer.email,
+            customerName: customer.name
+          });
+
+          await this.mailerService.sendMail({
+            to: customer.email,
+            cc: process.env.SMTP_USER,
+            from: process.env.SMTP_USER,
+            subject: `Booking Update Confirmation - ${updatedBooking.tripType} Trip ✔`,
+            template: 'booking-confirmation',
+            attachments: [
+              {
+                filename: 'cityscape-logo.png',
+                path: './apps/frontend/src/assets/images/cityscape-logo.png',
+                cid: 'company-logo'
+              },
+              {
+                filename: 'facebook-icon.png',
+                path: './apps/frontend/src/assets/images/facebook-icon.png',
+                cid: 'facebook-icon'
+              },
+              {
+                filename: 'whatsapp-icon.png',
+                path: './apps/frontend/src/assets/images/whatsapp-icon.png',
+                cid: 'whatsapp-icon'
+              },
+              {
+                filename: 'instagram-icon.png',
+                path: './apps/frontend/src/assets/images/instagram-icon.png',
+                cid: 'instagram-icon'
+              }
+            ],
+            context: {
+              customerName: customer.name,
+              amount: updatedBooking.totalPrice,
+              scheduledDateTime: updatedBooking.scheduledDate,
+              paymentLink: `${process.env.APP_HOST}/#/booking-summary/${updatedBooking.id}`,
+              pickupLocation: updatedBooking.pickupLocation,
+              destination: updatedBooking.destination,
+              vehicleType: updatedBooking.vehicleType,
+              noOfPassengers: updatedBooking.passengerCount, 
+              noOfLuggages: updatedBooking.luggageCount,
+              notes: updatedBooking.luggageDetails,
+              currentYear: new Date().getFullYear()
+            }
+          });
+
+          console.log(`✅ Email sent successfully to ${customer.email}`);
+        } catch (error) {
+          console.error(`❌ Error sending email:`, error);
+          console.error('Error details:', error.message);
+        }
+      } else {
+        console.warn(`⚠️ No customer email found for booking. Customer:`, customer);
+      }
+
+      return updatedBooking;
+    } catch (error) {
+      console.error('Error updating booking:', error);
+      console.error('Error stack:', error.stack);
+      throw error;
+    }
   }
 
   async remove(id: number): Promise<void> {

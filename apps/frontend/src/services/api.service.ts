@@ -137,6 +137,10 @@ export class ApiService {
       .pipe(catchError(this.handleError));
   }
 
+  getBooking(id: string): Observable<any> {
+    return this.http.get(`${this.BASE_URL}/bookings/${id}`);
+  }
+
   // ─────────────────────────────────────────────────────
   // LOCATION & DISTANCE CALCULATION
   // ─────────────────────────────────────────────────────

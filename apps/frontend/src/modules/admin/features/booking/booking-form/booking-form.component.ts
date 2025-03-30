@@ -2,17 +2,18 @@
 import { Component, Output, EventEmitter, OnInit, } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../../environments/environment';
-import { ConfirmationService, MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService, MenuItem } from 'primeng/api';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PaymentService } from '../../../../../services/payment.service';
 import { ApiService } from '../../../../../services/api.service';
+import { BookingDataService } from '../../../../../services/booking-data.service';
 
 
 @Component({
   selector: 'app-booking-form',
   standalone: false,
   templateUrl: './booking-form.component.html',
-  styleUrl: './booking-form.component.css',
+  styleUrls: ['./booking-form.component.scss'],
   providers: [ConfirmationService, MessageService]
 })
 export class BookingFormComponent implements OnInit {
@@ -69,31 +70,13 @@ export class BookingFormComponent implements OnInit {
     { label: 'Round Trip', value: 'Round Trip' }
   ];
 
-  items: any[] = [
-    {
-      label: 'Customer Details',
-      icon: 'pi pi-user'
-    },
-    {
-      label: 'Trip Details',
-      icon: 'pi pi-map-marker'
-    },
-    {
-      label: 'Select Vehicle',
-      icon: 'pi pi-car'
-    },
-    {
-      label: 'Add Preferences',
-      icon: 'pi pi-sliders-h'
-    },
-    {
-      label: 'Price Details',
-      icon: 'pi pi-dollar'
-    },
-    {
-      label: 'Summary',
-      icon: 'pi pi-credit-card'
-    }
+  items: MenuItem[] = [
+    { label: 'Customer Details' },
+    { label: 'Trip Details' },
+    { label: 'Select Vehicle' },
+    { label: 'Add Preferences' },
+    { label: 'Price Details' },
+    { label: 'Summary' }
   ];
 
   showPaymentDialog = false;
@@ -114,13 +97,31 @@ export class BookingFormComponent implements OnInit {
   discountAmount: number = 0;
   totalPrice: number = 0;
    
+  steps = [
+    { number: 1, title: 'Customer Information', isActive: true, isCompleted: false },
+    { number: 2, title: 'Trip Details', isActive: false, isCompleted: false },
+    { number: 3, title: 'Select Vehicle', isActive: false, isCompleted: false },
+    { number: 4, title: 'Add Preferences', isActive: false, isCompleted: false },
+    { number: 5, title: 'Price Details', isActive: false, isCompleted: false },
+    { number: 6, title: 'Summary', isActive: false, isCompleted: false }
+  ];
+
+  // Add the missing properties
+  existingCustomers: any[] = [];
+  bookingForm = {
+    customerName: '',
+    email: '',
+    phone: ''
+  };
+
   constructor(
     private http: HttpClient,
     private messageService: MessageService,
     private confirmationService: ConfirmationService,
     private route: ActivatedRoute,
     private router: Router,
-    private paymentService: PaymentService
+    private paymentService: PaymentService,
+    private bookingDataService: BookingDataService
   ) {}
 
   ngOnInit() {
@@ -146,9 +147,9 @@ export class BookingFormComponent implements OnInit {
       }
 
       // Handle payment success
-      if (params['payment'] === 'true' && params['status'] === 'confirmed') {
-        this.handlePaymentSuccess();
-      }
+      // if (params['payment'] === 'true' && params['status'] === 'confirmed') {
+      //   this.handlePaymentSuccess();
+      // }
     });
   }
 
@@ -158,7 +159,7 @@ export class BookingFormComponent implements OnInit {
   loadCustomers() {
     this.http.get(environment.AppCustomer).subscribe({
       next: (customers: any) => {
-        this.customers = customers.map((customer: any) => ({
+        this.existingCustomers = customers.map((customer: any) => ({
           label: customer.name,
           value: customer
         }));
@@ -177,14 +178,24 @@ export class BookingFormComponent implements OnInit {
   onCustomerSelect(event: any) {
     if (event.value) {
       this.selectedCustomer = event.value;
-      // Pre-fill the form fields with selected customer data
+      // Update both bookingForm and individual fields
+      this.bookingForm = {
+        customerName: event.value.name || '',
+        email: event.value.email || '',
+        phone: event.value.phone || ''
+      };
       this.customerName = event.value.name || '';
       this.customerEmail = event.value.email || '';
       this.customerPhone = event.value.phone || '';
       this.customerAddress = event.value.address || '';
     } else {
-      // Clear form when no customer is selected
+      // Clear both bookingForm and individual fields
       this.selectedCustomer = null;
+      this.bookingForm = {
+        customerName: '',
+        email: '',
+        phone: ''
+      };
       this.customerName = '';
       this.customerEmail = '';
       this.customerPhone = '';
@@ -264,15 +275,21 @@ export class BookingFormComponent implements OnInit {
   calculateTotalPrice(): void {
     // Calculate subtotal
     this.subtotalPrice = (this.basePrice || 0) + 
-                        (this.tolls || 0) + (this.gratuity || 0) +
+                        (this.tolls || 0) + 
+                        (this.gratuity || 0) +
                         (this.administrativeCharges || 0) + 
                         (this.extras || 0);
 
-    // Set discount amount directly (not as percentage)
+    // Set discount amount
     this.discountAmount = this.discount || 0;
 
-    // Calculate final total by subtracting discount amount
+    // Calculate final total
     this.totalPrice = this.subtotalPrice - this.discountAmount;
+
+    // Ensure total is never negative
+    if (this.totalPrice < 0) {
+      this.totalPrice = 0;
+    }
   }
 
   onPriceFieldChange(): void {
@@ -315,14 +332,29 @@ export class BookingFormComponent implements OnInit {
     }
 
     // Only proceed if validation passes
-    if (canProceed && this.activeIndex < this.items.length - 1) {
+    if (canProceed && this.activeIndex < this.steps.length - 1) {
+      this.steps[this.activeIndex].isActive = false;
+      this.steps[this.activeIndex].isCompleted = true;
       this.activeIndex++;
+      this.steps[this.activeIndex].isActive = true;
     }
   }
 
   previousStep(): void {
     if (this.activeIndex > 0) {
+      this.steps[this.activeIndex].isActive = false;
       this.activeIndex--;
+      this.steps[this.activeIndex].isActive = true;
+      this.steps[this.activeIndex].isCompleted = false;
+    }
+  }
+
+  goToStep(index: number): void {
+    // Only allow going to completed steps or the next available step
+    if (index < this.activeIndex || index === this.activeIndex || index === this.activeIndex + 1) {
+      this.steps[this.activeIndex].isActive = false;
+      this.activeIndex = index;
+      this.steps[this.activeIndex].isActive = true;
     }
   }
 
@@ -341,7 +373,6 @@ export class BookingFormComponent implements OnInit {
   }
 
   onFlightNoChange(flightNo: string): void {
-    console.log('Booking form received flight number:', flightNo); // Add debug log
     this.flightNo = flightNo;
   }
 
@@ -399,13 +430,11 @@ export class BookingFormComponent implements OnInit {
 
     const missingFields = requiredFields.filter(field => !field.field);
     if (missingFields.length > 0) {
-      if (!this.editMode) {
-        this.messageService.add({
-          severity: 'error',
-          summary: 'Validation Error',
-          detail: `Please fill in the following required fields: ${missingFields.map(f => f.name).join(', ')}`
-        });
-      }
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Validation Error',
+        detail: `Please fill in the following required fields: ${missingFields.map(f => f.name).join(', ')}`
+      });
       return false;
     }
     return true;
@@ -430,6 +459,9 @@ export class BookingFormComponent implements OnInit {
       .subscribe({
         next: (customerResponse: any) => {
           const bookingData = {
+            customerName: this.customerName,
+            customerEmail: this.customerEmail,
+            customerPhone: this.customerPhone,
             pickupLocation: this.pickupLocation,
             destination: this.destination,
             flightNo: this.flightNo,
@@ -453,7 +485,8 @@ export class BookingFormComponent implements OnInit {
             customer: { id: customerResponse.id }
           };
 
-          console.log('Final booking data being sent:', bookingData);
+          // Set the booking data in the service
+          this.bookingDataService.setBookingData(bookingData);
 
           // Determine if we're creating or updating a booking
           const bookingEndpoint = this.editMode && this.bookingId
@@ -465,27 +498,6 @@ export class BookingFormComponent implements OnInit {
           this.http[bookingMethod](bookingEndpoint, bookingData)
             .subscribe({
               next: (response: any) => {
-                this.messageService.add({
-                  severity: 'success',
-                  summary: 'Success',
-                  detail: `Booking ${this.editMode ? 'updated' : 'created'} successfully!`
-                });
-
-                // Generate booking summary link
-                const bookingSummaryLink = `${window.location.origin}/booking-form?id=${response.id}&payment=true`;
-
-                // Send email with booking details and link
-                const emailData = {
-                  to: this.customerEmail,
-                  subject: 'Booking Confirmation',
-                  bookingDetails: {
-                    ...bookingData,
-                    id: response.id,
-                    summaryLink: bookingSummaryLink
-                  }
-                };
-
-                // Show confirmation dialog
                 this.confirmationService.confirm({
                   message: `Booking ${this.editMode ? 'updated' : 'confirmed'} successfully! A confirmation email has been sent to ${this.customerEmail}`,
                   header: 'Booking Confirmed',
@@ -496,7 +508,8 @@ export class BookingFormComponent implements OnInit {
                     this.router.navigate(['/bookings']);
                   }
                 });
-                this.isLoading = false; // Hide loading spinner after success
+
+                this.isLoading = false;
               },
               error: (error) => {
                 console.error('Error submitting booking:', error);
@@ -505,7 +518,7 @@ export class BookingFormComponent implements OnInit {
                   summary: 'Error',
                   detail: 'Failed to submit booking. Please try again.'
                 });
-                this.isLoading = false; // Hide loading spinner after error
+                this.isLoading = false;
               }
             });
         },
@@ -516,7 +529,7 @@ export class BookingFormComponent implements OnInit {
             summary: 'Error',
             detail: 'Failed to process customer data. Please try again.'
           });
-          this.isLoading = false; // Hide loading spinner after error
+          this.isLoading = false;
         }
       });
   }
@@ -547,6 +560,17 @@ export class BookingFormComponent implements OnInit {
         this.noOfPassengers = booking.passengerCount || 1;
         this.noOfLuggages = booking.luggageCount || 0;
 
+        // Load price-related fields
+        this.basePrice = Number(booking.basePrice) || 0;
+        this.tolls = Number(booking.tolls) || 0;
+        this.gratuity = Number(booking.gratuity) || 0;
+        this.administrativeCharges = Number(booking.administrativeCharges) || 0;
+        this.extras = Number(booking.extras) || 0;
+        this.discount = Number(booking.discount) || 0;
+
+        // Calculate initial total
+        this.calculateTotalPrice();
+
         // Check URL params for activeIndex after data is loaded
         this.route.queryParams.subscribe(params => {
           if (params['activeIndex']) {
@@ -557,8 +581,7 @@ export class BookingFormComponent implements OnInit {
           }
         });
         
-          this.isLoading = false; // Hide loading spinner after data is loaded
-        
+        this.isLoading = false; // Hide loading spinner after data is loaded
       },
       error: (error) => {
         console.error('Error loading booking:', error);
@@ -591,132 +614,9 @@ export class BookingFormComponent implements OnInit {
     return '';
   }
 
-  onPayNow() {
-    if (!this.bookingId) {
-      this.messageService.add({
-        severity: 'error',
-        summary: 'Error',
-        detail: 'Booking ID is required for payment'
-      });
-      return;
-    }
+  
+ 
 
-    this.isLoading = true; // Set loading state before payment
-
-    // First update the booking status to 'confirmed'
-    this.http.put(`${environment.AppBooking}/${this.bookingId}`, { 
-      status: 'confirmed',
-      id: this.bookingId
-    }).subscribe({
-      next: () => {
-        // Then create Stripe checkout session
-        this.paymentService.createCheckoutSession({
-          amount: this.calculateTotalAmount(),
-          customerEmail: this.customerEmail,
-          bookingId: this.bookingId,
-          successUrl: `${window.location.origin}/#/payment-success`
-        });
-      },
-      error: (error) => {
-        console.error('Error updating booking status:', error);
-        this.messageService.add({
-          severity: 'error',
-          summary: 'Error',
-          detail: 'Failed to update booking status',
-          life: 3000
-        });
-        this.isLoading = false; // Reset loading state after error
-      }
-    });
-  }
-
-  calculateTotalAmount(): number {
-    // Base amount based on vehicle type
-    let baseAmount = 0;
-    switch (this.selectedVehicleType) {
-      case 'Sedan':
-        baseAmount = 100;
-        break;
-      case 'SUV':
-        baseAmount = 150;
-        break;
-      case 'Stretch Limo':
-        baseAmount = 200;
-        break;
-      case 'Van':
-        baseAmount = 180;
-        break;
-    }
-
-    // Add extra charges for features
-    const featureCharges = this.selectedFeatures.length * 20;
-
-    // Add child seat charge if needed
-    const childSeatCharge = this.childSeat ? 30 : 0;
-
-    // Add round trip charge if applicable
-    const roundTripCharge = this.selectedTripType === 'Round Trip' ? baseAmount * 0.5 : 0;
-
-    return baseAmount + featureCharges + childSeatCharge + roundTripCharge;
-  }
-
-  private handlePaymentSuccess() {
-    if (this.bookingId) {
-      console.log('Updating booking status for ID:', this.bookingId); // Debug log
-      
-      // Update the booking status directly
-      this.http.put(`${environment.AppBooking}/${this.bookingId}`, { 
-        status: 'confirmed',
-        id: this.bookingId
-      })
-      .subscribe({
-        next: (response) => {
-          console.log('Status update successful:', response); // Debug log
-          this.messageService.add({
-            severity: 'success',
-            summary: 'Payment Successful',
-            detail: 'Your booking has been confirmed!',
-            life: 3000
-          });
-          // Add a small delay before navigation to ensure the status is updated
-          setTimeout(() => {
-            this.router.navigate(['/admin/booking']);
-          }, 1000);
-        },
-        error: (error) => {
-          console.error('Error updating booking status:', error);
-          this.messageService.add({
-            severity: 'error',
-            summary: 'Error',
-            detail: 'Failed to update booking status',
-            life: 3000
-          });
-        }
-      });
-    }
-  }
-
-  // onPaymentSuccess() {
-  //   this.isLoading = false;
-  //   this.messageService.add({
-  //     severity: 'success',
-  //     summary: 'Success',
-  //     detail: 'Payment completed successfully!'
-  //   });
-  //   // Navigate to success page
-  //   this.router.navigate(['/admins/success'], {
-  //     queryParams: {
-  //       bookingId: this.bookingId
-  //     }
-  //   });
-  // }
-
-  // onPaymentCancel() {
-  //   this.isLoading = false;
-  //   this.router.navigate(['/admin/payment-failed'], {
-  //     queryParams: {
-  //       bookingId: this.bookingId
-  //     }
-  //   });
-  // }
+ 
+  
 } 

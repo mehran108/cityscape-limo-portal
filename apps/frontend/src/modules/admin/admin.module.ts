@@ -10,8 +10,9 @@ import { UIModule } from '../../shared/ui.module';
 import { MapLocationComponent } from "../../shared/components/map-location/map-location.component";
 import { PaymentSuccessComponent } from '../../shared/components/payment-success/payment-success.component';
 import { PaymentFailedComponent } from '../../shared/components/payment-failed/payment-failed.component';
+import { BookingSummaryComponent } from '../../shared/components/booking-summary/booking-summary.component';
 import { AppMasterGuard } from '../../guards/app-master.guard';
-
+import{ SidebarComponent } from './features/sidebar/sidebar.component';
 const routes: Route[] = [
   {
     path: '',
@@ -42,6 +43,11 @@ const routes: Route[] = [
     ],
   },
   {
+    path: 'booking-summary',
+    component: BookingSummaryComponent,
+    
+  },
+  {
     path: 'payment-success',
     component: PaymentSuccessComponent,
   },
@@ -56,14 +62,17 @@ const routes: Route[] = [
     CommonModule, 
     RouterModule.forChild(routes), 
     UIModule, 
-    MapLocationComponent
+    MapLocationComponent,
+    BookingSummaryComponent,
+    SidebarComponent
   ],
   declarations: [
     AdminComponent,
     CustomerComponent,
     CustomerFormComponent,
     BookingComponent,
-    BookingFormComponent,
+    BookingFormComponent
+    
   ],
 })
 export class AdminModule {}

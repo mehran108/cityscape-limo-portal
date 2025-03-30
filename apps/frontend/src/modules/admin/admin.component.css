@@ -1,29 +1,14 @@
-  .admin-layout {
-    display: flex;
-    height: 100vh;
-} 
 
-.sidebar {
-    width: 300px;
-    background-color: #f8f9fa;
-    border-right: 1px solid #dee2e6;
-    padding: 1rem;
-}
 
-.content {
-    flex: 1;
-    padding: 2rem;
-    overflow-y: auto;
-}
- 
-
-/* .main-content {
-    margin-left: 250px;
-    padding: 20px;
+.main-content {
+    margin-left: 120px;
+    padding: 50px;
     transition: margin-left 0.3s ease;
     min-height: 100vh;
     background: #f5f6fa;
+    @media (max-width: 768px) {
+        margin-left: 22px;
+        padding-right: 0;
+
+    }
   }
-  .main-content.sidebar-collapsed {
-    margin-left: 70px;
-  } */

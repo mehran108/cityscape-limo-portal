@@ -6,612 +6,328 @@
     <!-- Loading Spinner Overlay -->
     <div class="loading-overlay" *ngIf="isLoading">
         <div class="loading-spinner">
-            <p-progressSpinner 
-                [style]="{width: '50px', height: '50px'}"
-                strokeWidth="8"
-                fill="transparent"
+            <p-progressSpinner [style]="{width: '50px', height: '50px'}" strokeWidth="8" fill="transparent"
                 animationDuration=".5s">
             </p-progressSpinner>
             <div class="loading-text">Processing...</div>
         </div>
     </div>
 
-    <h2>New Booking</h2>
-    
-    <!-- Loading Bar -->
-    <!-- <div class="loading-bar" *ngIf="isLoading">
-        <p-progressBar [value]="100" mode="indeterminate"></p-progressBar>
-    </div> -->
+    <h2>{{ editMode ? 'Edit' : 'New' }} Booking</h2>
 
-    <p-steps [model]="items" [activeIndex]="activeIndex" [readonly]="false" class="booking-steps"></p-steps>
-
-    <div class="content-section">
-        <!-- Step 1: Customer Details -->
-        <div *ngIf="activeIndex === 0" class="step-content">
-            <div class="step-header">
-                <h3>Customer Information</h3>
-                <div class="customer-select-container">
-                    <div class="form-group">
-                        <label class="checkbox-label">
-                            <i class="pi pi-users"></i> Select Existing Customer
-                        </label>
-                        <p-dropdown [options]="customers" [(ngModel)]="selectedCustomer" 
-                                   (onChange)="onCustomerSelect($event)" 
-                                   placeholder="Select a customer" [showClear]="true" 
-                                   [disabled]="editMode"
-                                   class="w-full custom-dropdown">
-                        </p-dropdown>
+    <div class="booking-container">
+        <!-- Vertical Steps List -->
+        <div class="steps-sidebar">
+            <div class="steps-list">
+                <div class="step-item" *ngFor="let step of steps; let i = index" 
+                     [class.active]="i === activeIndex"
+                     [class.completed]="step.isCompleted"
+                     (click)="goToStep(i)">
+                    <div class="step-indicator">
+                        <div class="step-number">{{ step.number }}</div>
+                        <div class="step-line" *ngIf="i !== steps.length - 1"></div>
                     </div>
-                </div>
-            </div>
-
-            <div class="form-grid">
-                <div class="customer-fields">
-                    <div class="form-group">
-                        <label class="checkbox-label">
-                            <i class="pi pi-user"></i> Customer Name
-                        </label>
-                        <input pInputText [(ngModel)]="customerName" class="w-full custom-input" placeholder="Enter customer name" />
-                    </div>
-
-                    <div class="form-group">
-                        <label class="checkbox-label">
-                            <i class="pi pi-envelope"></i> Email Address
-                        </label>
-                        <input pInputText [(ngModel)]="customerEmail" type="email" class="w-full custom-input" placeholder="Enter email address" />
-                    </div>
-                </div>
-
-                <div class="form-group phone-field">
-                    <label class="checkbox-label">
-                        <i class="pi pi-phone"></i> Phone Number
-                    </label>
-                    <input pInputText [(ngModel)]="customerPhone" class="w-full custom-input" placeholder="Enter phone number" />
+                    <div class="step-label">{{ step.title }}</div>
                 </div>
             </div>
         </div>
 
-        <!-- Step 2: Trip Details -->
-        <div *ngIf="activeIndex === 1" class="step-content">
+        <!-- Step Content Area -->
+        <div class="step-content-area">
             <div class="step-header">
-                <h3>Trip Details</h3>
+                <h3>{{ steps[activeIndex].title }}</h3>
             </div>
-            <div class="location-section">
-                <app-map-location
-                    [initialPickupLocation]="pickupLocation"
-                    [initialDestination]="destination"
-                    [flightNo]="flightNo"
-                    (pickupLocationSelected)="onPickupLocationSelected($event)"
-                    (destinationSelected)="onDestinationSelected($event)"
-                    (flightNoChange)="onFlightNoChange($event)">
-                </app-map-location>
-                
-            </div>
-            <div class="date-time-section">
-                <div class="form-group">
-                    <label for="scheduledDate">
-                        <i class="pi pi-calendar"></i> Date
-                    </label>
-                    <p-calendar 
-                        id="scheduledDate"
-                        [(ngModel)]="scheduledDate"
-                        [showTime]="false"
-                        [minDate]="minDate"
-                        [showIcon]="true"
-                        placeholder="Select Date"
-                        [style]="{'width':'100%'}"
-                        class="custom-calendar">
-                    </p-calendar>
-                </div>
-                <div class="form-group">
-                    <label for="scheduledTime">
-                        <i class="pi pi-clock"></i> Time
-                    </label>
-                    <p-calendar 
-                        id="scheduledTime"
-                        [(ngModel)]="scheduledTime"
-                        [showTime]="true"
-                        [showSeconds]="false"
-                        [showIcon]="true"
-                        [timeOnly]="true"
-                        [dateFormat]="'hh:mm a'"
-                        hourFormat="12"
-                        placeholder="Select Time"
-                        [style]="{'width':'100%'}"
-                        class="custom-calendar">
-                    </p-calendar>
-                </div>
-            </div>
-           
-        </div>
 
-
-        <!-- Step 3: Select Vehicle -->
-        <div *ngIf="activeIndex === 2" class="step-content">
-            <h3>Select Vehicle</h3>
-            <div class="vehicle-section">
-                <div class="form-group">
-                    <label for="vehicleType">
-                        <i class="pi pi-car"></i> Vehicle Type
-                    </label>
-                    <p-dropdown
-                        id="vehicleType"
-                        [options]="vehicleTypes"
-                        [(ngModel)]="selectedVehicleType"
-                        optionLabel="label"
-                        optionValue="value"
-                        placeholder="Select Vehicle Type"
-                        [style]="{'width':'100%'}"
-                        class="custom-dropdown">
-                    </p-dropdown>
-                </div>
-                <div class="form-group">
-                    <label>
-                        <i class="pi pi-list"></i> Additional Features
-                    </label>
-                    <p-multiSelect
-                        [options]="vehicleFeatures"
-                        [(ngModel)]="selectedFeatures"
-                        optionLabel="label"
-                        optionValue="value"
-                        placeholder="Select Features"
-                        [showClear]="true"
-                        [style]="{'width':'100%'}"
-                        class="custom-multiselect">
-                    </p-multiSelect>
-                </div>
-            </div>
-        </div>
-
-
-        <!-- Step 4: Add Preferences -->
-        <div *ngIf="activeIndex === 3" class="step-content">
-            <div class="step-header">
-                <h3>Add Preferences</h3>
-            </div>
-            <div class="preferences-section">
-                <div class="preferences-grid">
-                    <!-- Trip Type Section -->
-                    <div class="preference-card">
-                        <div class="preference-header">
-                            <i class="pi pi-route"></i>
-                            <h4>Trip Type</h4>
-                        </div>
-                        <div class="preference-content">
-                            <p-dropdown
-                                [options]="tripTypes"
-                                [(ngModel)]="selectedTripType"
-                                optionLabel="label"
-                                optionValue="value"
-                                placeholder="Select Trip Type"
-                                [style]="{'width':'100%'}"
-                                class="custom-dropdown">
+            <div class="step-content" [ngSwitch]="activeIndex">
+                <!-- Step 1: Customer Details -->
+                <div *ngSwitchCase="0" class="step-form">
+                    <div class="form-section">
+                        <div class="form-group">
+                            <label><i class="pi pi-users"></i>Select Existing Customer</label>
+                            <p-dropdown [options]="existingCustomers" 
+                                      [(ngModel)]="selectedCustomer"
+                                      placeholder="Select Existing Customer"
+                                      [showClear]="true"
+                                      (onChange)="onCustomerSelect($event)">
                             </p-dropdown>
                         </div>
-                    </div>
 
-                    <!-- Child Options Section -->
-                    <div class="preference-card">
-                        <div class="preference-header">
-                            <i class="pi pi-user"></i>
-                            <h4>Child Options</h4>
-                        </div>
-                        <div class="preference-content">
-                            <div class="option-group">
-                                <div class="option-item">
-                                    <label class="option-label">Presence of Child</label>
-                                    <div class="yes-no-options">
-                                        <p-radioButton
-                                            name="hasChild"
-                                            [value]="true"
-                                            [(ngModel)]="hasChild"
-                                            [inputId]="'hasChildYes'"
-                                            class="custom-radio">
-                                        </p-radioButton>
-                                        <label [for]="'hasChildYes'" class="option-label">Yes</label>
-                                        <p-radioButton
-                                            name="hasChild"
-                                            [value]="false"
-                                            [(ngModel)]="hasChild"
-                                            [inputId]="'hasChildNo'"
-                                            class="custom-radio">
-                                        </p-radioButton>
-                                        <label [for]="'hasChildNo'" class="option-label">No</label>
-                                    </div>
-                                </div>
-                                <div class="option-item" *ngIf="hasChild">
-                                    <label class="option-label">Extra Child Seat</label>
-                                    <div class="yes-no-options">
-                                        <p-radioButton
-                                            name="childSeat"
-                                            [value]="true"
-                                            [(ngModel)]="childSeat"
-                                            [inputId]="'childSeatYes'"
-                                            class="custom-radio">
-                                        </p-radioButton>
-                                        <label [for]="'childSeatYes'" class="option-label">Yes</label>
-                                        <p-radioButton
-                                            name="childSeat"
-                                            [value]="false"
-                                            [(ngModel)]="childSeat"
-                                            [inputId]="'childSeatNo'"
-                                            class="custom-radio">
-                                        </p-radioButton>
-                                        <label [for]="'childSeatNo'" class="option-label">No</label>
-                                    </div>
-                                </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label><i class="pi pi-user"></i>Customer Name</label>
+                                <input type="text" pInputText [(ngModel)]="customerName" 
+                                       placeholder="Enter customer name">
+                            </div>
+
+                            <div class="form-group">
+                                <label><i class="pi pi-envelope"></i>Email Address</label>
+                                <input type="email" pInputText [(ngModel)]="customerEmail" 
+                                       placeholder="Enter email address">
+                            </div>
+
+                            <div class="form-group">
+                                <label><i class="pi pi-phone"></i>Phone Number</label>
+                                <input type="tel" pInputText [(ngModel)]="customerPhone" 
+                                       placeholder="Enter phone number">
                             </div>
                         </div>
                     </div>
+                </div>
 
-                    <!-- Luggage Section -->
-                    <div class="preference-card full-width">
-                        <div class="preference-header">
-                            <i class="pi pi-suitcase"></i>
-                            <h4>Luggage Details</h4>
+                <!-- Step 2: Trip Details -->
+                <div *ngSwitchCase="1" class="step-form">
+                    <div class="form-section">
+                        <div>
+                            <app-map-location
+                                [initialPickupLocation]="pickupLocation"
+                                [initialDestination]="destination"
+                                [flightNo]="flightNo"
+                                (pickupLocationSelected)="onPickupLocationSelected($event)"
+                                (destinationSelected)="onDestinationSelected($event)"
+                                (flightNoChange)="onFlightNoChange($event)">
+                            </app-map-location>
                         </div>
-                        <div class="preference-content">
-                            <textarea
-                                pInputTextarea
-                                [(ngModel)]="luggageDetails"
-                                [rows]="3"
-                                placeholder="Enter luggage details"
-                                class="custom-textarea">
+
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label><i class="pi pi-calendar"></i>Pickup Date</label>
+                                <p-calendar [(ngModel)]="scheduledDate" 
+                                          [minDate]="minDate"
+                                          [showIcon]="true"
+                                          dateFormat="dd/mm/yy"
+                                          placeholder="Select date">
+                                </p-calendar>
+                            </div>
+
+                            <div class="form-group">
+                                <label><i class="pi pi-clock"></i>Pickup Time</label>
+                                <p-calendar [(ngModel)]="scheduledTime" 
+                                          [timeOnly]="true"
+                                          [showIcon]="true"
+                                          placeholder="Select time">
+                                </p-calendar>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Vehicle Selection -->
+                <div *ngSwitchCase="2" class="step-form">
+                    <div class="form-section">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label><i class="pi pi-car"></i>Select Vehicle Type</label>
+                                <p-dropdown [options]="vehicleTypes" 
+                                          [(ngModel)]="selectedVehicleType"
+                                          placeholder="Choose a vehicle type"
+                                          [showClear]="true">
+                                </p-dropdown>
+                            </div>
+
+                            <div class="form-group">
+                                <label><i class="pi pi-list"></i>Vehicle Features</label>
+                                <p-multiSelect [options]="vehicleFeatures"
+                                             [(ngModel)]="selectedFeatures"
+                                             placeholder="Select features"
+                                             [showToggleAll]="true">
+                                </p-multiSelect>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 4: Preferences -->
+                <div *ngSwitchCase="3" class="step-form">
+                    <div class="form-section">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label><i class="pi pi-map"></i>Trip Type</label>
+                                <p-dropdown [options]="tripTypes" 
+                                          [(ngModel)]="selectedTripType"
+                                          placeholder="Select trip type"
+                                          [showClear]="true">
+                                </p-dropdown>
+                            </div>
+
+                            <div class="form-group">
+                                <label><i class="pi pi-users"></i>Number of Passengers</label>
+                                <p-inputNumber [(ngModel)]="noOfPassengers" 
+                                             [min]="1" [max]="10"
+                                             [showButtons]="true"
+                                             buttonLayout="horizontal"
+                                             spinnerMode="horizontal"
+                                             decrementButtonClass="p-button-secondary"
+                                             incrementButtonClass="p-button-secondary"
+                                             incrementButtonIcon="pi pi-plus"
+                                             decrementButtonIcon="pi pi-minus">
+                                </p-inputNumber>
+                            </div>
+
+                            <div class="form-group">
+                                <label><i class="pi pi-box"></i>Number of Luggage Items</label>
+                                <p-inputNumber [(ngModel)]="noOfLuggages" 
+                                             [min]="0" [max]="10"
+                                             [showButtons]="true"
+                                             buttonLayout="horizontal"
+                                             spinnerMode="horizontal"
+                                             decrementButtonClass="p-button-secondary"
+                                             incrementButtonClass="p-button-secondary"
+                                             incrementButtonIcon="pi pi-plus"
+                                             decrementButtonIcon="pi pi-minus">
+                                </p-inputNumber>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="pi pi-info-circle"></i>Additional Luggage Details</label>
+                            <textarea pInputTextarea [(ngModel)]="luggageDetails" 
+                                    rows="3" 
+                                    placeholder="Enter any special luggage requirements or details">
                             </textarea>
                         </div>
-                    </div>
-                    <div class="form-group">
-                        <label>Number of Passengers</label>
-                        <p-inputNumber 
-                            [(ngModel)]="noOfPassengers" 
-                            [showButtons]="true" 
-                            [min]="1" 
-                            [max]="10"
-                            buttonLayout="horizontal"
-                            spinnerMode="horizontal"
-                            inputId="horizontal"
-                            decrementButtonClass="p-button-secondary"
-                            incrementButtonClass="p-button-secondary"
-                            incrementButtonIcon="pi pi-plus"
-                            decrementButtonIcon="pi pi-minus">
-                        </p-inputNumber>
-                    </div>
 
-                    <div class="form-group">
-                        <label>Number of Luggages</label>
-                        <p-inputNumber 
-                            [(ngModel)]="noOfLuggages" 
-                            [showButtons]="true" 
-                            [min]="0" 
-                            [max]="10"
-                            buttonLayout="horizontal"
-                            spinnerMode="horizontal"
-                            inputId="horizontal"
-                            decrementButtonClass="p-button-secondary"
-                            incrementButtonClass="p-button-secondary"
-                            incrementButtonIcon="pi pi-plus"
-                            decrementButtonIcon="pi pi-minus">
-                        </p-inputNumber>
+                        <div class="form-group">
+                            <p-checkbox [(ngModel)]="hasChild" [binary]="true" label="Child passenger present"></p-checkbox>
+                        </div>
+
+                        <div class="form-group" *ngIf="hasChild">
+                            <p-checkbox [(ngModel)]="childSeat" [binary]="true" label="Need extra child seat"></p-checkbox>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 5: Price Details -->
+                <div *ngSwitchCase="4" class="step-form">
+                    <div class="form-section">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label><i class="pi pi-dollar"></i>Base Price</label>
+                                <p-inputNumber [(ngModel)]="basePrice" 
+                                             mode="currency" currency="USD"
+                                             (onInput)="onPriceFieldChange()">
+                                </p-inputNumber>
+                            </div>
+
+                            <div class="form-group">
+                                <label><i class="pi pi-ticket"></i>Tolls</label>
+                                <p-inputNumber [(ngModel)]="tolls" 
+                                             mode="currency" currency="USD"
+                                             (onInput)="onPriceFieldChange()">
+                                </p-inputNumber>
+                            </div>
+
+                            <div class="form-group">
+                                <label><i class="pi pi-wallet"></i>Gratuity</label>
+                                <p-inputNumber [(ngModel)]="gratuity" 
+                                             mode="currency" currency="USD"
+                                             (onInput)="onPriceFieldChange()">
+                                </p-inputNumber>
+                            </div>
+
+                            <div class="form-group">
+                                <label><i class="pi pi-file"></i>Administrative Charges</label>
+                                <p-inputNumber [(ngModel)]="administrativeCharges" 
+                                             mode="currency" currency="USD"
+                                             (onInput)="onPriceFieldChange()">
+                                </p-inputNumber>
+                            </div>
+
+                            <div class="form-group">
+                                <label><i class="pi pi-plus-circle"></i>Extras</label>
+                                <p-inputNumber [(ngModel)]="extras" 
+                                             mode="currency" currency="USD"
+                                             (onInput)="onPriceFieldChange()">
+                                </p-inputNumber>
+                            </div>
+
+                            <div class="form-group">
+                                <label><i class="pi pi-percentage"></i>Discount</label>
+                                <p-inputNumber [(ngModel)]="discount" 
+                                             mode="currency" currency="USD"
+                                             (onInput)="onPriceFieldChange()">
+                                </p-inputNumber>
+                            </div>
+                        </div>
+
+                        <div class="summary-grid">
+                            <div class="summary-item">
+                                <label>Subtotal:</label>
+                                <span>{{ subtotalPrice | currency }}</span>
+                            </div>
+                            <div class="summary-item">
+                                <label>Total:</label>
+                                <span>{{ totalPrice | currency }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 6: Booking Summary -->
+                <div *ngSwitchCase="5" class="step-form">
+                    <div class="form-section">
+                        <div class="summary-grid">
+                            <div class="summary-item">
+                                <label><i class="pi pi-user"></i>Customer:</label>
+                                <span>{{ customerName }}</span>
+                            </div>
+                            <div class="summary-item">
+                                <label><i class="pi pi-phone"></i>Contact:</label>
+                                <span>{{ customerPhone }}</span>
+                            </div>
+                            <div class="summary-item">
+                                <label><i class="pi pi-envelope"></i>Email:</label>
+                                <span>{{ customerEmail }}</span>
+                            </div>
+                            <div class="summary-item">
+                                <label><i class="pi pi-map-marker"></i>Pickup:</label>
+                                <span>{{ pickupLocation }}</span>
+                            </div>
+                            <div class="summary-item">
+                                <label><i class="pi pi-map-marker"></i>Destination:</label>
+                                <span>{{ destination }}</span>
+                            </div>
+                            <div class="summary-item">
+                                <label><i class="pi pi-calendar"></i>Date & Time:</label>
+                                <span>{{ getFormattedDateTime() }}</span>
+                            </div>
+                            <div class="summary-item">
+                                <label><i class="pi pi-car"></i>Vehicle:</label>
+                                <span>{{ selectedVehicleType }}</span>
+                            </div>
+                            <div class="summary-item">
+                                <label><i class="pi pi-map"></i>Trip Type:</label>
+                                <span>{{ selectedTripType }}</span>
+                            </div>
+                            <div class="summary-item">
+                                <label><i class="pi pi-dollar"></i>Total Price:</label>
+                                <span>{{ totalPrice | currency }}</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <!-- Step 5: Price Details -->
-        <div *ngIf="activeIndex === 4" class="step-content">
-            <div class="step-header">
-                <h3>Price Details</h3>
-            </div>
-            <div class="price-details-section">
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label for="basePrice">
-                                <i class="pi pi-dollar"></i> Base Price
-                            </label>
-                            <p-inputNumber 
-                                id="basePrice"
-                                [(ngModel)]="basePrice"
-                                (onInput)="onPriceFieldChange()"
-                                mode="currency"
-                                currency="USD"
-                                [min]="0"
-                                
-                                class="custom-input price-input">
-                            </p-inputNumber>
-                        </div>
-                    </div>
-
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label for="tollsCharges">
-                                <i class="pi pi-dollar"></i> Tolls
-                            </label>
-                            <p-inputNumber 
-                                id="tollsCharges"
-                                [(ngModel)]="tolls"
-                                (onInput)="onPriceFieldChange()"
-                                mode="currency"
-                                currency="USD"
-                                [min]="0"
-                                
-                                class="custom-input price-input">
-                            </p-inputNumber>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label for="Gratuity">
-                                <i class="pi pi-dollar"></i>Gratuity
-                            </label>
-                            <p-inputNumber 
-                                id="Gratuity"
-                                [(ngModel)]="gratuity"
-                                (onInput)="onPriceFieldChange()"
-                                mode="currency"
-                                currency="USD"
-                                [min]="0"
-                               
-                                class="custom-input price-input">
-                            </p-inputNumber>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label for="administrativeCharges">
-                                <i class="pi pi-dollar"></i> Administrative Charges
-                            </label>
-                            <p-inputNumber 
-                                id="administrativeCharges"
-                                [(ngModel)]="administrativeCharges"
-                                (onInput)="onPriceFieldChange()"
-                                mode="currency"
-                                currency="USD"
-                                [min]="0"
-                               
-                                class="custom-input price-input">
-                            </p-inputNumber>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label for="extras">
-                                <i class="pi pi-dollar"></i> Extras
-                            </label>
-                            <p-inputNumber 
-                                id="extras"
-                                [(ngModel)]="extras"
-                                (onInput)="onPriceFieldChange()"
-                                mode="currency"
-                                currency="USD"
-                                [min]="0"
-                               
-                                class="custom-input price-input">
-                            </p-inputNumber>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label for="discount">
-                                <i class="pi pi-percentage"></i> Discount (%)
-                            </label>
-                            <p-inputNumber 
-                                id="discount"
-                                [(ngModel)]="discount"
-                                (onInput)="onPriceFieldChange()"
-                                mode="decimal"
-                                [min]="0"
-                                [max]="100"
-                               
-                                class="custom-input price-input">
-                            </p-inputNumber>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="total-price-section">
-                    <div class="total-label">
-                        <i class="pi pi-calculator"></i>Total
-                    </div>
-                    <div class="total-amount">
-                        {{ totalPrice | currency:'USD' }}
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Step 6: Summary -->
-        <div *ngIf="activeIndex === 5" class="step-content">
-            <h3>Booking Summary</h3>
-            <div class="summary-grid">
-               
-                <div class="summary-item">
-                    <div class="label">
-                        <i class="pi pi-user"></i> Customer Name
-                    </div>
-                    <div class="value">{{customerName}}</div>
-                </div>
-
-                <div class="summary-item">
-                    <div class="label">
-                        <i class="pi pi-envelope"></i> Email
-                    </div>
-                    <div class="value">{{customerEmail}}</div>
-                </div>
-
-                <div class="summary-item">
-                    <div class="label">
-                        <i class="pi pi-phone"></i> Phone
-                    </div>
-                    <div class="value">{{customerPhone}}</div>
-                </div>
-
-                <div class="summary-item">
-                    <div class="label">
-                        <i class="pi pi-map-marker"></i> Pickup Location
-                    </div>
-                    <div class="value location">{{pickupLocation}}</div>
-                </div>
-
-                <div class="summary-item">
-                    <div class="label">
-                        <i class="pi pi-map-marker"></i> Drop Location
-                    </div>
-                    <div class="value location" [attr.data-tooltip]="destination">{{destination}}</div>
-                </div>
-
-                <div class="summary-item" *ngIf="flightNo">
-                    <div class="label">
-                        <i class="pi pi-plane"></i> Flight No
-                    </div>
-                    <div class="value">{{flightNo}}</div>
-                </div>
-
-                <div class="summary-item">
-                    <div class="label">
-                        <i class="pi pi-calendar"></i> Date & Time
-                    </div>
-                    <div class="value">{{getFormattedDateTime()}}</div>
-                </div>
-
-                <div class="summary-item">
-                    <div class="label">
-                        <i class="pi pi-car"></i> Vehicle Type
-                    </div>
-                    <div class="value">{{selectedVehicleType}}</div>
-                </div>
-
-                <div class="summary-item">
-                    <div class="label">
-                        <i class="pi pi-sliders-h"></i> Features
-                    </div>
-                    <div class="value" [attr.data-tooltip]="selectedFeatures.join(', ')">{{selectedFeatures.join(', ')}}</div>
-                </div>
-
-                <div class="summary-item">
-                    <div class="label">
-                        <i class="pi pi-route"></i> Trip Type
-                    </div>
-                    <div class="value">{{selectedTripType}}</div>
-                </div>
-
-                <div class="summary-item">
-                    <div class="label">
-                        <i class="pi pi-user"></i> Child Existence
-                    </div>
-                    <div class="value">
-                        <span *ngIf="hasChild">Yes</span>
-                        <span *ngIf="!hasChild">No</span>
-                    </div>
-                </div>
-
-                <div class="summary-item" *ngIf="hasChild">
-                    <div class="label">
-                        <i class="pi pi-car"></i> Extra Child Seat
-                    </div>
-                    <div class="value">
-                        <span *ngIf="childSeat">Yes</span>
-                        <span *ngIf="!childSeat">No</span>
-                    </div>
-                </div>
-
-                <div class="summary-item">
-                    <div class="label">
-                        <i class="pi pi-suitcase"></i> Luggage Details
-                    </div>
-                    <div class="value" [attr.data-tooltip]="luggageDetails">{{luggageDetails || 'None'}}</div>
-                </div>
-                <div class="summary-item" *ngIf="noOfPassengers">
-                    <div class="label">
-                        <i class="pi pi-users"></i>
-                        Number of Passengers
-                    </div>
-                    <div class="value">{{ noOfPassengers }}</div>
-                </div>
-                <div class="summary-item" *ngIf="noOfLuggages ">
-                    <div class="label">
-                        <i class="pi pi-briefcase"></i>
-                        Number of Luggages
-                    </div>
-                    <div class="value">{{ noOfLuggages }}</div>
-                </div>
-                <!-- Price Details Summary -->
-                <div class="summary-item" *ngIf="basePrice > 0">
-                    <div class="label">
-                        <i class="pi pi-dollar"></i> Base Price
-                    </div>
-                    <div class="value">{{basePrice | currency:'USD'}}</div>
-                </div>
-
-                <div class="summary-item" *ngIf="tolls > 0">
-                    <div class="label">
-                        <i class="pi pi-dollar"></i> Tolls
-                    </div>
-                    <div class="value">{{tolls | currency:'USD'}}</div>
-                </div>
-
-                <div class="summary-item" *ngIf="gratuity > 0">
-                    <div class="label">
-                        <i class="pi pi-dollar"></i> Gratuity
-                    </div>
-                    <div class="value">{{gratuity | currency:'USD'}}</div>
-                </div>
-
-                <div class="summary-item" *ngIf="administrativeCharges > 0">
-                    <div class="label">
-                        <i class="pi pi-dollar"></i> Administrative Charges
-                    </div>
-                    <div class="value">{{administrativeCharges | currency:'USD'}}</div>
-                </div>
-
-                <div class="summary-item" *ngIf="extras > 0">
-                    <div class="label">
-                        <i class="pi pi-dollar"></i> Extras
-                    </div>
-                    <div class="value">{{extras | currency:'USD'}}</div>
-                </div>
-
-                <div class="summary-item" *ngIf="discount > 0">
-                    <div class="label">
-                        <i class="pi pi-percentage"></i> Discount
-                    </div>
-                    <div class="value text-danger">-{{discount | currency:'USD'}}</div>
-                </div>
-
-                <div class="summary-item">
-                    <div class="label">
-                        <i class="pi pi-calculator"></i> Total
-                    </div>
-                    <div class="value">{{totalPrice | currency:'USD'}}</div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Navigation Buttons -->
-        <div class="step-navigation">
-            <i class="pi pi-arrow-left left-arrow" [ngClass]="activeIndex === 1 || activeIndex === 2 || activeIndex === 3 || activeIndex === 4 || activeIndex === 5  ? 'show-icon' : 'hide-icon'" (click)="previousStep()"></i>
-            <i class="pi pi-arrow-right right-arrow"[ngClass]="activeIndex === 0 || activeIndex === 1 || activeIndex === 2|| activeIndex === 3 || activeIndex ===4 ? 'show-icon' : 'hide-icon'"  (click)="nextStep()"></i>
-            <div class="form-actions">
-                <p-button 
-                    *ngIf="activeIndex === 5 && isPaymentMode"
-                    label="Pay Now" 
-                    icon="pi pi-credit-card" 
-                    (onClick)="onPayNow()"
-                    styleClass="p-button-success mr-2">
-                </p-button>
-                <button pButton *ngIf="activeIndex === items.length - 1 && !isPaymentMode" 
-                label="Confirm Booking" 
-                icon="pi pi-check" 
-                (click)="onSubmit()"></button>
-               
-               
-               
+            <!-- Navigation Buttons -->
+            <div class="step-navigation">
+                <button pButton *ngIf="activeIndex > 0" 
+                        
+                        icon="pi pi-arrow-left" 
+                        (click)="previousStep()" 
+                        class="">
+                </button>
+                <button pButton *ngIf="activeIndex < steps.length - 1" 
+                       
+                        icon="pi pi-arrow-right" 
+                        iconPos="right"
+                        (click)="nextStep()" 
+                        class="">
+                </button>
+                <button pButton *ngIf="activeIndex === steps.length - 1" 
+                        label="Confirm Booking" 
+                        icon="pi pi-check" 
+                        (click)="onSubmit()"
+                        class="p-button-success">
+                </button>
             </div>
         </div>
     </div>
@@ -621,225 +337,222 @@
 
     <!-- Toast for Messages -->
     <p-toast></p-toast>
-
-   
 </div>
 
-<!-- Remove Payment Dialog -->
-<!-- <p-dialog [(visible)]="showPaymentDialog" ... > -->
-<!-- </p-dialog> -->
- <style>
-.card {
-    padding: 2rem;
-    max-width: 1200px;
-    margin: 0 auto;
-    background: #ffffff;
-    border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-}
-
-.content-section {
-    margin: 2rem 0;
-}
-
-.form-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.5rem;
-    margin: 1rem 0;
-}
-
-.form-group {
-    margin-bottom: 1rem;
-}
-
-.form-group.col-12 {
-    grid-column: 1 / -1;
-}
-
-.summary-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1rem;
-}
-
-.summary-item {
-    padding: 0.5rem;
-    background: #eeeeee;
-    border-radius: 4px;
-
-    label {
-        font-weight: bold;
-        margin-right: 0.5rem;
+<!-- <style>
+    .card {
+        padding: 2rem;
+        max-width: 1200px;
+        margin: 0 auto;
+        background: #ffffff;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     }
-}
 
-.step-navigation {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    margin-top: 2rem;
-    padding-right: 1rem;
-}
+    .content-section {
+        margin: 2rem 0;
+    }
 
-.step-navigation i {
-    font-size: 1.5rem;
-    cursor: pointer;
-    padding: 0.5rem;
-    padding-right: 11px;
-    border-radius: 50%;
-    transition: background-color 0.2s;
-}
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+        margin: 1rem 0;
+    }
 
-.step-navigation i:hover {
-    background-color: #f0f0f0;
-}
+    .form-group {
+        margin-bottom: 1rem;
+    }
 
-/* Hide left arrow only in first step */
-.step-navigation:first-child i.left-arrow {
-    display: none;
-}
+    .form-group.col-12 {
+        grid-column: 1 / -1;
+    }
 
-/* Show left arrow in all other steps */
-.step-navigation:not(:first-child) i.left-arrow {
-    display: block;
-    margin-right: 1rem;
-}
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
 
-/* Show right arrow in all steps */
-.step-navigation i.right-arrow {
-    display: block;
-}
+    .summary-item {
+        padding: 0.5rem;
+        background: #eeeeee;
+        border-radius: 4px;
 
-:host ::ng-deep {
-    .p-steps {
-        .p-steps-item {
-            .p-menuitem-link {
-                background: transparent;
-            }
-            .p-steps-number {
-                border-radius: 50%;
-            }
-            &.p-highlight .p-steps-number {
-                background: #3B82F6;
-            }
+        label {
+            font-weight: bold;
+            margin-right: 0.5rem;
         }
     }
 
-    /* Hide button text, show only icons */
-    .p-button-text span {
+    .step-navigation {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        margin-top: 2rem;
+        padding-right: 1rem;
+    }
+
+    .step-navigation i {
+        font-size: 1.5rem;
+        cursor: pointer;
+        padding: 0.5rem;
+        padding-right: 11px;
+        border-radius: 50%;
+        transition: background-color 0.2s;
+    }
+
+    .step-navigation i:hover {
+        background-color: #f0f0f0;
+    }
+
+    /* Hide left arrow only in first step */
+    .step-navigation:first-child i.left-arrow {
         display: none;
     }
-}
 
-.button-group {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 2rem;
-}
+    /* Show left arrow in all other steps */
+    .step-navigation:not(:first-child) i.left-arrow {
+        display: block;
+        margin-right: 1rem;
+    }
 
-.button-group i {
-    font-size: 1.5rem;
-    cursor: pointer;
-    padding: 0.5rem;
-    border-radius: 50%;
-    transition: background-color 0.2s;
-}
+    /* Show right arrow in all steps */
+    .step-navigation i.right-arrow {
+        display: block;
+    }
 
-.button-group i:hover {
-    background-color: #f0f0f0;
-}
+    :host ::ng-deep {
+        .p-steps {
+            .p-steps-item {
+                .p-menuitem-link {
+                    background: transparent;
+                }
 
-.payment-summary {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1rem;
-}
+                .p-steps-number {
+                    border-radius: 50%;
+                }
 
-.summary-item {
-    padding: 0.5rem;
-    background: #eeeeee;
-    border-radius: 4px;
-}
+                &.p-highlight .p-steps-number {
+                    background: #3B82F6;
+                }
+            }
+        }
 
-.summary-item .label {
-    font-weight: bold;
-    margin-right: 0.5rem;
-}
+        /* Hide button text, show only icons */
+        .p-button-text span {
+            display: none;
+        }
+    }
 
-/* Hide the second confirmation dialog */
-:host ::ng-deep p-confirmdialog:nth-of-type(2) {
-    display: none;
-}
+    .button-group {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 2rem;
+    }
 
-/* Loading overlay styles */
-.loading-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-color: rgba(0, 0, 0, 0.5);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 9999;
-}
+    .button-group i {
+        font-size: 1.5rem;
+        cursor: pointer;
+        padding: 0.5rem;
+        border-radius: 50%;
+        transition: background-color 0.2s;
+    }
 
-.loading-spinner {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1rem;
-}
+    .button-group i:hover {
+        background-color: #f0f0f0;
+    }
 
-.loading-text {
-    color: white;
-    font-size: 1.1rem;
-    font-weight: 500;
-}
+    .payment-summary {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
 
-/* Data loading overlay styles */
-.data-loading-overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-color: rgba(255, 255, 255, 0.8);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 1000;
-}
+    .summary-item {
+        padding: 0.5rem;
+        background: #eeeeee;
+        border-radius: 4px;
+    }
 
-.data-loading-spinner {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.5rem;
-}
+    .summary-item .label {
+        font-weight: bold;
+        margin-right: 0.5rem;
+    }
 
-.data-loading-spinner i {
-    font-size: 2rem;
-    color: var(--primary-color);
-}
+    /* Hide the second confirmation dialog */
+    :host ::ng-deep p-confirmdialog:nth-of-type(2) {
+        display: none;
+    }
 
-.data-loading-spinner span {
-    color: var(--text-color);
-    font-size: 0.9rem;
-}
+    /* Loading overlay styles */
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0, 0, 0, 0.5);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+    }
 
-.dropdown-loading {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 0.5rem;
-}
+    .loading-spinner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+    }
 
-.dropdown-loading i {
-    font-size: 1.2rem;
-    color: var(--primary-color);
-}
- </style>
+    .loading-text {
+        color: white;
+        font-size: 1.1rem;
+        font-weight: 500;
+    }
+
+    /* Data loading overlay styles */
+    .data-loading-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(255, 255, 255, 0.8);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+    }
+
+    .data-loading-spinner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .data-loading-spinner i {
+        font-size: 2rem;
+        color: var(--primary-color);
+    }
+
+    .data-loading-spinner span {
+        color: var(--text-color);
+        font-size: 0.9rem;
+    }
+
+    .dropdown-loading {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 0.5rem;
+    }
+
+    .dropdown-loading i {
+        font-size: 1.2rem;
+        color: var(--primary-color);
+    }
+</style> -->

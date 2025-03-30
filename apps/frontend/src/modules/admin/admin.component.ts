@@ -9,21 +9,21 @@ import { MenuItem } from 'primeng/api';
   styleUrls: ['./admin.component.css'],
 })
 export class AdminComponent {
-  menuItems: MenuItem[];
-  // isCollapsed = false;
+  // menuItems: MenuItem[];
+  
 
   constructor() {
-    this.menuItems = [
-      {
-        label: 'Bookings',
-        icon: 'pi pi-calendar',
-        routerLink: ['/bookings'],
-      },
-      {
-        label: 'Customers',
-        icon: 'pi pi-users',
-        routerLink: ['/customers'],
-      },
-    ];
+    // this.menuItems = [
+    //   {
+    //     label: 'Bookings',
+    //     icon: 'pi pi-calendar',
+    //     routerLink: ['/bookings'],
+    //   },
+    //   {
+    //     label: 'Customers',
+    //     icon: 'pi pi-users',
+    //     routerLink: ['/customers'],
+    //   },
+    // ];
   }
 }

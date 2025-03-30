@@ -1,1 +1,221 @@
 /* You can add global styles to this file, and also import other style files */
+
+/* Responsive Table Styles */
+@media screen and (max-width: 992px) {
+  .p-datatable {
+    .p-datatable-header {
+      padding: 0.75rem;
+    }
+
+    .p-datatable-thead > tr > th {
+      padding: 0.75rem;
+      font-size: 0.9rem;
+    }
+
+    .p-datatable-tbody > tr > td {
+      padding: 0.75rem;
+      font-size: 0.9rem;
+    }
+
+    .p-paginator {
+      padding: 0.75rem;
+      font-size: 0.9rem;
+    }
+  }
+
+  .p-input-icon-left,
+  .p-input-icon-right {
+    width: 100%;
+    max-width: 300px;
+
+    input {
+      font-size: 0.9rem;
+      padding: 0.5rem 0.75rem;
+      height: 38px;
+    }
+
+    i {
+      font-size: 0.9rem;
+    }
+  }
+
+  .p-button {
+    font-size: 0.9rem;
+    padding: 0.5rem 1rem;
+    height: 38px;
+
+    &.p-button-icon-only {
+      width: 38px;
+    }
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .p-datatable {
+    .p-datatable-header {
+      padding: 0.5rem;
+      
+      .p-button {
+        .p-button-label {
+          display: none;
+        }
+        
+        .p-button-icon {
+          margin: 0;
+        }
+        
+        &.p-button-icon-only {
+          width: 34px;
+          padding: 0.4rem;
+        }
+      }
+    }
+
+    .p-datatable-thead > tr > th {
+      padding: 0.5rem;
+      font-size: 0.85rem;
+    }
+
+    .p-datatable-tbody > tr > td {
+      padding: 0.5rem;
+      font-size: 0.85rem;
+    }
+
+    .p-paginator {
+      padding: 0.5rem;
+      font-size: 0.85rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+
+      .p-paginator-current,
+      .p-paginator-rpp-options {
+        font-size: 0.85rem;
+      }
+
+      .p-paginator-element {
+        min-width: 32px;
+        height: 32px;
+        font-size: 0.85rem;
+
+        &.p-paginator-pages {
+          display: none;
+        }
+      }
+
+      .p-dropdown {
+        height: 32px;
+        .p-dropdown-label {
+          padding: 0.4rem;
+          font-size: 0.85rem;
+        }
+      }
+    }
+  }
+
+  .p-input-icon-left,
+  .p-input-icon-right {
+    width: 100%;
+    max-width: 250px;
+
+    input {
+      font-size: 0.85rem;
+      padding: 0.4rem 0.6rem;
+      height: 34px;
+    }
+
+    i {
+      font-size: 0.85rem;
+    }
+  }
+
+  .p-button {
+    font-size: 0.85rem;
+    padding: 0.4rem;
+    height: 34px;
+    min-width: 34px;
+
+    &.p-button-icon-only {
+      width: 34px;
+    }
+
+    .p-button-icon {
+      font-size: 0.85rem;
+    }
+
+    // Hide text in mobile view for add buttons
+    &.p-button-success {
+      .p-button-label {
+        display: none;
+      }
+      
+      .p-button-icon {
+        margin: 0;
+      }
+    }
+  }
+
+  // Adjust search container spacing
+  .search-container {
+    gap: 0.5rem;
+    padding: 0.5rem;
+    
+    .p-input-icon-left {
+      margin-right: 0.5rem;
+    }
+
+    .p-button {
+      .p-button-label {
+        display: none;
+      }
+      
+      .p-button-icon {
+        margin: 0;
+      }
+    }
+  }
+
+  // Adjust action buttons in table
+  .action-buttons {
+    gap: 0.25rem;
+    display: flex;
+    justify-content: center;
+    
+    .p-button {
+      margin: 0 0.25rem;
+      padding: 0.4rem;
+      
+      .p-button-label {
+        display: none;
+      }
+      
+      .p-button-icon {
+        margin: 0;
+      }
+    }
+  }
+}
+
+// Custom styles for table header text
+.p-datatable .p-datatable-thead > tr > th {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+// Custom styles for search container
+.search-container {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1rem;
+ 
+  border-radius: 4px;
+  margin-bottom: 1rem;
+  @media  (max-width: 768px) {
+    
+    padding: 0;
+    max-width: 55%;
+    
+  }
+}

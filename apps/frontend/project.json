@@ -18,6 +18,12 @@
         "inlineStyleLanguage": "scss",
         "assets": [
           "apps/frontend/src/web.config",
+          "apps/frontend/src/assets",
+          {
+            "glob": "**/*",
+            "input": "apps/frontend/src/assets",
+            "output": "/assets/"
+          },
           {
             "glob": "**/*",
             "input": "apps/frontend/public"

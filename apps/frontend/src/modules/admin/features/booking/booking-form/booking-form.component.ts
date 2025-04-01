@@ -458,10 +458,7 @@ export class BookingFormComponent implements OnInit {
     this.http[customerMethod](customerEndpoint, customerData)
       .subscribe({
         next: (customerResponse: any) => {
-          const bookingData = {
-            customerName: this.customerName,
-            customerEmail: this.customerEmail,
-            customerPhone: this.customerPhone,
+          const bookingData: any = {
             pickupLocation: this.pickupLocation,
             destination: this.destination,
             flightNo: this.flightNo,
@@ -482,8 +479,18 @@ export class BookingFormComponent implements OnInit {
             extras: this.extras || 0,
             discount: this.discount || 0,
             totalPrice: this.totalPrice || 0,
-            customer: { id: customerResponse.id }
+            customer: { 
+              id: customerResponse.id,
+              name: this.customerName,
+              email: this.customerEmail,
+              phone: this.customerPhone
+            }
           };
+
+          // Add bookingId only for create flow, not for update
+          if (!this.editMode) {
+            bookingData.bookingId = this.bookingId || null;
+          }
 
           // Set the booking data in the service
           this.bookingDataService.setBookingData(bookingData);
@@ -498,6 +505,17 @@ export class BookingFormComponent implements OnInit {
           this.http[bookingMethod](bookingEndpoint, bookingData)
             .subscribe({
               next: (response: any) => {
+                // Update the booking ID in the booking data after successful creation/update
+                const updatedBookingData = {
+                  ...bookingData,
+                  bookingId: response.id,
+                  customer: {
+                    ...bookingData.customer,
+                    id: response.customer?.id || customerResponse.id
+                  }
+                };
+                this.bookingDataService.setBookingData(updatedBookingData);
+
                 this.confirmationService.confirm({
                   message: `Booking ${this.editMode ? 'updated' : 'confirmed'} successfully! A confirmation email has been sent to ${this.customerEmail}`,
                   header: 'Booking Confirmed',

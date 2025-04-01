@@ -13,15 +13,28 @@ export class PaymentService {
 
   // ✅ Create Stripe Checkout Session and Redirect
   async createCheckoutSession(session: any) {
+    if (!session.amount || !session.customerEmail || !session.bookingId) {
+      console.error('Missing required payment data:', session);
+      throw new Error('Missing required payment data');
+    }
+
     const stripe = await this.stripePromise;
 
-    this.http.post<{ sessionId: string }>(`${environment.AppPayment}/create-checkout-session`, session)
-      .subscribe(async (response) => {
+    this.http.post<{ sessionId: string }>(`${environment.AppPayment}/create-checkout-session`, {
+      amount: session.amount,
+      customerEmail: session.customerEmail,
+      bookingId: session.bookingId
+    })
+    .subscribe({
+      next: async (response) => {
         if (response.sessionId) {
-          stripe?.redirectToCheckout({ sessionId: response.sessionId });
+          await stripe?.redirectToCheckout({ sessionId: response.sessionId });
         }
-      }, (error) => {
+      },
+      error: (error) => {
         console.error('Stripe Checkout Error:', error);
-      });
+        throw error;
+      }
+    });
   }
 }

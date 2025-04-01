@@ -1,4 +1,29 @@
-<div class="container m-5">
-    <h2>Payment Successful 🎉</h2>
-    <p>Thank you for your payment!</p>
+<div class="payment-success">
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-container">
+    <p-progressSpinner></p-progressSpinner>
+    <p>Verifying your payment...</p>
+  </div>
+
+  <!-- Success State -->
+  <div *ngIf="!isLoading && !error" class="success-container">
+    <div class="success-icon">
+      <i class="pi pi-check-circle"></i>
+    </div>
+    <h1>Payment Successful!</h1>
+    <p>Thank you for choosing Cityscape Limo. Your booking has been confirmed.</p>
+    <div class="redirect-message">
+      <p>Redirecting to our website in {{ countdown }} seconds...</p>
+    </div>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error" class="error-container">
+    <div class="error-icon">
+      <i class="pi pi-times-circle"></i>
+    </div>
+    <h1>Payment Verification Failed</h1>
+    <p>{{ error }}</p>
+    <button pButton label="Contact Support" icon="pi pi-envelope" (click)="contactSupport()"></button>
+  </div>
 </div>

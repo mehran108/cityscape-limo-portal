@@ -1,118 +1,149 @@
-<!-- Loading State -->
-<div class="loading-container" *ngIf="!showSummary">
-  <div class="loading-content">
-    <p-progressSpinner 
-      [style]="{width: '50px', height: '50px'}"
-      strokeWidth="8"
-      fill="transparent"
-      animationDuration=".5s">
-    </p-progressSpinner>
-    <div class="loading-text">{{ loadingMessage }}</div>
-  </div>
-</div>
-
-<!-- Booking Summary -->
-<div class="booking-summary-container">
-  
-  <div class="summary-card" *ngIf="showSummary">
-    <div class="section">
-      <h3><i class="pi pi-user"></i> Customer Details</h3>
-      <div class="summary-grid">
-        <div class="summary-item">
-          <span class="label">Name:</span>
-          <span class="value">{{ bookingData?.customerName }}</span>
-        </div>
-        <div class="summary-item">
-          <span class="label">Email:</span>
-          <span class="value">{{ bookingData?.customerEmail }}</span>
-        </div>
-        <div class="summary-item">
-          <span class="label">Phone:</span>
-          <span class="value">{{ bookingData?.customerPhone }}</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="section">
-      <h3><i class="pi pi-map-marker"></i> Trip Details</h3>
-      <div class="summary-grid">
-        <div class="summary-item">
-          <span class="label">Pickup Location:</span>
-          <span class="value">{{ bookingData?.pickupLocation }}</span>
-        </div>
-        <div class="summary-item">
-          <span class="label">Destination:</span>
-          <span class="value">{{ bookingData?.destination }}</span>
-        </div>
-        <div class="summary-item">
-          <span class="label">Date:</span>
-          <span class="value">{{ bookingData?.scheduledDate }}</span>
-        </div>
-        <div class="summary-item">
-          <span class="label">Time:</span>
-          <span class="value">{{ bookingData?.scheduledTime }}</span>
-        </div>
-        <div class="summary-item">
-          <span class="label">Flight Number:</span>
-          <span class="value">{{ bookingData?.flightNo }}</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="section">
-      <h3><i class="pi pi-car"></i> Vehicle Details</h3>
-      <div class="summary-grid">
-        <div class="summary-item">
-          <span class="label">Vehicle Type:</span>
-          <span class="value">{{ bookingData?.vehicleType }}</span>
-        </div>
-        <div class="summary-item">
-          <span class="label">Trip Type:</span>
-          <span class="value">{{ bookingData?.tripType }}</span>
-        </div>
-        <div class="summary-item">
-          <span class="label">Features:</span>
-          <span class="value">{{ bookingData?.vehicleFeatures?.join(', ') }}</span>
-        </div>
-        <div class="summary-item">
-          <span class="label">Child Seat:</span>
-          <span class="value">{{ bookingData?.childSeat ? 'Yes' : 'No' }}</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="section">
-      <h3><i class="pi pi-suitcase"></i> Luggage Details</h3>
-      <div class="summary-grid">
-        <div class="summary-item">
-          <span class="label">Passengers:</span>
-          <span class="value">{{ bookingData?.passengerCount }}</span>
-        </div>
-        <div class="summary-item">
-          <span class="label">Luggage Count:</span>
-          <span class="value">{{ bookingData?.luggageCount }}</span>
-        </div>
-        <div class="summary-item">
-          <span class="label">Luggage Details:</span>
-          <span class="value">{{ bookingData?.luggageDetails }}</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="section">
-      <h3><i class="pi pi-dollar"></i> Price </h3>
-      <div class="summary-grid">
-        <div class="summary-item total">
-          <span class="label">Total Price:</span>
-          <span class="value">${{ bookingData?.totalPrice?.toFixed(2) }}</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="loading-container" *ngIf="isLoading">
+<div class="booking-summary">
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-container">
     <p-progressSpinner></p-progressSpinner>
-    <p class="loading-message">{{ loadingMessage }}</p>
+    <p>{{ loadingMessage }}</p>
+  </div>
+
+  <!-- Booking Summary -->
+  <div *ngIf="!isLoading && bookingData" class="summary-content">
+    <!-- Customer Details -->
+    <div class="summary-section">
+      <h2>Customer Details</h2>
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="label">Name</div>
+          <div class="value">{{ bookingData.customer.name }}</div>
+        </div>
+        <div class="info-item">
+          <div class="label">Email</div>
+          <div class="value">{{ bookingData.customer.email }}</div>
+        </div>
+        <div class="info-item">
+          <div class="label">Phone</div>
+          <div class="value">{{ bookingData.customer.phone }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Trip Details -->
+    <div class="summary-section">
+      <h2>Trip Details</h2>
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="label">Pickup Location</div>
+          <div class="value">{{ bookingData.pickupLocation }}</div>
+        </div>
+        <div class="info-item">
+          <div class="label">Destination</div>
+          <div class="value">{{ bookingData.destination }}</div>
+        </div>
+        <div class="info-item">
+          <div class="label">Date</div>
+          <div class="value">{{ bookingData.scheduledDate | date:'mediumDate' }}</div>
+        </div>
+        <div class="info-item">
+          <div class="label">Time</div>
+          <div class="value">{{ bookingData.scheduledTime | date:'shortTime' }}</div>
+        </div>
+        <div class="info-item">
+          <div class="label">Flight Number</div>
+          <div class="value">{{ bookingData.flightNo || 'N/A' }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vehicle Details -->
+    <div class="summary-section">
+      <h2>Vehicle Details</h2>
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="label">Vehicle Type</div>
+          <div class="value">{{ bookingData.vehicleType }}</div>
+        </div>
+        <div class="info-item">
+          <div class="label">Trip Type</div>
+          <div class="value">{{ bookingData.tripType }}</div>
+        </div>
+        <div class="info-item">
+          <div class="label">Features</div>
+          <div class="features-list">
+            <span *ngFor="let feature of bookingData.vehicleFeatures" class="feature-tag">
+              {{ feature }}
+            </span>
+          </div>
+        </div>
+        <div class="info-item">
+          <div class="label">Child Seat</div>
+          <div class="value">{{ bookingData.childSeat ? 'Yes' : 'No' }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Luggage Details -->
+    <div class="summary-section">
+      <h2>Luggage Details</h2>
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="label">Passenger Count</div>
+          <div class="value">{{ bookingData.passengerCount }}</div>
+        </div>
+        <div class="info-item">
+          <div class="label">Luggage Count</div>
+          <div class="value">{{ bookingData.luggageCount }}</div>
+        </div>
+        <div class="info-item">
+          <div class="label">Luggage Details</div>
+          <div class="value">{{ bookingData.luggageDetails || 'N/A' }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Price Details -->
+    <div class="price-details">
+      <h2>Price Details</h2>
+      <div class="price-item">
+        <span>Base Price</span>
+        <span>${{ bookingData.basePrice | number:'1.2-2' }}</span>
+      </div>
+      <div class="price-item">
+        <span>Tolls</span>
+        <span>${{ bookingData.tolls | number:'1.2-2' }}</span>
+      </div>
+      <div class="price-item">
+        <span>Gratuity</span>
+        <span>${{ bookingData.gratuity | number:'1.2-2' }}</span>
+      </div>
+      <div class="price-item">
+        <span>Administrative Charges</span>
+        <span>${{ bookingData.administrativeCharges | number:'1.2-2' }}</span>
+      </div>
+      <div class="price-item">
+        <span>Extras</span>
+        <span>${{ bookingData.extras | number:'1.2-2' }}</span>
+      </div>
+      <div class="price-item">
+        <span>Discount</span>
+        <span>-${{ bookingData.discount | number:'1.2-2' }}</span>
+      </div>
+      <div class="price-item total">
+        <span>Total Price</span>
+        <span>${{ bookingData.totalPrice | number:'1.2-2' }}</span>
+      </div>
+    </div>
+
+    <!-- Payment Status -->
+    <div class="payment-status" *ngIf="!isPaid">
+      <div class="redirect-message" *ngIf="isRedirecting">
+        <p-progressSpinner></p-progressSpinner>
+        <p>Redirecting to payment page...</p>
+      </div>
+    </div>
+
+    <!-- Error Message -->
+    <div *ngIf="error" class="error-message">
+      {{ error }}
+    </div>
   </div>
 </div>
 

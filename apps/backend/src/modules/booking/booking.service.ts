@@ -168,7 +168,11 @@ export class BookingService {
       }
 
       // Update the booking
-      await this.bookingRepository.update(id, bookingData);
+      const bookingToUpdate = {
+        ...bookingData,
+        customer: customer // Ensure we're using the correct customer object
+      };
+      await this.bookingRepository.update(id, bookingToUpdate);
       const updatedBooking = await this.findOne(id);
 
       // Send confirmation email
@@ -217,7 +221,7 @@ export class BookingService {
               customerName: customer.name,
               amount: updatedBooking.totalPrice,
               scheduledDateTime: updatedBooking.scheduledDate,
-              paymentLink: `${process.env.APP_HOST}/#/booking-summary/${updatedBooking.id}`,
+              paymentLink: `${process.env.APP_HOST}/#/booking-summary`,
               pickupLocation: updatedBooking.pickupLocation,
               destination: updatedBooking.destination,
               vehicleType: updatedBooking.vehicleType,

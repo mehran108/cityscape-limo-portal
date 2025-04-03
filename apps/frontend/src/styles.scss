@@ -82,11 +82,13 @@
     }
 
     .p-paginator {
-      padding: 0.5rem;
+      padding: 0.3rem;
       font-size: 0.85rem;
-      flex-wrap: wrap;
+      flex-wrap: nowrap !important;
       justify-content: center;
-      gap: 0.5rem;
+      gap: 0.15rem;
+      width: 100%;
+      min-height: 40px;
 
       .p-paginator-current,
       .p-paginator-rpp-options {
@@ -94,19 +96,17 @@
       }
 
       .p-paginator-element {
-        min-width: 32px;
-        height: 32px;
+        min-width: 28px;
+        height: 28px;
         font-size: 0.85rem;
-
-        &.p-paginator-pages {
-          display: none;
-        }
+        margin: 0;
       }
 
       .p-dropdown {
-        height: 32px;
+        height: 28px;
+        min-width: 55px;
         .p-dropdown-label {
-          padding: 0.4rem;
+          padding: 0.3rem;
           font-size: 0.85rem;
         }
       }
@@ -200,6 +200,56 @@
 .p-datatable .p-datatable-thead > tr > th {
   font-weight: 600;
   white-space: nowrap;
+}
+
+// Mobile view pagination styles
+@media screen and (max-width: 480px) {
+  .p-paginator {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    justify-content: center !important;
+    padding: 0.2rem !important;
+    gap: 0 !important;
+    align-items: center !important;
+    
+    .p-paginator-element {
+      min-width: 22px !important;
+      width: 22px !important;
+      height: 22px !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      font-size: 0.8rem !important;
+    }
+    
+    .p-paginator-current,
+    .p-paginator-first,
+    .p-paginator-last {
+      display: none !important;
+    }
+
+    .p-dropdown {
+      min-width: 45px !important;
+      height: 22px !important;
+      margin-right: 2px !important;
+      
+      .p-dropdown-label {
+        padding: 0.2rem !important;
+        font-size: 0.8rem !important;
+      }
+    }
+
+    .p-paginator-pages {
+      display: flex !important;
+      gap: 0 !important;
+
+      .p-paginator-element {
+        margin: 0 1px !important;
+      }
+    }
+  }
 }
 
 // Custom styles for search container

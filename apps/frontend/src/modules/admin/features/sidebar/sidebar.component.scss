@@ -21,7 +21,7 @@ $gradient-blue-end: #6FB1FC;
   }
 
   .sidebar-header {
-    padding: 20px;
+    padding: 8px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -29,8 +29,8 @@ $gradient-blue-end: #6FB1FC;
   }
 
   .logo {
-    height: 40px;
-    width: auto;
+    height: 52px;
+    width: 52px;
     object-fit: contain;
     filter: brightness(0) invert(1); // Makes the logo white
   }
@@ -72,19 +72,19 @@ $gradient-blue-end: #6FB1FC;
     }
 
     li {
-      margin: 8px 12px;
+      margin: 8px 0px;
       cursor: pointer;
       display: flex;
       align-items: center;
       transition: all 0.3s ease;
       color: black;
-      padding: 16px;
+      padding: 13px;
       border-radius: 8px;
       position: relative;
       background: linear-gradient(135deg, #f5e8e8, #beb7b7);
       border-radius: 50%;
-      width: 52px;
-      height: 52px;
+      width: 45px;
+      height: 45px;
       @media (max-width: 768px) {
         width: 35px;
         height: 35px;

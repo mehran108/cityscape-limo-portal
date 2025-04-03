@@ -30,6 +30,10 @@
 .search-container input {
     width: 100%;
     min-width: 250px;
+    @media (max-width: 550px) {
+        min-width: 150px;
+        
+    }
 }
 
 /* Action buttons styling */

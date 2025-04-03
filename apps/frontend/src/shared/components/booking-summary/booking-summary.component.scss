@@ -193,6 +193,36 @@
   }
 }
 
+.error-container {
+  padding: 2rem;
+  text-align: center;
+  max-width: 600px;
+  margin: 0 auto;
+
+  .paid-booking-details {
+    list-style: none;
+    padding: 1rem;
+    margin: 1rem 0;
+    background: #f8f9fa;
+    border-radius: 8px;
+    text-align: left;
+
+    li {
+      margin: 0.5rem 0;
+      
+      strong {
+        color: #495057;
+        margin-right: 0.5rem;
+      }
+    }
+  }
+
+  p {
+    color: #6c757d;
+    margin: 1rem 0;
+  }
+}
+
 // Responsive adjustments
 @media (max-width: 768px) {
   .booking-summary {

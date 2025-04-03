@@ -4,7 +4,7 @@ import { UIModule } from '../../ui.module';
 import { Router, ActivatedRoute } from '@angular/router';
 import { PaymentService } from '../../../services/payment.service';
 import { BookingDataService } from '../../../services/booking-data.service';
-import { Subscription } from 'rxjs';
+import { firstValueFrom, Subscription } from 'rxjs';
 import { ApiService } from '../../../services/api.service';
 
 interface BookingData {
@@ -34,6 +34,7 @@ interface BookingData {
   discount: number;
   totalPrice: number;
   bookingId: string;
+  isPaid: boolean;
 }
 
 @Component({
@@ -62,13 +63,14 @@ export class BookingSummaryComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.route.params.subscribe(params => {
-      if (params['id']) {
-        this.loadBookingData(params['id']);
+    this.route.queryParams.subscribe(params => {
+      if (params['booking']) {
+        this.loadBookingData(params['booking']);
       } else {
+       await this.checkPaymentStatus(this.bookingData.bookingId);
         this.bookingData = this.bookingDataService.getBookingData();
         if (this.bookingData?.bookingId) {
-          this.checkPaymentStatus(this.bookingData.bookingId);
+          
           this.initiatePayment();
         }
       }
@@ -81,7 +83,8 @@ export class BookingSummaryComponent implements OnInit, OnDestroy {
     }
   }
 
-  private loadBookingData(bookingId: string) {
+  private async loadBookingData(bookingId: string) {
+    await this.checkPaymentStatus(bookingId);
     this.isLoading = true;
     this.loadingMessage = 'Loading booking details...';
     
@@ -130,18 +133,14 @@ export class BookingSummaryComponent implements OnInit, OnDestroy {
     });
   }
 
-  private checkPaymentStatus(bookingId: string) {
-    this.apiService.getBooking(bookingId).subscribe({
-      next: (booking: any) => {
-        this.isPaid = booking.isPaid;
-      },
-      error: (error: Error) => {
-        console.error('Error checking payment status:', error);
-      }
-    });
+  private async checkPaymentStatus(bookingId: string) {
+    this.bookingData = await firstValueFrom(this.apiService.getBooking(bookingId));
+    if (this.bookingData) {
+    this.isPaid = this.bookingData.isPaid;
   }
 
   private initiatePayment() {
+    
     if (this.bookingData && !this.isPaid) {
       this.isRedirecting = true;
       const paymentData = {

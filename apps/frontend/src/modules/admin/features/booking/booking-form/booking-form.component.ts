@@ -51,10 +51,14 @@ export class BookingFormComponent implements OnInit {
   isPaid = false;
   // Options
   vehicleTypes: any[] = [
-    { label: 'Sedan', value: 'Sedan' },
-    { label: 'SUV', value: 'SUV' },
+    { label: 'Economy Sedan', value: 'Economy Sedan' },
+    { label: 'Luxury Sedan', value: 'Luxury Sedan' },
+    { label: 'Mid-Size Suv', value: 'Mid-Size Suv' },
+    { label: 'Full-Size Suv', value: 'Full-Size Suv' },
+    { label: 'Premium Suv', value: 'Premium Suv' },
+    { label: 'Sprinter Van', value: 'Sprinter Van' },
     { label: 'Stretch Limo', value: 'Stretch Limo' },
-    { label: 'Van', value: 'Van' }
+    { label: 'Bus', value: 'Bus' },
   ];
 
   vehicleFeatures: any[] = [

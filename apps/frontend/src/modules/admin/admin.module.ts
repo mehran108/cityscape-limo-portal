@@ -43,11 +43,6 @@ const routes: Route[] = [
     ],
   },
   {
-    path: 'booking-summary',
-    component: BookingSummaryComponent,
-    
-  },
-  {
     path: 'payment-success',
     component: PaymentSuccessComponent,
   },

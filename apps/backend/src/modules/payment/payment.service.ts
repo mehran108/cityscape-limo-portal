@@ -6,6 +6,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Payment } from './payment';
 import { MailerService } from '@nestjs-modules/mailer';
 import { Booking } from '../booking/booking';
+import { PdfService } from '../../services/pdf.service';
 
 @Injectable()
 export class PaymentService {
@@ -15,7 +16,8 @@ export class PaymentService {
     private configService: ConfigService,
     @InjectRepository(Payment) private paymentRepository: Repository<Payment>,
     @InjectRepository(Booking) private BookingRepository: Repository<Booking>,
-    private readonly mailerService: MailerService, // ✅ Inject MailerService
+    private readonly mailerService: MailerService,
+    private readonly pdfService: PdfService,
   ) {
     this.stripe = new Stripe(this.configService.get<string>('STRIPE_SECRET_KEY'));
   }
@@ -72,46 +74,76 @@ export class PaymentService {
     });
 
     await this.paymentRepository.save(payment);
-    let booking = await this.BookingRepository.findOne({where: {id: bookingId}});
-    booking  = {
+    let booking = await this.BookingRepository.findOne({
+      where: { id: bookingId },
+      relations: ['customer']
+    });
+    
+    if (!booking) {
+      throw new Error('Booking not found');
+    }
+
+    booking = {
       ...booking,
       status: 'Confirmed'
     }
     await this.BookingRepository.save(booking);
-    // ✅ Send Payment Confirmation Email
-    await this.sendPaymentConfirmationEmail(email, amount, sessionId);
+    
+    // Generate PDF and send invoice email
+    await this.sendPaymentConfirmationEmail(email, amount, sessionId, bookingId);
   }
 
   // ✅ Send Payment Confirmation Email
-  async sendPaymentConfirmationEmail(customerEmail: string, amount: number, transactionId: string) {
+  async sendPaymentConfirmationEmail(customerEmail: string, amount: number, transactionId: string, bookingId: number) {
     try {
+      const booking = await this.BookingRepository.findOne({
+        where: { id: bookingId },
+        relations: ['customer']
+      });
+      
+      if (!booking || !booking.customer) {
+        throw new Error('Booking or customer not found');
+      }
+
+      const downloadLink = `${this.configService.get<string>('APP_HOST')}/pdf/invoice/${bookingId}`;
+
       await this.mailerService.sendMail({
         to: customerEmail,
         from: process.env.SMTP_USER,
-        subject: 'Booking Confirmation & Payment Receipt',
-        html: `
-          <h2>Booking Confirmation</h2>
-          <p>Dear Customer,</p>
-          <p>Your payment has been received successfully.</p>
-
-          <h3>Payment Details:</h3>
-          <ul>
-            <li><b>Amount Paid:</b> $${amount}</li>
-            <li><b>Payment Status:</b> Completed</li>
-          </ul>
-
-          <p>Thank you for choosing our service. If you have any questions, please contact support.</p>
-
-          <p>Best Regards,<br>
-          ${process.env.MERCHANT_NAME} Team<br>
-          <a href="${process.env.MERCHANT_WEBSITE}">${process.env.MERCHANT_WEBSITE}</a>
-          </p>
-        `,
+        subject: 'Payment Confirmation & Invoice',
+        template: 'invoice',
+        attachments: [
+          {
+            filename: 'cityscape-logo.png',
+            path: './apps/frontend/src/assets/images/cityscape-logo.png',
+            cid: 'company-logo'
+          }
+        ],
+        context: {
+          invoiceNumber: transactionId,
+          customerName: booking.customer.name,
+          customerEmail: booking.customer.email,
+          customerPhone: booking.customer.phone,
+          paymentDate: new Date(),
+          scheduledDateTime: booking.scheduledDate,
+          pickupLocation: booking.pickupLocation,
+          destination: booking.destination,
+          vehicleType: booking.vehicleType,
+          noOfPassengers: booking.passengerCount,
+          noOfLuggages: booking.luggageCount,
+          notes: booking.luggageDetails,
+          baseFare: booking.basePrice,
+          additionalCharges: booking.extras,
+          tax: booking.administrativeCharges,
+          totalAmount: amount,
+          downloadLink,
+          currentYear: new Date().getFullYear()
+        }
       });
 
-      console.log(`✅ Email sent to ${customerEmail}`);
+      console.log(`✅ Invoice email sent to ${customerEmail}`);
     } catch (error) {
-      console.error(`❌ Error sending email:`, error);
+      console.error(`❌ Error sending invoice email:`, error);
     }
   }
 }

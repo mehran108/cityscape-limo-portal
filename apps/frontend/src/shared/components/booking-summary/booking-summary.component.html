@@ -1,11 +1,11 @@
 <div class="booking-summary">
   <!-- Loading State -->
-  <div *ngIf="isLoading" class="loading-container">
+  <div *ngIf="isLoading || isRedirecting" class="loading-container">
     <p-progressSpinner></p-progressSpinner>
     <p>{{ loadingMessage }}</p>
   </div>
   <!-- Booking Summary -->
-  <div *ngIf="!isLoading && bookingData" class="summary-content">
+  <div *ngIf="!isLoading && !isRedirecting && !error && bookingData && isPaid" class="summary-content">
     <!-- Customer Details -->
     <div class="summary-section">
       <h2>Customer Details</h2>

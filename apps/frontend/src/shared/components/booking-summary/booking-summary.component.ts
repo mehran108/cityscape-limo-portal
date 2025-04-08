@@ -8,6 +8,7 @@ import { firstValueFrom, Subscription } from 'rxjs';
 import { ApiService } from '../../../services/api.service';
 
 interface BookingData {
+  id?: string | number;
   customer: {
     id: number;
     name: string;
@@ -48,6 +49,7 @@ export class BookingSummaryComponent implements OnInit, OnDestroy {
   showSummary = true;
   isLoading = false;
   isRedirecting = false;
+  isViewLoader = false;
   loadingMessage = 'Loading booking details...';
   bookingData: BookingData | null = null;
   isPaid = false;
@@ -63,16 +65,10 @@ export class BookingSummaryComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.route.queryParams.subscribe(params => {
-      if (params['booking']) {
-        this.loadBookingData(params['booking']);
-      } else {
-       await this.checkPaymentStatus(this.bookingData.bookingId);
-        this.bookingData = this.bookingDataService.getBookingData();
-        if (this.bookingData?.bookingId) {
-          
-          this.initiatePayment();
-        }
+    this.route.queryParams.subscribe(async params => {
+      if (params['id']) {
+        const isPaymentView = params['payment'] === 'true';
+        this.loadBookingData(params['id'], isPaymentView);
       }
     });
   }
@@ -83,8 +79,12 @@ export class BookingSummaryComponent implements OnInit, OnDestroy {
     }
   }
 
-  private async loadBookingData(bookingId: string) {
+  private async loadBookingData(bookingId: string, isPaymentView: boolean) {
     await this.checkPaymentStatus(bookingId);
+    if (isPaymentView) {
+      this.initiatePayment();
+      return;
+    }
     this.isLoading = true;
     this.loadingMessage = 'Loading booking details...';
     
@@ -119,11 +119,12 @@ export class BookingSummaryComponent implements OnInit, OnDestroy {
           extras: booking.extras,
           discount: booking.discount,
           totalPrice: booking.totalPrice,
-          bookingId: booking.id
+          bookingId: booking.id,
+          isPaid: booking.isPaid
         };
 
         this.isLoading = false;
-        this.initiatePayment();
+        //  this.initiatePayment();
       },
       error: (error: Error) => {
         console.error('Error loading booking:', error);
@@ -134,23 +135,34 @@ export class BookingSummaryComponent implements OnInit, OnDestroy {
   }
 
   private async checkPaymentStatus(bookingId: string) {
-    this.bookingData = await firstValueFrom(this.apiService.getBooking(bookingId));
-    if (this.bookingData) {
-    this.isPaid = this.bookingData.isPaid;
+    try {
+      const response = await firstValueFrom(this.apiService.getBooking(bookingId));
+      this.bookingData = {
+        ...response,
+        bookingId: bookingId // Ensure bookingId is set correctly
+      };
+      if (this.bookingData) {
+        this.isPaid = this.bookingData.isPaid;
+      }
+    } catch (error) {
+      console.error('Error checking payment status:', error);
+      this.error = 'Failed to check payment status';
+    }
   }
 
   private initiatePayment() {
-    
     if (this.bookingData && !this.isPaid) {
+      this.isViewLoader = true;
       this.isRedirecting = true;
       const paymentData = {
         amount: this.bookingData.totalPrice,
         customerEmail: this.bookingData.customer.email,
-        bookingId: this.bookingData.bookingId
+        bookingId: this.bookingData.bookingId || this.bookingData.id // Fallback to id if bookingId is not set
       };
 
       this.paymentService.createCheckoutSession(paymentData).catch((error: Error) => {
         this.isRedirecting = false;
+        this.isViewLoader = false;
         this.error = error.message || 'Payment processing failed. Please try again.';
       });
     }

@@ -44,7 +44,7 @@
                     <div class="form-section">
                         <div class="form-group">
                             <label><i class="pi pi-users"></i>Select Existing Customer</label>
-                            <p-dropdown [options]="existingCustomers" 
+                            <p-dropdown class="custom-dropdown" [options]="existingCustomers" 
                                       [(ngModel)]="selectedCustomer"
                                       placeholder="Select Existing Customer"
                                       [showClear]="true"
@@ -55,19 +55,19 @@
                         <div class="form-grid">
                             <div class="form-group">
                                 <label><i class="pi pi-user"></i>Customer Name</label>
-                                <input type="text" pInputText [(ngModel)]="customerName" 
+                                <input class="customer-info" type="text" pInputText [(ngModel)]="customerName" 
                                        placeholder="Enter customer name">
                             </div>
 
                             <div class="form-group">
                                 <label><i class="pi pi-envelope"></i>Email Address</label>
-                                <input type="email" pInputText [(ngModel)]="customerEmail" 
+                                <input class="customer-info" type="email" pInputText [(ngModel)]="customerEmail" 
                                        placeholder="Enter email address">
                             </div>
 
                             <div class="form-group">
                                 <label><i class="pi pi-phone"></i>Phone Number</label>
-                                <input type="tel" pInputText [(ngModel)]="customerPhone" 
+                                <input class="customer-info" type="tel" pInputText [(ngModel)]="customerPhone" 
                                        placeholder="Enter phone number">
                             </div>
                         </div>
@@ -91,7 +91,7 @@
                         <div class="form-grid">
                             <div class="form-group">
                                 <label><i class="pi pi-calendar"></i>Pickup Date</label>
-                                <p-calendar [(ngModel)]="scheduledDate" 
+                                <p-calendar class="custom-fontsize" [(ngModel)]="scheduledDate" 
                                           [minDate]="minDate"
                                           [showIcon]="true"
                                           dateFormat="dd/mm/yy"
@@ -101,7 +101,7 @@
 
                             <div class="form-group">
                                 <label><i class="pi pi-clock"></i>Pickup Time</label>
-                                <p-calendar [(ngModel)]="scheduledTime" 
+                                <p-calendar class="custom-fontsize"  [(ngModel)]="scheduledTime" 
                                           [timeOnly]="true"
                                           [showIcon]="true"
                                           placeholder="Select time">
@@ -142,7 +142,7 @@
                         <div class="form-grid">
                             <div class="form-group">
                                 <label><i class="pi pi-map"></i>Trip Type</label>
-                                <p-dropdown [options]="tripTypes" 
+                                <p-dropdown class="preference" [options]="tripTypes" 
                                           [(ngModel)]="selectedTripType"
                                           placeholder="Select trip type"
                                           [showClear]="true">
@@ -151,7 +151,7 @@
 
                             <div class="form-group">
                                 <label><i class="pi pi-users"></i>Number of Passengers</label>
-                                <p-inputNumber [(ngModel)]="noOfPassengers" 
+                                <p-inputNumber class="preference" [(ngModel)]="noOfPassengers" 
                                              [min]="1" [max]="10"
                                              [showButtons]="true"
                                              buttonLayout="horizontal"
@@ -165,7 +165,7 @@
 
                             <div class="form-group">
                                 <label><i class="pi pi-box"></i>Number of Luggage Items</label>
-                                <p-inputNumber [(ngModel)]="noOfLuggages" 
+                                <p-inputNumber class="preference" [(ngModel)]="noOfLuggages" 
                                              [min]="0" [max]="10"
                                              [showButtons]="true"
                                              buttonLayout="horizontal"
@@ -177,7 +177,13 @@
                                 </p-inputNumber>
                             </div>
                         </div>
+                        <div class="form-group">
+                            <p-checkbox [(ngModel)]="hasChild" [binary]="true" label="Child passenger present">Child passenger presen</p-checkbox>
+                        </div>
 
+                        <div class="form-group" *ngIf="hasChild">
+                            <p-checkbox [(ngModel)]="childSeat" [binary]="true" label="Need extra child seat">Need extra child seat</p-checkbox>
+                        </div>
                         <div class="form-group">
                             <label><i class="pi pi-info-circle"></i>Additional Luggage Details</label>
                             <textarea pInputTextarea [(ngModel)]="luggageDetails" 
@@ -186,13 +192,7 @@
                             </textarea>
                         </div>
 
-                        <div class="form-group">
-                            <p-checkbox [(ngModel)]="hasChild" [binary]="true" label="Child passenger present"></p-checkbox>
-                        </div>
-
-                        <div class="form-group" *ngIf="hasChild">
-                            <p-checkbox [(ngModel)]="childSeat" [binary]="true" label="Need extra child seat"></p-checkbox>
-                        </div>
+                       
                     </div>
                 </div>
 
@@ -202,7 +202,7 @@
                         <div class="form-grid">
                             <div class="form-group">
                                 <label><i class="pi pi-dollar"></i>Base Price</label>
-                                <p-inputNumber [(ngModel)]="basePrice" 
+                                <p-inputNumber class="currency-field" [(ngModel)]="basePrice" 
                                              mode="currency" currency="USD"
                                              (onInput)="onPriceFieldChange()">
                                 </p-inputNumber>
@@ -210,7 +210,7 @@
 
                             <div class="form-group">
                                 <label><i class="pi pi-ticket"></i>Tolls</label>
-                                <p-inputNumber [(ngModel)]="tolls" 
+                                <p-inputNumber class="currency-field" [(ngModel)]="tolls" 
                                              mode="currency" currency="USD"
                                              (onInput)="onPriceFieldChange()">
                                 </p-inputNumber>
@@ -218,7 +218,7 @@
 
                             <div class="form-group">
                                 <label><i class="pi pi-wallet"></i>Gratuity</label>
-                                <p-inputNumber [(ngModel)]="gratuity" 
+                                <p-inputNumber class="currency-field" [(ngModel)]="gratuity" 
                                              mode="currency" currency="USD"
                                              (onInput)="onPriceFieldChange()">
                                 </p-inputNumber>
@@ -226,7 +226,7 @@
 
                             <div class="form-group">
                                 <label><i class="pi pi-file"></i>Administrative Charges</label>
-                                <p-inputNumber [(ngModel)]="administrativeCharges" 
+                                <p-inputNumber class="currency-field" [(ngModel)]="administrativeCharges" 
                                              mode="currency" currency="USD"
                                              (onInput)="onPriceFieldChange()">
                                 </p-inputNumber>
@@ -234,7 +234,7 @@
 
                             <div class="form-group">
                                 <label><i class="pi pi-plus-circle"></i>Extras</label>
-                                <p-inputNumber [(ngModel)]="extras" 
+                                <p-inputNumber class="currency-field" [(ngModel)]="extras" 
                                              mode="currency" currency="USD"
                                              (onInput)="onPriceFieldChange()">
                                 </p-inputNumber>
@@ -242,18 +242,25 @@
 
                             <div class="form-group">
                                 <label><i class="pi pi-percentage"></i>Discount</label>
-                                <p-inputNumber [(ngModel)]="discount" 
+                                <p-inputNumber class="currency-field" [(ngModel)]="discount" 
                                              mode="currency" currency="USD"
                                              (onInput)="onPriceFieldChange()">
                                 </p-inputNumber>
                             </div>
+                            <div class="form-group">
+                                <label><i class="pi pi-info-circle"></i>Extras Charges details</label>
+                                <textarea pInputTextarea [(ngModel)]="extrasDetails" 
+                                        rows="3" 
+                                       >
+                                </textarea>
+                            </div>
                         </div>
 
                         <div class="summary-grid">
-                            <div class="summary-item">
+                            <!-- <div class="summary-item">
                                 <label>Subtotal:</label>
                                 <span>{{ subtotalPrice | currency }}</span>
-                            </div>
+                            </div> -->
                             <div class="summary-item">
                                 <label>Total:</label>
                                 <span>{{ totalPrice | currency }}</span>
@@ -298,10 +305,40 @@
                                 <label><i class="pi pi-map"></i>Trip Type:</label>
                                 <span>{{ selectedTripType }}</span>
                             </div>
-                            <div class="summary-item">
-                                <label><i class="pi pi-dollar"></i>Total Price:</label>
-                                <span>{{ totalPrice | currency }}</span>
-                            </div>
+                            <!-- Price Details Summary (conditionally shown) -->
+<div class="summary-item" *ngIf="basePrice">
+    <label><i class="pi pi-dollar"></i>Base Price:</label>
+    <span>{{ basePrice | currency }}</span>
+</div>
+<div class="summary-item" *ngIf="tolls">
+    <label><i class="pi pi-ticket"></i>Tolls:</label>
+    <span>{{ tolls | currency }}</span>
+</div>
+<div class="summary-item" *ngIf="gratuity">
+    <label><i class="pi pi-wallet"></i>Gratuity:</label>
+    <span>{{ gratuity | currency }}</span>
+</div>
+<div class="summary-item" *ngIf="administrativeCharges">
+    <label><i class="pi pi-file"></i>Administrative Charges:</label>
+    <span>{{ administrativeCharges | currency }}</span>
+</div>
+<div class="summary-item" *ngIf="extras">
+    <label><i class="pi pi-plus-circle"></i>Extras:</label>
+    <span>{{ extras | currency }}</span>
+</div>
+<div class="summary-item" *ngIf="discount">
+    <label><i class="pi pi-percentage"></i>Discount:</label>
+    <span>-{{ discount | currency }}</span>
+</div>
+<div class="summary-item" *ngIf="subtotalPrice || totalPrice">
+    <label><strong>Subtotal:</strong></label>
+    <span>{{ subtotalPrice | currency }}</span>
+</div>
+<div class="summary-item" *ngIf="totalPrice">
+    <label><strong>Total Price:</strong></label>
+    <span>{{ totalPrice | currency }}</span>
+</div>
+
                         </div>
                     </div>
                 </div>

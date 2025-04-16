@@ -5,6 +5,8 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ApiService } from 'apps/frontend/src/services/api.service';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { Router } from '@angular/router';
+import { environment } from 'apps/frontend/src/environments/environment';
+import { baseURL } from 'apps/frontend/src/environments/environment';
 
 interface Booking {
   id: number;
@@ -211,5 +213,8 @@ export class BookingComponent implements OnInit {
   onDestinationSelect(place: any) {
     // This method will be implemented when we integrate Google Maps
     // It will handle the selection of destination from Google Places autocomplete
+  }
+  downloadBooking(booking: Booking) {
+    window.open(`${baseURL}/pdf/invoice/${booking.id}`, '_blank');
   }
 }

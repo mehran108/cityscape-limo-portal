@@ -35,6 +35,7 @@ export class BookingFormComponent implements OnInit {
   hasChild = false;
   childSeat = false;
   luggageDetails = '';
+  extrasDetails = '';
   pickupLocation = '';
   destination = '';
   flightNo = '';
@@ -70,7 +71,7 @@ export class BookingFormComponent implements OnInit {
   ];
 
   tripTypes: any[] = [
-    { label: 'Single Trip', value: 'Single Trip' },
+    { label: 'One Way Trip', value: 'One Way Trip' },
     { label: 'Round Trip', value: 'Round Trip' }
   ];
 

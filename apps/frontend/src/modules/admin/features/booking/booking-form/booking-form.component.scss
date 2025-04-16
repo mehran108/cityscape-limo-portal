@@ -49,7 +49,7 @@ $bg-light: #f3f4f6;
     font-size: 1.25rem;
     padding: 1rem;
     margin: 0;
-    color: $primary-color;
+    color: #eb4225;
     border-bottom: 1px solid $border-color;
     background: rgba($border-color, 0.2);
 
@@ -58,7 +58,9 @@ $bg-light: #f3f4f6;
     }
   }
 }
-
+.customer-info{
+  height: 36px !important;
+}
 .booking-container {
   display: grid;
   grid-template-columns: 240px 1fr;
@@ -90,7 +92,9 @@ $bg-light: #f3f4f6;
     border-right: 1px solid rgba($border-color, 0.2);
   }
 }
-
+.custom-dropdown{
+   width: 31% !important;
+}
 .steps-list {
   display: flex;
   flex-direction: column;
@@ -118,13 +122,13 @@ $bg-light: #f3f4f6;
   }
 
   &:not(:last-child)::after {
-    content: '';
+    content: "";
     position: absolute;
-    left: 15px;
+    left: 22px;
     top: 32px;
     width: 2px;
     height: calc(100% + 1rem);
-    background-color: $border-color;
+    background-color: #00000070;
     z-index: 1;
 
     @media (max-width: 768px) {
@@ -137,14 +141,14 @@ $bg-light: #f3f4f6;
 
   &.active {
     .step-number {
-      background: $primary-color;
-      border-color: $primary-color;
+      border-color: #05080c;
       color: white;
-      box-shadow: 0 0 0 4px rgba($primary-color, 0.1);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+      background: linear-gradient(45deg, #121111, #605567);
     }
 
     .step-label {
-      color: $primary-color;
+      color: #572b15;
       font-weight: 600;
 
       @media (max-width: 768px) {
@@ -155,8 +159,8 @@ $bg-light: #f3f4f6;
 
   &.completed {
     .step-number {
-      background: $completed-color;
-      border-color: $completed-color;
+      background: #605567;
+      // border-color: #b75704;
       color: white;
 
       i {
@@ -165,23 +169,23 @@ $bg-light: #f3f4f6;
     }
 
     &::after {
-      background-color: $completed-color;
+      background-color: #eb690c;
     }
 
     .step-label {
-      color: $completed-color;
+       color: #605567;
     }
   }
 
   &:hover:not(.active):not(.completed) {
     .step-number {
-      border-color: $hover-color;
-      background: rgba($hover-color, 0.1);
-      color: $hover-color;
+      border-color: #bf9b15;
+      /* background: rgba(59, 130, 246, 0.1); */
+      color: #010e23;
     }
 
     .step-label {
-      color: $hover-color;
+      color: #000000;
     }
   }
 }
@@ -218,7 +222,7 @@ $bg-light: #f3f4f6;
   margin-bottom: 1.5rem;
   
   h3 {
-    color: $text-color;
+    color: #ff6609;
     font-size: 1.25rem;
     font-weight: 600;
     margin: 0;
@@ -277,7 +281,7 @@ $bg-light: #f3f4f6;
     }
 
     i {
-      color: $primary-color;
+      color: #ed3306;
       font-size: 1rem;
     }
   }
@@ -365,10 +369,11 @@ $bg-light: #f3f4f6;
 
 .summary-item {
   background: rgba($border-color, 0.1);
-  padding: 1rem;
+  padding: 8px;
   border-radius: 6px;
   border: 1px solid $border-color;
-
+  display: flex;
+  justify-content: space-between;
   @media (max-width: 768px) {
     padding: 0.5rem;
   }
@@ -442,7 +447,14 @@ $bg-light: #f3f4f6;
     }
   }
 }
-
+.preference{
+  height: 36px !important;
+  font-size: 12px !important; 
+}
+.currency-field{
+  height: 32px !important;
+  font-size: 12px !important;
+}
 // PrimeNG Overrides
 :host ::ng-deep {
   .p-inputtext,
@@ -477,9 +489,11 @@ $bg-light: #f3f4f6;
   // Location Input Specific Styles
   input[placeholder="Enter pickup location"],
   input[placeholder="Enter drop location"] {
-    padding-left: 2rem !important;
+    font-size: 12px;
   }
-
+  .custom-fontsize input{
+    font-size: 12px !important;
+  }
   .p-radiobutton {
     width: 20px;
     height: 20px;

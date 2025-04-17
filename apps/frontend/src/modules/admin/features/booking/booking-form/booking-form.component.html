@@ -177,13 +177,38 @@
                                 </p-inputNumber>
                             </div>
                         </div>
-                        <div class="form-group">
-                            <p-checkbox [(ngModel)]="hasChild" [binary]="true" label="Child passenger present">Child passenger presen</p-checkbox>
+
+                        <!-- Child Passenger Section -->
+                        <div class="child-section">
+                            <div class="form-group">
+                                <label class="checkbox-label">
+                                    <i class="pi pi-child"></i>
+                                    Child Passenger
+                                </label>
+                                <div class="checkbox-wrapper">
+                                    <p-checkbox [(ngModel)]="hasChild" [binary]="true" 
+                                              inputId="hasChild" 
+                                              [style]="{'margin-right': '0.5rem'}">
+                                    </p-checkbox>
+                                    <label for="hasChild">Child passenger present</label>
+                                </div>
+                            </div>
+
+                            <div class="form-group" *ngIf="hasChild">
+                                <label class="checkbox-label">
+                                    <i class="pi pi-car"></i>
+                                    Child Seat
+                                </label>
+                                <div class="checkbox-wrapper">
+                                    <p-checkbox [(ngModel)]="childSeat" [binary]="true" 
+                                              inputId="childSeat"
+                                              [style]="{'margin-right': '0.5rem'}">
+                                    </p-checkbox>
+                                    <label for="childSeat">Need extra child seat</label>
+                                </div>
+                            </div>
                         </div>
 
-                        <div class="form-group" *ngIf="hasChild">
-                            <p-checkbox [(ngModel)]="childSeat" [binary]="true" label="Need extra child seat">Need extra child seat</p-checkbox>
-                        </div>
                         <div class="form-group">
                             <label><i class="pi pi-info-circle"></i>Additional Luggage Details</label>
                             <textarea pInputTextarea [(ngModel)]="luggageDetails" 
@@ -191,8 +216,6 @@
                                     placeholder="Enter any special luggage requirements or details">
                             </textarea>
                         </div>
-
-                       
                     </div>
                 </div>
 

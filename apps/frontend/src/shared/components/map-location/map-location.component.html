@@ -8,6 +8,7 @@
           <label for="pickup">Pickup Location*</label>
         </div>
         <p-autoComplete
+        class="location-wrapper"
           id="pickup"
           [(ngModel)]="pickupQuery"
           [suggestions]="pickupSuggestions"

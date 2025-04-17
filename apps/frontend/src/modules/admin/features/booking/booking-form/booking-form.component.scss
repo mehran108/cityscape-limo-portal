@@ -490,6 +490,9 @@ $bg-light: #f3f4f6;
   input[placeholder="Enter pickup location"],
   input[placeholder="Enter drop location"] {
     font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .custom-fontsize input{
     font-size: 12px !important;
@@ -597,5 +600,49 @@ $bg-light: #f3f4f6;
 
   @media (max-width: 768px) {
     font-size: 0.85rem;
+  }
+}
+
+.child-section {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  background: #f8f9fa;
+  border-radius: 8px;
+  border: 1px solid #e9ecef;
+
+  .form-group {
+    margin-bottom: 1rem;
+    
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  .checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #344054;
+    font-weight: 500;
+    margin-bottom: 0.75rem;
+    font-size: 0.95rem;
+
+    i {
+      color: #f38004;
+      font-size: 1.1rem;
+    }
+  }
+
+  .checkbox-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: 1.5rem;
+
+    label {
+      color: #4b5563;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
   }
 }

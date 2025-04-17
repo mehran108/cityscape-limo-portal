@@ -59,9 +59,9 @@ export class PdfService {
       doc.fontSize(10)
          .fill(secondaryColor)
          .text('Cityscape Limo Service', 400, 50, { align: 'right' })
-         .text('123 Transport Street', { align: 'right' })
-         .text('New York, NY 10001', { align: 'right' })
-         .text('Tel: (555) 123-4567', { align: 'right' })
+         .text('678 Shore Rd', { align: 'right' })
+         .text('Lindenhurst, NY 11757, USA', { align: 'right' })
+         .text('Tel: +1(631) 988-7347', { align: 'right' })
          .text('Email: info@cityscapelimo.com', { align: 'right' });
 
       // Add a line

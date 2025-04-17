@@ -484,6 +484,7 @@ export class BookingFormComponent implements OnInit {
             extras: this.extras || 0,
             discount: this.discount || 0,
             totalPrice: this.totalPrice || 0,
+            extrasDetails: this.extrasDetails ,
             customer: { 
               id: customerResponse.id,
               name: this.customerName,
@@ -582,7 +583,7 @@ export class BookingFormComponent implements OnInit {
         this.luggageDetails = booking.luggageDetails;
         this.noOfPassengers = booking.passengerCount || 1;
         this.noOfLuggages = booking.luggageCount || 0;
-
+        this.extrasDetails = booking.extrasDetails;
         // Load price-related fields
         this.basePrice = Number(booking.basePrice) || 0;
         this.tolls = Number(booking.tolls) || 0;

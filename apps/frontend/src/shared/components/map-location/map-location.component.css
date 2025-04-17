@@ -56,11 +56,59 @@
 
 /* Tooltip styles */
 :host ::ng-deep .p-autocomplete-panel {
+  background: white;
+  border: 1px solid #e9ecef;
+  border-radius: 4px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  margin-top: 4px;
+  max-height: 250px;
+  overflow-y: auto;
+  position: absolute;
+  width: 100%;
+  z-index: 9999;
+
+  .p-autocomplete-items {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
   .p-autocomplete-item {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 300px;
+    padding: 8px 12px;
+    cursor: pointer;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 14px;
+    color: #333;
+    background: white;
+    white-space: normal;
+    word-break: break-word;
+    line-height: 1.4;
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    &:hover {
+      background: #f6f6f6;
+    }
+
+    &.p-highlight {
+      background: #fff4e6;
+      color: #f38004;
+    }
+  }
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: #f1f1f1;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #ddd;
+    border-radius: 3px;
   }
 }
 
@@ -151,4 +199,19 @@
 }
 .flight-input{
   font-size: 12px;
+}
+.p-autocomplete-option{
+  font-size: 13px;
+    white-space: normal;
+}
+/* .p-input {
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+} */
+.location-wrapper{
+  white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }

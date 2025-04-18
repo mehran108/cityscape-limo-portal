@@ -37,7 +37,7 @@ export class PdfController {
         vehicleType: booking.vehicleType,
         noOfPassengers: Number(booking.passengerCount),
         noOfLuggages: Number(booking.luggageCount),
-        notes: booking.luggageDetails,
+        luggageInfo: booking.luggageDetails,
         baseFare: Number(booking.basePrice),
         additionalCharges: Number(booking.extras),
         tax: Number(booking.administrativeCharges),
@@ -87,6 +87,7 @@ export class PdfController {
         tripType: booking.tripType,
         vehicleAddons: booking.vehicleAddons,
         flightNo: booking.flightNo,
+        noOfHours: booking.noOfHours,
         isChildPresent: booking.isChildPresent,
         extraChildSeat: booking.extraChildSeat,
         passengerCount: booking.passengerCount,
@@ -100,6 +101,7 @@ export class PdfController {
         discount: booking.discount,
         totalPrice: booking.totalPrice,
         status: booking.status,
+        extrasDetails: booking.extrasDetails,
       });
 
       // Set response headers

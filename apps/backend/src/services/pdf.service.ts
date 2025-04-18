@@ -17,7 +17,7 @@ export class PdfService {
     vehicleType: string;
     noOfPassengers: number;
     noOfLuggages: number;
-    notes?: string;
+    luggageInfo?: string;
     baseFare: number;
     additionalCharges?: number;
     tax: number;
@@ -139,9 +139,9 @@ export class PdfService {
          .text('Luggage:', rightColumnX, detailsStartY + lineSpacing)
          .text(data.noOfLuggages.toString(), rightColumnX + 85, detailsStartY + lineSpacing);
 
-      if (data.notes) {
-        doc.text('Notes:', leftColumnX, detailsStartY + (lineSpacing * 3))
-           .text(data.notes, leftColumnX + 85, detailsStartY + (lineSpacing * 3), { width: 375 });
+      if (data.luggageInfo) {
+        doc.text('luggageInfo:', leftColumnX, detailsStartY + (lineSpacing * 3))
+           .text(data.luggageInfo, leftColumnX + 85, detailsStartY + (lineSpacing * 3), { width: 375 });
       }
 
       // Payment Details Section - Adjusted to fit on first page
@@ -209,6 +209,7 @@ export class PdfService {
     tripType: string;
     vehicleAddons: string;
     flightNo: string;
+    noOfHours: number;
     isChildPresent: boolean;
     extraChildSeat: boolean;
     passengerCount: number;
@@ -222,6 +223,8 @@ export class PdfService {
     discount: number;
     totalPrice: number;
     status: string;
+    extrasDetails: string;
+
   }): Promise<Buffer> {
     return new Promise((resolve, reject) => {
       const doc = new PDFDocument({ size: 'A4', margin: 50 });

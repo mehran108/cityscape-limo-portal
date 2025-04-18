@@ -5,10 +5,7 @@
     <!-- Loading Spinner -->
     <div class="loading-overlay" *ngIf="isLoading">
         <div class="loading-spinner">
-            <p-progressSpinner 
-                [style]="{width: '50px', height: '50px'}"
-                strokeWidth="8"
-                fill="transparent"
+            <p-progressSpinner [style]="{width: '50px', height: '50px'}" strokeWidth="8" fill="transparent"
                 animationDuration=".5s">
             </p-progressSpinner>
             <div class="loading-text">Loading bookings...</div>
@@ -21,26 +18,31 @@
             <div class="search-container">
                 <span class="p-input-icon-left">
                     <!-- <i class="pi pi-search"></i> -->
-                    <input type="text" pInputText placeholder="Search bookings..." 
-                           (input)="onGlobalFilter(dt, $event)" />
+                    <input type="text" pInputText placeholder="Search bookings..."
+                        (input)="onGlobalFilter(dt, $event)" />
                 </span>
             </div>
-            <button routerLink="/booking-form" pButton pRipple label="New Booking" icon="pi pi-plus" class="p-button-success"></button>
+            <button routerLink="/booking-form" pButton pRipple label="New Booking" icon="pi pi-plus"
+                class="p-button-success"></button>
             <!-- <button pButton pRipple label="New Booking" icon="pi pi-plus" class="p-button-success" (click)="openNew()"></button> -->
         </div>
 
         <div class="table-container">
             <p-table #dt [value]="bookings" [rows]="10" [paginator]="true" [responsive]="true"
-                    [globalFilterFields]="['customerName', 'vehicleType', 'tripType', 'features', 'pickupLocation', 'destination']"
-                    styleClass="p-datatable-striped p-datatable-sm" [tableStyle]="{'min-width': '50rem'}">
+                [globalFilterFields]="['customerName', 'vehicleType', 'tripType', 'features', 'pickupLocation', 'destination']"
+                styleClass="p-datatable-striped p-datatable-sm" [tableStyle]="{'min-width': '50rem'}">
                 <ng-template pTemplate="header">
                     <tr>
-                        <th pSortableColumn="customerName" style="width: 15%">Customer <p-sortIcon field="customerName"></p-sortIcon></th>
-                        <th pSortableColumn="vehicleType" style="width: 10%">Vehicle <p-sortIcon field="vehicleType"></p-sortIcon></th>
-                        <th pSortableColumn="tripType" style="width: 10%">Trip Type <p-sortIcon field="tripType"></p-sortIcon></th>
+                        <th pSortableColumn="customerName" style="width: 15%">Customer <p-sortIcon
+                                field="customerName"></p-sortIcon></th>
+                        <th pSortableColumn="vehicleType" style="width: 10%">Vehicle <p-sortIcon
+                                field="vehicleType"></p-sortIcon></th>
+                        <th pSortableColumn="tripType" style="width: 10%">Trip Type <p-sortIcon
+                                field="tripType"></p-sortIcon></th>
                         <th style="width: 10%">Child Seat</th>
                         <th style="width: 10%">Status</th>
-                        <th pSortableColumn="scheduledDateTime" style="width: 20%">Schedule <p-sortIcon field="scheduledDateTime"></p-sortIcon></th>
+                        <th pSortableColumn="scheduledDateTime" style="width: 20%">Schedule <p-sortIcon
+                                field="scheduledDateTime"></p-sortIcon></th>
                         <th style="width: 10%">Action</th>
                     </tr>
                 </ng-template>
@@ -63,7 +65,8 @@
                         </td>
                         <td>
                             <span pTooltip="{{booking.childSeat ? 'Yes' : 'No'}}" tooltipPosition="top">
-                                <i class="pi" [class.pi-check-circle]="booking.childSeat" [class.pi-times-circle]="!booking.childSeat"></i>
+                                <i class="pi" [class.pi-check-circle]="booking.childSeat"
+                                    [class.pi-times-circle]="!booking.childSeat"></i>
                             </span>
                         </td>
                         <td>
@@ -80,19 +83,16 @@
                         </td>
                         <td>
                             <div class="flex justify-content-center">
-                                <button pButton pRipple type="button" icon="pi pi-pencil" 
-                                        class="p-button-rounded p-button-text p-button-success"
-                                        pTooltip="Edit booking"
-                                        tooltipPosition="top"
-                                        (click)="editBooking(booking)"></button>
-                                        <button pButton pRipple type="button" icon="pi pi-download"
-                                        class="p-button-rounded p-button-text p-button-secondary"
-                                        pTooltip="{{ booking.status === 'Confirmed' ? 'Download Booking' : 'Available after confirmation' }}"
-                                        tooltipPosition="top"
-                                        [disabled]="booking.status !== 'Confirmed'"
-                                        (click)="downloadBooking(booking)">
+                                <button pButton pRipple type="button" icon="pi pi-pencil"
+                                    class="p-button-rounded p-button-text p-button-success" pTooltip="Edit booking"
+                                    tooltipPosition="top" (click)="editBooking(booking)"></button>
+                                <button pButton pRipple type="button" icon="pi pi-download"
+                                    class="p-button-rounded p-button-text p-button-secondary"
+                                    pTooltip="{{ booking.status === 'Confirmed' ? 'Download Booking' : 'Available after confirmation' }}"
+                                    tooltipPosition="top" [disabled]="booking.status !== 'Confirmed'"
+                                    (click)="downloadBooking(booking)">
                                 </button>
-                                
+
                             </div>
                         </td>
                     </tr>
@@ -108,48 +108,48 @@
 </div>
 
 <style>
-.status-badge {
-    padding: 0.25rem 0.5rem;
-    border-radius: 4px;
-    font-size: 0.875rem;
-    font-weight: 500;
-    text-transform: capitalize;
-}
+    .status-badge {
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        text-transform: capitalize;
+    }
 
-.status-badge.booked {
-    background-color: #e3f2fd;
-    color: #1976d2;
-}
+    .status-badge.booked {
+        background-color: #e3f2fd;
+        color: #1976d2;
+    }
 
-.status-badge.confirmed {
-    background-color: #e8f5e9;
-    color: #2e7d32;
-}
+    .status-badge.confirmed {
+        background-color: #e8f5e9;
+        color: #2e7d32;
+    }
 
-/* Loading Overlay Styles */
-.loading-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-color: rgba(0, 0, 0, 0.5);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 9999;
-}
+    /* Loading Overlay Styles */
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0, 0, 0, 0.5);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+    }
 
-.loading-spinner {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1rem;
-}
+    .loading-spinner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+    }
 
-.loading-text {
-    color: white;
-    font-size: 1.1rem;
-    font-weight: 500;
-}
+    .loading-text {
+        color: white;
+        font-size: 1.1rem;
+        font-weight: 500;
+    }
 </style>

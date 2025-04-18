@@ -26,9 +26,11 @@ export class MapLocationComponent implements AfterViewInit, OnChanges {
   @Input() initialPickupLocation: string = '';
   @Input() initialDestination: string = '';
   @Input() flightNo: string = '';
+  @Input() noOfHours: number = 0;
   @Output() pickupLocationSelected = new EventEmitter<any>();
   @Output() destinationSelected = new EventEmitter<any>();
   @Output() flightNoChange = new EventEmitter<string>();
+  @Output() hoursChange = new EventEmitter<number>();
 
   map!: Map;
   pickupLayer!: VectorLayer;
@@ -73,7 +75,11 @@ export class MapLocationComponent implements AfterViewInit, OnChanges {
     this.flightNo = event.target.value;
     this.flightNoChange.emit(this.flightNo);
   }
-
+  noOfHoursChange(event: any): void {
+    
+    this.noOfHours = event.target.value;;
+    this.hoursChange.emit(this.noOfHours);
+  } 
   // ✅ Initialize OpenStreetMap using OpenLayers
   initializeMap(): void {
     this.map = new Map({

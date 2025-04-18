@@ -102,9 +102,10 @@ export class BookingService {
               pickupLocation: newBooking.pickupLocation,
               destination: newBooking.destination,
               vehicleType: newBooking.vehicleType,
-              noOfPassengers: newBooking.passengerCount, 
+              noOfPassengers: newBooking.passengerCount,
+              noOfHours: newBooking.noOfHours, 
               noOfLuggages: newBooking.luggageCount,
-              notes: newBooking.luggageDetails,
+              luggageInfo: newBooking.luggageDetails,
               currentYear: new Date().getFullYear()
             }
           });
@@ -225,9 +226,10 @@ export class BookingService {
               pickupLocation: updatedBooking.pickupLocation,
               destination: updatedBooking.destination,
               vehicleType: updatedBooking.vehicleType,
+              noOfHours: updatedBooking.noOfHours,
               noOfPassengers: updatedBooking.passengerCount, 
               noOfLuggages: updatedBooking.luggageCount,
-              notes: updatedBooking.luggageDetails,
+              luggageInfo: updatedBooking.luggageDetails,
               currentYear: new Date().getFullYear()
             }
           });

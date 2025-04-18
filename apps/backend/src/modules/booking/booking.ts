@@ -31,6 +31,9 @@ export class Booking {
   vehicleAddons: string;
   @Column()
   flightNo: string;
+  @Column()
+  noOfHours:number;
+
   
   @Column({ nullable: false, default: 'Booked' })
   status: string;

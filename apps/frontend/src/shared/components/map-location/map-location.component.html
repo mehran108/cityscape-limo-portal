@@ -44,11 +44,27 @@
         >
         </p-autoComplete>
       </div>
-
-      <div class="form-group ">
-        <label for="flightNo" class="flight-label">
-          <i class="pi pi-plane"></i> Flight No
-        </label>
+      <div class="location-field">
+        <div class="label-with-icon">
+          <i class="pi pi-clock"></i>
+          <label for="NoOfHours">No Of Hours</label>
+        </div>
+        <input 
+          id="NoOfHours" 
+          type="number"
+          pInputText
+          [(ngModel)]="noOfHours"
+          (input)="noOfHoursChange($event)"
+          placeholder="Enter Number Of Hours"
+          class="w-100 flight-input"
+          min="0"
+          step="1">
+      </div>
+      <div class="location-field">
+        <div class="label-with-icon">
+          <i class="pi pi-plane"></i>
+          <label for="flightNo">Flight No</label>
+        </div>
         <input 
           id="flightNo"
           type="text"
@@ -58,6 +74,8 @@
           placeholder="Enter flight number"
           class="w-100 flight-input">
       </div>
+
+    
     </div>
 
     <!-- Right Column - Map and Info -->

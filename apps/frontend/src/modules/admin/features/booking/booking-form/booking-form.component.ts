@@ -39,6 +39,7 @@ export class BookingFormComponent implements OnInit {
   pickupLocation = '';
   destination = '';
   flightNo = '';
+  noOfHours= 0;
   noOfPassengers = 1;
   noOfLuggages = 0;
 
@@ -380,7 +381,9 @@ export class BookingFormComponent implements OnInit {
   onFlightNoChange(flightNo: string): void {
     this.flightNo = flightNo;
   }
-
+  noOfHoursChange(hours: number): void {
+    this.noOfHours = hours;
+  }
   onSubmit(): void {
     // Validate required fields
     if (!this.validateRequiredFields()) {
@@ -467,6 +470,7 @@ export class BookingFormComponent implements OnInit {
             pickupLocation: this.pickupLocation,
             destination: this.destination,
             flightNo: this.flightNo,
+            noOfHours: this.noOfHours,
             scheduledDate: scheduledDateTime,
             scheduledTime: scheduledDateTime,
             vehicleType: this.selectedVehicleType,
@@ -573,6 +577,7 @@ export class BookingFormComponent implements OnInit {
         this.pickupLocation = booking.pickupLocation;
         this.destination = booking.destination;
         this.flightNo = booking.flightNo;
+        this.noOfHours = booking.noOfHours || 0;
         this.scheduledDate = new Date(booking.scheduledDate);
         this.scheduledTime = new Date(booking.scheduledTime);
         this.selectedVehicleType = booking.vehicleType;

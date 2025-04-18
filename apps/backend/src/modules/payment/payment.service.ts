@@ -131,7 +131,8 @@ export class PaymentService {
           vehicleType: booking.vehicleType,
           noOfPassengers: booking.passengerCount,
           noOfLuggages: booking.luggageCount,
-          notes: booking.luggageDetails,
+          
+          luggageInfo: booking.luggageDetails,
           baseFare: booking.basePrice,
           additionalCharges: booking.extras,
           tax: booking.administrativeCharges,

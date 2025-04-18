@@ -4,16 +4,12 @@
 <div class="container-fluid">
     <p-toast></p-toast>
     <p-confirmDialog [style]="{width: '450px'}"></p-confirmDialog>
-    
+
     <!-- Loading Spinner -->
     <div class="loading-overlay" *ngIf="isLoading">
         <div class="loading-spinner">
-            <p-progressSpinner 
-                [style]="{width: '50px', height: '50px'}"
-                strokeWidth="8"
-                fill="transparent"
-                animationDuration="3s"
-                stroke="#2196F3">
+            <p-progressSpinner [style]="{width: '50px', height: '50px'}" strokeWidth="8" fill="transparent"
+                animationDuration="3s" stroke="#2196F3">
             </p-progressSpinner>
             <div class="loading-text">Loading customers...</div>
         </div>
@@ -24,25 +20,26 @@
             <div class="search-container">
                 <span class="p-input-icon-left">
                     <!-- <i class="pi pi-search"></i> -->
-                    <input type="text" pInputText placeholder="Search customers..." 
-                           (input)="onGlobalFilter(dt, $event)" />
+                    <input type="text" pInputText placeholder="Search customers..."
+                        (input)="onGlobalFilter(dt, $event)" />
                 </span>
             </div>
-            <button routerLink="/customer-form" pButton pRipple label="New Customer" icon="pi pi-plus" class="p-button-success"></button>
+            <button routerLink="/customer-form" pButton pRipple label="New Customer" icon="pi pi-plus"
+                class="p-button-success"></button>
         </div>
 
         <div class="table-container">
             <p-table #dt [value]="customers" [rows]="10" [paginator]="true" [responsive]="true"
-                    [globalFilterFields]="['firstName', 'lastName', 'email', 'phone', 'address']"
-                    styleClass="p-datatable-striped p-datatable-sm" [tableStyle]="{'min-width': '50rem'}">
+                [globalFilterFields]="['firstName', 'lastName', 'email', 'phone', 'address']"
+                styleClass="p-datatable-striped p-datatable-sm" [tableStyle]="{'min-width': '50rem'}">
                 <ng-template pTemplate="header">
                     <tr>
                         <!-- <th pSortableColumn="id" >ID <p-sortIcon field="id"></p-sortIcon></th> -->
                         <th pSortableColumn="firstName">First Name <p-sortIcon field="firstName"></p-sortIcon></th>
-                        <th pSortableColumn="lastName" >Last Name <p-sortIcon field="lastName"></p-sortIcon></th>
-                        <th pSortableColumn="email" >Email <p-sortIcon field="email"></p-sortIcon></th>
-                        <th pSortableColumn="phone" >Phone <p-sortIcon field="phone"></p-sortIcon></th>
-                        <th pSortableColumn="address" >Address <p-sortIcon field="address"></p-sortIcon></th>
+                        <th pSortableColumn="lastName">Last Name <p-sortIcon field="lastName"></p-sortIcon></th>
+                        <th pSortableColumn="email">Email <p-sortIcon field="email"></p-sortIcon></th>
+                        <th pSortableColumn="phone">Phone <p-sortIcon field="phone"></p-sortIcon></th>
+                        <th pSortableColumn="address">Address <p-sortIcon field="address"></p-sortIcon></th>
                         <th style="width: 8%">Actions</th>
                     </tr>
                 </ng-template>
@@ -76,16 +73,14 @@
                         </td>
                         <td>
                             <div class="action-buttons">
-                                <button pButton pRipple type="button" icon="pi pi-pencil" 
-                                        class="p-button-rounded p-button-text p-button-success no-hover"
-                                        pTooltip="Edit customer"
-                                        tooltipPosition="top"
-                                        (click)="editCustomer(customer)"></button>
-                                <button pButton pRipple type="button" icon="pi pi-trash" 
-                                        class="p-button-rounded p-button-text p-button-danger no-hover"
-                                        pTooltip="Delete customer"
-                                        tooltipPosition="top"
-                                        (click)="deleteCustomer(customer)"></button>
+                                <button pButton pRipple type="button" icon="pi pi-pencil"
+                                    class="p-button-rounded p-button-text p-button-success no-hover"
+                                    pTooltip="Edit customer" tooltipPosition="top"
+                                    (click)="editCustomer(customer)"></button>
+                                <button pButton pRipple type="button" icon="pi pi-trash"
+                                    class="p-button-rounded p-button-text p-button-danger no-hover"
+                                    pTooltip="Delete customer" tooltipPosition="top"
+                                    (click)="deleteCustomer(customer)"></button>
                             </div>
                         </td>
                     </tr>
@@ -101,30 +96,30 @@
 </div>
 
 <style>
-/* Loading Overlay Styles */
-.loading-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-color: rgba(255, 255, 255, 0.8);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 9999;
-}
+    /* Loading Overlay Styles */
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(255, 255, 255, 0.8);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+    }
 
-.loading-spinner {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1rem;
-}
+    .loading-spinner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+    }
 
-.loading-text {
-    color: white;
-    font-size: 1.1rem;
-    font-weight: 500;
-}
+    .loading-text {
+        color: white;
+        font-size: 1.1rem;
+        font-weight: 500;
+    }
 </style>

@@ -273,11 +273,11 @@
                             </div>
                             <div class="summary-item">
                                 <label><i class="pi pi-map-marker"></i>Pickup:</label>
-                                <span>{{ pickupLocation }}</span>
+                                <span pTooltip="{{pickupLocation}}" tooltipPosition="top">{{ pickupLocation }}</span>
                             </div>
                             <div class="summary-item">
                                 <label><i class="pi pi-map-marker"></i>Destination:</label>
-                                <span>{{ destination }}</span>
+                                <span pTooltip="{{destination}}" tooltipPosition="top">{{ destination }}</span>
                             </div>
                             <div class="summary-item" *ngIf="flightNo">
                                 <label><i class="pi pi-plane"></i>Flight No:</label>

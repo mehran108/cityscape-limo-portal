@@ -68,6 +68,31 @@ export class MapLocationComponent implements AfterViewInit, OnChanges {
       this.destinationQuery = this.initialDestination;
       this.fetchAddressSuggestions({ query: this.initialDestination }, 'destination');
     }
+
+    // If both locations are set initially, calculate distance
+    if (this.initialPickupLocation && this.initialDestination) {
+      this.http.get<any[]>(`https://nominatim.openstreetmap.org/search?format=json&q=${this.initialPickupLocation}`)
+        .subscribe(pickupData => {
+          if (pickupData.length > 0) {
+            const pickup = pickupData[0];
+            this.pickupCoords = [parseFloat(pickup.lon), parseFloat(pickup.lat)];
+            this.addMarker(this.pickupCoords, 'pickup');
+
+            // Now get destination coordinates
+            this.http.get<any[]>(`https://nominatim.openstreetmap.org/search?format=json&q=${this.initialDestination}`)
+              .subscribe(destData => {
+                if (destData.length > 0) {
+                  const dest = destData[0];
+                  this.destinationCoords = [parseFloat(dest.lon), parseFloat(dest.lat)];
+                  this.addMarker(this.destinationCoords, 'destination');
+
+                  // Calculate distance once we have both coordinates
+                  this.calculateDistanceAndTime();
+                }
+              });
+          }
+        });
+    }
   }
 
   onFlightNoChange(event: any): void {

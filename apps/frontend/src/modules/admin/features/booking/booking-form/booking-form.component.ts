@@ -120,6 +120,8 @@ export class BookingFormComponent implements OnInit {
     phone: ''
   };
 
+  isCloneMode = false;
+
   constructor(
     private http: HttpClient,
     private messageService: MessageService,
@@ -136,8 +138,9 @@ export class BookingFormComponent implements OnInit {
     // Check for booking ID and activeIndex in query params
     this.route.queryParams.subscribe(params => {
       if (params['id']) {
-        this.bookingId = parseInt(params['id']);
+        this.bookingId = +params['id'];
         this.editMode = true;
+        this.isCloneMode = params['clone'] === 'true';
         this.loadBookingData(this.bookingId);
       }
       
@@ -488,7 +491,9 @@ export class BookingFormComponent implements OnInit {
             extras: this.extras || 0,
             discount: this.discount || 0,
             totalPrice: this.totalPrice || 0,
-            extrasDetails: this.extrasDetails ,
+            extrasDetails: this.extrasDetails,
+            status: 'Booked', // Set initial status as Booked
+            isPaid: false, // Set initial payment status
             customer: { 
               id: customerResponse.id,
               name: this.customerName,
@@ -526,8 +531,13 @@ export class BookingFormComponent implements OnInit {
                 };
                 this.bookingDataService.setBookingData(updatedBookingData);
 
+                // Show appropriate message based on whether it's a clone or new booking
+                const message = this.isCloneMode 
+                  ? 'Booking cloned successfully! A confirmation email has been sent to the customer with payment instructions.'
+                  : `Booking ${this.editMode ? 'updated' : 'confirmed'} successfully! A confirmation email has been sent to ${this.customerEmail}`;
+
                 this.confirmationService.confirm({
-                  message: `Booking ${this.editMode ? 'updated' : 'confirmed'} successfully! A confirmation email has been sent to ${this.customerEmail}`,
+                  message: message,
                   header: 'Booking Confirmed',
                   icon: 'pi pi-check-circle',
                   acceptLabel: 'Back',
@@ -589,6 +599,7 @@ export class BookingFormComponent implements OnInit {
         this.noOfPassengers = booking.passengerCount || 1;
         this.noOfLuggages = booking.luggageCount || 0;
         this.extrasDetails = booking.extrasDetails;
+        
         // Load price-related fields
         this.basePrice = Number(booking.basePrice) || 0;
         this.tolls = Number(booking.tolls) || 0;
@@ -600,17 +611,18 @@ export class BookingFormComponent implements OnInit {
         // Calculate initial total
         this.calculateTotalPrice();
 
-        // Check URL params for activeIndex after data is loaded
-        this.route.queryParams.subscribe(params => {
-          if (params['activeIndex']) {
-            setTimeout(() => {
-              this.activeIndex = parseInt(params['activeIndex']);
-              this.isPaymentMode = true;
-            }, 100);
-          }
-        });
-        
-        this.isLoading = false; // Hide loading spinner after data is loaded
+        // If in clone mode, reset the booking ID and edit mode
+        if (this.isCloneMode) {
+          this.bookingId = 0;
+          this.editMode = false;
+          this.messageService.add({
+            severity: 'info',
+            summary: 'Cloning Booking',
+            detail: 'You are creating a new booking based on an existing one. Please review and modify the details as needed.'
+          });
+        }
+
+        this.isLoading = false;
       },
       error: (error) => {
         console.error('Error loading booking:', error);
@@ -619,7 +631,7 @@ export class BookingFormComponent implements OnInit {
           summary: 'Error',
           detail: 'Failed to load booking details'
         });
-        this.isLoading = false; // Hide loading spinner after error
+        this.isLoading = false;
       }
     });
   }

@@ -217,4 +217,14 @@ export class BookingComponent implements OnInit {
   downloadBooking(booking: Booking) {
     window.open(`${baseURL}/pdf/invoice/${booking.id}`, '_blank');
   }
+
+  cloneBooking(booking: Booking) {
+    // Navigate to booking form with the booking ID and clone flag
+    this.router.navigate(['/booking-form'], {
+      queryParams: { 
+        id: booking.id,
+        clone: true 
+      }
+    });
+  }
 }

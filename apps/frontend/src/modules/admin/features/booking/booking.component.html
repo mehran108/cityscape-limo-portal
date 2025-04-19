@@ -41,9 +41,9 @@
                                 field="tripType"></p-sortIcon></th>
                         <th style="width: 10%">Child Seat</th>
                         <th style="width: 10%">Status</th>
-                        <th pSortableColumn="scheduledDateTime" style="width: 20%">Schedule <p-sortIcon
+                        <th pSortableColumn="scheduledDateTime" style="width: 15%">Schedule <p-sortIcon
                                 field="scheduledDateTime"></p-sortIcon></th>
-                        <th style="width: 10%">Action</th>
+                        <th style="width: 15%">Action</th>
                     </tr>
                 </ng-template>
                 <ng-template pTemplate="body" let-booking>
@@ -92,7 +92,10 @@
                                     tooltipPosition="top" [disabled]="booking.status !== 'Confirmed'"
                                     (click)="downloadBooking(booking)">
                                 </button>
-
+                                <button pButton pRipple type="button" icon="pi pi-clone"
+                                    class="p-button-rounded p-button-text" (click)="cloneBooking(booking)"></button>
+                                <!-- <button pButton pRipple type="button" icon="pi pi-trash"
+                                    class="p-button-rounded p-button-danger" (click)="deleteBooking(booking)"></button> -->
                             </div>
                         </td>
                     </tr>

@@ -6,6 +6,7 @@ import { PaymentService } from '../../../services/payment.service';
 import { BookingDataService } from '../../../services/booking-data.service';
 import { firstValueFrom, Subscription } from 'rxjs';
 import { ApiService } from '../../../services/api.service';
+import { MessageService } from 'primeng/api';
 
 interface BookingData {
   id?: string | number;
@@ -43,7 +44,8 @@ interface BookingData {
   standalone: true,
   imports: [CommonModule, UIModule],
   templateUrl: './booking-summary.component.html',
-  styleUrls: ['./booking-summary.component.scss']
+  styleUrls: ['./booking-summary.component.scss'],
+  providers: [MessageService]
 })
 export class BookingSummaryComponent implements OnInit, OnDestroy {
   showSummary = true;
@@ -61,14 +63,18 @@ export class BookingSummaryComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private paymentService: PaymentService,
     private bookingDataService: BookingDataService,
-    private apiService: ApiService
+    private apiService: ApiService,
+    private messageService: MessageService
   ) {}
 
   ngOnInit(): void {
     this.route.queryParams.subscribe(async params => {
       if (params['id']) {
         const isPaymentView = params['payment'] === 'true';
-        this.loadBookingData(params['id'], isPaymentView);
+        await this.loadBookingData(params['id'], isPaymentView);
+        if (this.isPaid) {
+          this.showPaymentSuccessMessage();
+        }
       }
     });
   }
@@ -166,6 +172,16 @@ export class BookingSummaryComponent implements OnInit, OnDestroy {
         this.error = error.message || 'Payment processing failed. Please try again.';
       });
     }
+  }
+
+  private showPaymentSuccessMessage() {
+    this.messageService.add({
+      severity: 'success',
+      summary: 'Payment Confirmed',
+      detail: 'Thank you! Your payment has been successfully processed. Your booking is now confirmed.',
+      life: 5000,
+      styleClass: 'payment-success-toast'
+    });
   }
 }
 

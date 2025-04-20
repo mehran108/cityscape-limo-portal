@@ -77,22 +77,22 @@ export class BookingService {
                 filename: 'cityscape-logo.png',
                 path: './apps/frontend/src/assets/images/cityscape-logo.png',
                 cid: 'company-logo'
-              },
-              {
-                filename: 'facebook-icon.png',
-                path: './apps/frontend/src/assets/images/facebook-icon.png',
-                cid: 'facebook-icon'
-              },
-              {
-                filename: 'whatsapp-icon.png',
-                path: './apps/frontend/src/assets/images/whatsapp-icon.png',
-                cid: 'whatsapp-icon'
-              },
-              {
-                filename: 'instagram-icon.png',
-                path: './apps/frontend/src/assets/images/instagram-icon.png',
-                cid: 'instagram-icon'
               }
+              // {
+              //   filename: 'facebook-icon.png',
+              //   path: './apps/frontend/src/assets/images/facebook-icon.png',
+              //   cid: 'facebook-icon'
+              // },
+              // {
+              //   filename: 'whatsapp-icon.png',
+              //   path: './apps/frontend/src/assets/images/whatsapp-icon.png',
+              //   cid: 'whatsapp-icon'
+              // },
+              // {
+              //   filename: 'instagram-icon.png',
+              //   path: './apps/frontend/src/assets/images/instagram-icon.png',
+              //   cid: 'instagram-icon'
+              // }
             ],
             context: {
               customerName: customer.name,
@@ -201,22 +201,22 @@ export class BookingService {
                 filename: 'cityscape-logo.png',
                 path: './apps/frontend/src/assets/images/cityscape-logo.png',
                 cid: 'company-logo'
-              },
-              {
-                filename: 'facebook-icon.png',
-                path: './apps/frontend/src/assets/images/facebook-icon.png',
-                cid: 'facebook-icon'
-              },
-              {
-                filename: 'whatsapp-icon.png',
-                path: './apps/frontend/src/assets/images/whatsapp-icon.png',
-                cid: 'whatsapp-icon'
-              },
-              {
-                filename: 'instagram-icon.png',
-                path: './apps/frontend/src/assets/images/instagram-icon.png',
-                cid: 'instagram-icon'
               }
+              // {
+              //   filename: 'facebook-icon.png',
+              //   path: './apps/frontend/src/assets/images/facebook-icon.png',
+              //   cid: 'facebook-icon'
+              // },
+              // {
+              //   filename: 'whatsapp-icon.png',
+              //   path: './apps/frontend/src/assets/images/whatsapp-icon.png',
+              //   cid: 'whatsapp-icon'
+              // },
+              // {
+              //   filename: 'instagram-icon.png',
+              //   path: './apps/frontend/src/assets/images/instagram-icon.png',
+              //   cid: 'instagram-icon'
+              // }
             ],
             context: {
               customerName: customer.name,

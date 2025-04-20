@@ -208,7 +208,7 @@
                 </div>
             </div>
 
-            <div class="booking-details">
+            {{!-- <div class="booking-details">
                 <div class="detail-row">
                     <div class="detail-label">Pickup Time</div>
                     <div class="detail-value">{{formatDate scheduledDateTime}}</div>
@@ -239,10 +239,10 @@
                     <div class="detail-value">{{luggageInfo}}</div>
                 </div>
                 {{/if}}
-            </div>
+            </div> --}}
 
             <div class="payment-summary">
-                <div class="detail-row">
+                {{!-- <div class="detail-row">
                     <div class="detail-label">Base Fare</div>
                     <div class="detail-value">${{baseFare}}</div>
                 </div>
@@ -253,18 +253,18 @@
                 </div>
                 {{/if}}
                 <div class="detail-row">
-                    <div class="detail-label">Tax</div>
-                    <div class="detail-value">${{tax}}</div>
-                </div>
+                    <div class="detail-label">administrativeCharges</div>
+                    <div class="detail-value">${{administrativeCharges}}</div>
+                </div> --}}
                 <div class="total-row">
                     <div class="total-label">Total Amount</div>
                     <div class="total-amount">${{totalAmount}}</div>
                 </div>
             </div>
 
-            <div style="text-align: center;">
+            {{!-- <div style="text-align: center;">
                 <a href="{{downloadLink}}" class="download-button">Download Invoice PDF</a>
-            </div>
+            </div> --}}
 
             <div class="footer">
                 <div><a href="mailto:info@cityscapelimo.com">info@cityscapelimo.com</a></div>

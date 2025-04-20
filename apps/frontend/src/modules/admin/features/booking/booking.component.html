@@ -88,8 +88,9 @@
                                     tooltipPosition="top" (click)="editBooking(booking)"></button>
                                 <button pButton pRipple type="button" icon="pi pi-download"
                                     class="p-button-rounded p-button-text p-button-secondary"
-                                    pTooltip="{{ booking.status === 'Confirmed' ? 'Download Booking' : 'Available after confirmation' }}"
-                                    tooltipPosition="top" [disabled]="booking.status !== 'Confirmed'"
+                                    
+                                    tooltipPosition="top" pTooltip="Download booking"
+                                   
                                     (click)="downloadBooking(booking)">
                                 </button>
 

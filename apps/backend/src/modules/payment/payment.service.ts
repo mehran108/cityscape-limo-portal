@@ -105,7 +105,7 @@ export class PaymentService {
         throw new Error('Booking or customer not found');
       }
 
-      const downloadLink = `${this.configService.get<string>('APP_HOST')}/pdf/invoice/${bookingId}`;
+      // const downloadLink = `${this.configService.get<string>('APP_HOST')}/pdf/invoice/${bookingId}`;
 
       await this.mailerService.sendMail({
         to: customerEmail,
@@ -120,7 +120,7 @@ export class PaymentService {
           }
         ],
         context: {
-          invoiceNumber: transactionId,
+          invoiceNumber: `INV-${booking.id}`,
           customerName: booking.customer.name,
           customerEmail: booking.customer.email,
           customerPhone: booking.customer.phone,
@@ -131,13 +131,9 @@ export class PaymentService {
           vehicleType: booking.vehicleType,
           noOfPassengers: booking.passengerCount,
           noOfLuggages: booking.luggageCount,
-          
           luggageInfo: booking.luggageDetails,
-          baseFare: booking.basePrice,
-          additionalCharges: booking.extras,
-          tax: booking.administrativeCharges,
           totalAmount: amount,
-          downloadLink,
+         
           currentYear: new Date().getFullYear()
         }
       });

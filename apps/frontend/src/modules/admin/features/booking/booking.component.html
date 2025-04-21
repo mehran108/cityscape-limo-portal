@@ -84,8 +84,9 @@
                         <td>
                             <div class="flex justify-content-center">
                                 <button pButton pRipple type="button" icon="pi pi-pencil"
-                                    class="p-button-rounded p-button-text p-button-success" pTooltip="Edit booking"
-                                    tooltipPosition="top" (click)="editBooking(booking)"></button>
+                                    class="p-button-rounded p-button-text p-button-success"pTooltip="{{ booking.status === 'Confirmed' ? 'Booking is Confirmed and cannot be edited' : 'Click to edit the booking' }}"
+
+                                    tooltipPosition="top" [disabled]="booking.status == 'Confirmed'" (click)="editBooking(booking)"></button>
                                 <button pButton pRipple type="button" icon="pi pi-download"
                                     class="p-button-rounded p-button-text p-button-secondary"
                                     

@@ -75,7 +75,7 @@ export class BookingService {
             attachments: [
               {
                 filename: 'cityscape-logo.png',
-                path: './apps/frontend/src/assets/images/cityscape-logo.png',
+                path: 'assets/images/cityscape-logo.png',
                 cid: 'company-logo'
               }
               // {
@@ -199,7 +199,7 @@ export class BookingService {
             attachments: [
               {
                 filename: 'cityscape-logo.png',
-                path: './apps/frontend/src/assets/images/cityscape-logo.png',
+                path: 'assets/images/cityscape-logo.png',
                 cid: 'company-logo'
               }
               // {

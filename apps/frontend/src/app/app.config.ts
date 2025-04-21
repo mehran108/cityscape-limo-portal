@@ -16,6 +16,6 @@ export const appConfig: ApplicationConfig = {
             }
         }),
     provideZoneChangeDetection({ eventCoalescing: true }),
-    provideRouter(appRoutes, withHashLocation()),
+    provideRouter(appRoutes),
   ],
 };

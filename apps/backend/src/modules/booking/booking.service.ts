@@ -75,30 +75,30 @@ export class BookingService {
             attachments: [
               {
                 filename: 'cityscape-logo.png',
-                path: './apps/frontend/src/assets/images/cityscape-logo.png',
+                path: 'assets/images/cityscape-logo.png',
                 cid: 'company-logo'
-              },
-              {
-                filename: 'facebook-icon.png',
-                path: './apps/frontend/src/assets/images/facebook-icon.png',
-                cid: 'facebook-icon'
-              },
-              {
-                filename: 'whatsapp-icon.png',
-                path: './apps/frontend/src/assets/images/whatsapp-icon.png',
-                cid: 'whatsapp-icon'
-              },
-              {
-                filename: 'instagram-icon.png',
-                path: './apps/frontend/src/assets/images/instagram-icon.png',
-                cid: 'instagram-icon'
               }
+              // {
+              //   filename: 'facebook-icon.png',
+              //   path: './apps/frontend/src/assets/images/facebook-icon.png',
+              //   cid: 'facebook-icon'
+              // },
+              // {
+              //   filename: 'whatsapp-icon.png',
+              //   path: './apps/frontend/src/assets/images/whatsapp-icon.png',
+              //   cid: 'whatsapp-icon'
+              // },
+              // {
+              //   filename: 'instagram-icon.png',
+              //   path: './apps/frontend/src/assets/images/instagram-icon.png',
+              //   cid: 'instagram-icon'
+              // }
             ],
             context: {
               customerName: customer.name,
               amount: newBooking.totalPrice,
               scheduledDateTime: newBooking.scheduledDate,
-              paymentLink: `${process.env.APP_HOST}/#/booking-summary?id=${newBooking.id}&payment=true`,
+              paymentLink: `${process.env.APP_HOST}/booking-summary?id=${newBooking.id}&payment=true`,
               pickupLocation: newBooking.pickupLocation,
               destination: newBooking.destination,
               vehicleType: newBooking.vehicleType,
@@ -199,30 +199,30 @@ export class BookingService {
             attachments: [
               {
                 filename: 'cityscape-logo.png',
-                path: './apps/frontend/src/assets/images/cityscape-logo.png',
+                path: 'assets/images/cityscape-logo.png',
                 cid: 'company-logo'
-              },
-              {
-                filename: 'facebook-icon.png',
-                path: './apps/frontend/src/assets/images/facebook-icon.png',
-                cid: 'facebook-icon'
-              },
-              {
-                filename: 'whatsapp-icon.png',
-                path: './apps/frontend/src/assets/images/whatsapp-icon.png',
-                cid: 'whatsapp-icon'
-              },
-              {
-                filename: 'instagram-icon.png',
-                path: './apps/frontend/src/assets/images/instagram-icon.png',
-                cid: 'instagram-icon'
               }
+              // {
+              //   filename: 'facebook-icon.png',
+              //   path: './apps/frontend/src/assets/images/facebook-icon.png',
+              //   cid: 'facebook-icon'
+              // },
+              // {
+              //   filename: 'whatsapp-icon.png',
+              //   path: './apps/frontend/src/assets/images/whatsapp-icon.png',
+              //   cid: 'whatsapp-icon'
+              // },
+              // {
+              //   filename: 'instagram-icon.png',
+              //   path: './apps/frontend/src/assets/images/instagram-icon.png',
+              //   cid: 'instagram-icon'
+              // }
             ],
             context: {
               customerName: customer.name,
               amount: updatedBooking.totalPrice,
               scheduledDateTime: updatedBooking.scheduledDate,
-              paymentLink: `${process.env.APP_HOST}/#/booking-summary?id=${updatedBooking.id}&payment=true`,
+              paymentLink: `${process.env.APP_HOST}/booking-summary?id=${updatedBooking.id}&payment=true`,
               pickupLocation: updatedBooking.pickupLocation,
               destination: updatedBooking.destination,
               vehicleType: updatedBooking.vehicleType,

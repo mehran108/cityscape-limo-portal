@@ -12,6 +12,7 @@ import { MailerModule } from '@nestjs-modules/mailer';
 import { HandlebarsAdapter } from '@nestjs-modules/mailer/dist/adapters/handlebars.adapter';
 import '../helpers/handlebars.helpers';
 import { UserModule } from '../modules/user/user.module';
+import * as path from 'path';
 
 @Module({
   imports: [
@@ -49,7 +50,7 @@ import { UserModule } from '../modules/user/user.module';
         from: '"City Scape Limo" <info@cityscapelimo.com>',
       },
       template: {
-        dir: process.cwd() + '/apps/backend/src/email-templates',
+        dir: path.resolve(__dirname, 'email-templates'),
         adapter: new HandlebarsAdapter() as never,
         options: {
           strict: true,

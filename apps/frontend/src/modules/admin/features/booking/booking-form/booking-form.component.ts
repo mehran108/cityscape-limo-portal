@@ -533,7 +533,7 @@ export class BookingFormComponent implements OnInit {
 
                 // Show appropriate message based on whether it's a clone or new booking
                 const message = this.isCloneMode 
-                  ? 'Booking cloned successfully! A confirmation email has been sent to the customer with payment instructions.'
+                  ? `Booking cloned successfully! A confirmation email has been sent to ${this.customerEmail}`
                   : `Booking ${this.editMode ? 'updated' : 'confirmed'} successfully! A confirmation email has been sent to ${this.customerEmail}`;
 
                 this.confirmationService.confirm({

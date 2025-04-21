@@ -39,8 +39,8 @@ export class PaymentService {
             quantity: 1,
           },
         ],
-        success_url: `${this.configService.get<string>('FRONTEND_SUCCESS_URL')}/#/payment-success?session_id={CHECKOUT_SESSION_ID}&booking_id=${encodeURIComponent(bookingId)}`,
-        cancel_url: `${this.configService.get<string>('FRONTEND_CANCEL_URL')}#/payment-failed?session_id={CHECKOUT_SESSION_ID}&booking_id=${encodeURIComponent(bookingId)}`,
+        success_url: `${this.configService.get<string>('FRONTEND_SUCCESS_URL')}/payment-success?session_id={CHECKOUT_SESSION_ID}&booking_id=${encodeURIComponent(bookingId)}`,
+        cancel_url: `${this.configService.get<string>('FRONTEND_CANCEL_URL')}/payment-failed?session_id={CHECKOUT_SESSION_ID}&booking_id=${encodeURIComponent(bookingId)}`,
       });
 
       return { sessionId: session.id };

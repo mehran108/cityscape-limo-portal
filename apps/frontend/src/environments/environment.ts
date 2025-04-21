@@ -1,4 +1,4 @@
-export const baseURL = `http://localhost:3000/api`;
+export const baseURL = `http://api.cityscapelimo.com/api`;
 export const environment = {
   GOOGLE: {
     CLIENT_ID: `933155221264-8onrdc0gm9psqksgvrg6maok7mml137q.apps.googleusercontent.com`,

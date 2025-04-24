@@ -13,10 +13,9 @@ export class SidebarComponent {
   activeItem = '';
 
   menuItems = [
-   
-    {  icon: 'pi pi-calendar', route: '/bookings' },
-    {  icon: 'pi pi-users', route: '/customers' },
- 
+    { icon: 'pi pi-calendar', route: '/bookings' },
+    { icon: 'pi pi-users', route: '/customers' },
+    { icon: 'pi pi-cog', route: '/admin-settings' },
   ];
 
   constructor(private router: Router) {

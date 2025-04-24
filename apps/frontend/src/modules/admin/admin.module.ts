@@ -5,6 +5,8 @@ import { CustomerComponent } from './features/customer/customer.component';
 import { CustomerFormComponent } from './features/customer/customer-form/customer-form.component';
 import { BookingComponent } from './features/booking/booking.component';
 import { BookingFormComponent } from './features/booking/booking-form/booking-form.component';
+import { AdminSettingsComponent } from './features/admin-settings/admin-settings.component';
+import { UserFormComponent } from './features/admin-settings/user-form/user-form.component';
 import { Route, RouterModule } from '@angular/router';
 import { UIModule } from '../../shared/ui.module';
 import { MapLocationComponent } from "../../shared/components/map-location/map-location.component";
@@ -12,7 +14,8 @@ import { PaymentSuccessComponent } from '../../shared/components/payment-success
 import { PaymentFailedComponent } from '../../shared/components/payment-failed/payment-failed.component';
 import { BookingSummaryComponent } from '../../shared/components/booking-summary/booking-summary.component';
 import { AppMasterGuard } from '../../guards/app-master.guard';
-import{ SidebarComponent } from './features/sidebar/sidebar.component';
+import { SidebarComponent } from './features/sidebar/sidebar.component';
+
 const routes: Route[] = [
   {
     path: '',
@@ -34,6 +37,18 @@ const routes: Route[] = [
       {
         path: 'booking-form',
         component: BookingFormComponent,
+      },
+      {
+        path: 'admin-settings',
+        component: AdminSettingsComponent,
+      },
+      {
+        path: 'admin-settings/user-form',
+        component: UserFormComponent,
+      },
+      {
+        path: 'admin-settings/user-form/:id',
+        component: UserFormComponent,
       },
       {
         path: '',
@@ -59,15 +74,19 @@ const routes: Route[] = [
     UIModule, 
     MapLocationComponent,
     BookingSummaryComponent,
-    SidebarComponent
+    SidebarComponent,
+    AdminSettingsComponent
   ],
   declarations: [
     AdminComponent,
     CustomerComponent,
     CustomerFormComponent,
     BookingComponent,
-    BookingFormComponent
-    
+    BookingFormComponent,
+    UserFormComponent
   ],
+  exports: [
+    // ... exports ...
+  ]
 })
 export class AdminModule {}

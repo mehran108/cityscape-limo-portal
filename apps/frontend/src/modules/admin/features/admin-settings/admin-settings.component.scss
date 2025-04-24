@@ -1,0 +1,49 @@
+.user-list-container {
+  padding: 20px;
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+
+    h2 {
+      margin: 0;
+      color: #333;
+    }
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 8px;
+  }
+
+  ::ng-deep .p-datatable {
+    .p-datatable-thead > tr > th {
+      background-color: #f8f9fa;
+      color: #495057;
+      font-weight: 600;
+      padding: 1rem;
+    }
+
+    .p-datatable-tbody > tr > td {
+      padding: 1rem;
+    }
+
+    .p-button.p-button-text {
+      color: #6c757d;
+      
+      &:hover {
+        background: rgba(0, 0, 0, 0.04);
+      }
+    }
+
+    .p-button.p-button-danger {
+      color: #dc3545;
+      
+      &:hover {
+        background: rgba(220, 53, 69, 0.04);
+      }
+    }
+  }
+} 

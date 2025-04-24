@@ -1,0 +1,42 @@
+<div class="user-list-container">
+  <div class="header">
+    <h2>Users</h2>
+    <p-button label="Add User" icon="pi pi-plus" (click)="navigateToAddUser()"></p-button>
+  </div>
+
+  <p-table [value]="users" [loading]="loading" styleClass="p-datatable-striped">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Role</th>
+        <th>Phone</th>
+        <th>Address</th>
+        <th>Actions</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-user>
+      <tr>
+        <td>{{user.name}}</td>
+        <td>{{user.email}}</td>
+        <td>{{user.role}}</td>
+        <td>{{user.phone}}</td>
+        <td>{{user.address}}</td>
+        <td>
+          <div class="action-buttons">
+            <p-button icon="pi pi-pencil" styleClass="p-button-rounded p-button-text" (click)="editUser(user)"></p-button>
+            <p-button icon="pi pi-trash" styleClass="p-button-rounded p-button-text p-button-danger" (click)="deleteUser(user)"></p-button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="6">No users found</td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<p-toast></p-toast>
+<p-confirmDialog></p-confirmDialog> 

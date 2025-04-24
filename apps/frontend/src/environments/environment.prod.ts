@@ -1,5 +1,6 @@
 export const baseURL = `http://api.cityscapelimo.com/api`;
 export const environment = {
+  apiUrl: baseURL,
   GOOGLE: {
     CLIENT_ID: `933155221264-8onrdc0gm9psqksgvrg6maok7mml137q.apps.googleusercontent.com`,
     CLIENT_SECRET: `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`
@@ -9,4 +10,5 @@ export const environment = {
   AppCustomer: `${baseURL}/customers`,
   AppBooking: `${baseURL}/bookings`,
   AppPayment: `${baseURL}/payments`,
+  AppUser: `${baseURL}/users`,
 };

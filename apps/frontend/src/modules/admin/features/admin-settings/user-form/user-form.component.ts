@@ -18,10 +18,6 @@ import { DropdownModule } from 'primeng/dropdown';
 export class UserFormComponent implements OnInit {
   userForm: FormGroup;
   userId: number | null = null;
-  roles = [
-    { label: 'Admin', value: 'Admin' },
-    { label: 'User', value: 'user' }
-  ];
 
   constructor(
     private fb: FormBuilder,
@@ -33,7 +29,7 @@ export class UserFormComponent implements OnInit {
     this.userForm = this.fb.group({
       name: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
-      role: ['', Validators.required],
+      role: ['Admin'],
       phone: [''],
       address: ['']
     });

@@ -84,20 +84,24 @@
                         <td>
                             <div class="flex justify-content-center">
                                 <button pButton pRipple type="button" icon="pi pi-pencil"
-                                    class="p-button-rounded p-button-text p-button-success"pTooltip="{{ booking.status === 'Confirmed' ? 'Booking is Confirmed and cannot be edited' : 'Click to edit the booking' }}"
-
-                                    tooltipPosition="top" [disabled]="booking.status == 'Confirmed'" (click)="editBooking(booking)"></button>
+                                    class="p-button-rounded p-button-text p-button-success" 
+                                    pTooltip="{{ booking.status === 'Confirmed' ? 'Booking is Confirmed and cannot be edited' : 'Click to edit the booking' }}"
+                                    tooltipPosition="top" 
+                                    [disabled]="booking.status == 'Confirmed'" 
+                                    (click)="editBooking(booking)">
+                                </button>
                                 <button pButton pRipple type="button" icon="pi pi-download"
                                     class="p-button-rounded p-button-text p-button-secondary"
-                                    
-                                    tooltipPosition="top" pTooltip="Download booking"
-                                   
+                                    tooltipPosition="top" 
+                                    pTooltip="Download booking"
                                     (click)="downloadBooking(booking)">
                                 </button>
                                 <button pButton pRipple type="button" icon="pi pi-clone"
-                                    class="p-button-rounded p-button-text" (click)="cloneBooking(booking)"></button>
-                                <!-- <button pButton pRipple type="button" icon="pi pi-trash"
-                                    class="p-button-rounded p-button-danger" (click)="deleteBooking(booking)"></button> -->
+                                    class="p-button-rounded p-button-text" 
+                                    pTooltip="Create a new booking based on this one"
+                                    tooltipPosition="top"
+                                    (click)="cloneBooking(booking)">
+                                </button>
                             </div>
                         </td>
                     </tr>

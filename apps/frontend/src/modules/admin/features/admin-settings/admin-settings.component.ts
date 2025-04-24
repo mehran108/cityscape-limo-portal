@@ -9,6 +9,9 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
 import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
+import { ProgressSpinnerModule } from 'primeng/progressspinner';
+import { TooltipModule } from 'primeng/tooltip';
 
 @Component({
   selector: 'app-admin-settings',
@@ -18,7 +21,10 @@ import { ButtonModule } from 'primeng/button';
     TableModule,
     ButtonModule,
     ToastModule,
-    ConfirmDialogModule
+    ConfirmDialogModule,
+    InputTextModule,
+    ProgressSpinnerModule,
+    TooltipModule
   ],
   templateUrl: './admin-settings.component.html',
   styleUrls: ['./admin-settings.component.scss'],
@@ -57,6 +63,11 @@ export class AdminSettingsComponent implements OnInit {
     });
   }
 
+  onGlobalFilter(table: any, event: Event) {
+    const searchTerm = (event.target as HTMLInputElement).value;
+    table.filterGlobal(searchTerm, 'contains');
+  }
+
   navigateToAddUser() {
     this.router.navigate(['/admin-settings/user-form']);
   }
@@ -72,6 +83,8 @@ export class AdminSettingsComponent implements OnInit {
     
     this.confirmationService.confirm({
       message: 'Are you sure you want to delete this user?',
+      header: 'Confirm Deletion',
+      icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.userService.deleteUser(user.id).subscribe({
           next: () => {

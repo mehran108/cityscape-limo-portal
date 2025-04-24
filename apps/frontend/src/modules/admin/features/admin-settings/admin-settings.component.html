@@ -1,42 +1,72 @@
-<div class="user-list-container">
-  <div class="header">
-    <h2>Users</h2>
-    <p-button label="Add User" icon="pi pi-plus" (click)="navigateToAddUser()"></p-button>
+<!-- Container with responsive design -->
+<div class="container-fluid">
+  <p-toast></p-toast>
+  <p-confirmDialog [style]="{width: '450px'}"></p-confirmDialog>
+
+  <!-- Loading Spinner -->
+  <div class="loading-overlay" *ngIf="loading">
+    <div class="loading-spinner">
+      <p-progressSpinner [style]="{width: '50px', height: '50px'}" strokeWidth="8" fill="transparent" animationDuration=".5s">
+      </p-progressSpinner>
+      <div class="loading-text">Loading users...</div>
+    </div>
   </div>
 
-  <p-table [value]="users" [loading]="loading" styleClass="p-datatable-striped">
-    <ng-template pTemplate="header">
-      <tr>
-        <th>Name</th>
-        <th>Email</th>
-        <th>Role</th>
-        <th>Phone</th>
-        <th>Address</th>
-        <th>Actions</th>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="body" let-user>
-      <tr>
-        <td>{{user.name}}</td>
-        <td>{{user.email}}</td>
-        <td>{{user.role}}</td>
-        <td>{{user.phone}}</td>
-        <td>{{user.address}}</td>
-        <td>
-          <div class="action-buttons">
-            <p-button icon="pi pi-pencil" styleClass="p-button-rounded p-button-text" (click)="editUser(user)"></p-button>
-            <p-button icon="pi pi-trash" styleClass="p-button-rounded p-button-text p-button-danger" (click)="deleteUser(user)"></p-button>
-          </div>
-        </td>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="emptymessage">
-      <tr>
-        <td colspan="6">No users found</td>
-      </tr>
-    </ng-template>
-  </p-table>
-</div>
+  <div class="card">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div class="search-container">
+        <span class="p-input-icon-left">
+          <input type="text" pInputText placeholder="Search users..." (input)="onGlobalFilter(dt, $event)" />
+        </span>
+      </div>
+      <button pButton pRipple label="Add User" icon="pi pi-plus" class="p-button-success" (click)="navigateToAddUser()"></button>
+    </div>
 
-<p-toast></p-toast>
-<p-confirmDialog></p-confirmDialog> 
+    <div class="table-container">
+      <p-table #dt [value]="users" [rows]="10" [paginator]="true" [responsive]="true"
+        [globalFilterFields]="['name', 'email', 'role', 'phone', 'address']"
+        styleClass="p-datatable-striped p-datatable-sm" [tableStyle]="{'min-width': '50rem'}">
+        <ng-template pTemplate="header">
+          <tr>
+            <th pSortableColumn="name">Name <p-sortIcon field="name"></p-sortIcon></th>
+            <th pSortableColumn="email">Email <p-sortIcon field="email"></p-sortIcon></th>
+            <th pSortableColumn="role">Role <p-sortIcon field="role"></p-sortIcon></th>
+            <th pSortableColumn="phone">Phone <p-sortIcon field="phone"></p-sortIcon></th>
+            <th pSortableColumn="address">Address <p-sortIcon field="address"></p-sortIcon></th>
+            <th>Actions</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-user>
+          <tr>
+            <td>
+              <span pTooltip="{{user.name}}" tooltipPosition="top">{{user.name}}</span>
+            </td>
+            <td>
+              <span pTooltip="{{user.email}}" tooltipPosition="top">{{user.email}}</span>
+            </td>
+            <td>
+              <span pTooltip="{{user.role}}" tooltipPosition="top">{{user.role}}</span>
+            </td>
+            <td>
+              <span pTooltip="{{user.phone}}" tooltipPosition="top">{{user.phone || 'N/A'}}</span>
+            </td>
+            <td>
+              <span pTooltip="{{user.address}}" tooltipPosition="top">{{user.address || 'N/A'}}</span>
+            </td>
+            <td>
+              <div class="action-buttons">
+                <button pButton pRipple icon="pi pi-pencil" class="p-button-rounded p-button-text" (click)="editUser(user)"></button>
+                <button pButton pRipple icon="pi pi-trash" class="p-button-rounded p-button-text p-button-danger" (click)="deleteUser(user)"></button>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="6" class="text-center">No users found</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+</div> 

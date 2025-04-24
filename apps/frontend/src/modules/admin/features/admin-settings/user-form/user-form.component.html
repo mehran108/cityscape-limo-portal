@@ -19,18 +19,8 @@
         </div>
 
         <div class="form-group">
-          <label for="role">Role *</label>
-          <p-dropdown 
-            id="role" 
-            formControlName="role" 
-            [options]="roles" 
-            optionLabel="label" 
-            optionValue="value"
-            placeholder="Select role">
-          </p-dropdown>
-          <small class="p-error" *ngIf="userForm.get('role')?.invalid && userForm.get('role')?.touched">
-            Role is required
-          </small>
+          <label for="role">Role</label>
+          <input pInputText id="role" formControlName="role" [readonly]="true" />
         </div>
 
         <div class="form-group">

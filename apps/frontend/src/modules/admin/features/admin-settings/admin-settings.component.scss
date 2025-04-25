@@ -1,0 +1,189 @@
+.container-fluid {
+  padding: 1rem;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.card {
+  background: var(--surface-card);
+  padding: 1.5rem;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  width: 100%;
+}
+
+.table-container {
+  margin-top: 1rem;
+  width: 100%;
+}
+
+.search-container {
+  max-width: 300px;
+  margin-right: 1rem;
+
+  input {
+    width: 100%;
+    min-width: 250px;
+  }
+}
+
+.action-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+/* Loading Overlay */
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.loading-spinner {
+  text-align: center;
+}
+
+.loading-text {
+  margin-top: 1rem;
+  color: #666;
+}
+
+/* Button Styles */
+.p-button-success {
+  background: transparent !important;
+  color: #032b12 !important;
+
+  &:enabled:hover {
+    background: transparent !important;
+    color: #032b12 !important;
+  }
+
+  &:not(.p-button-text) {
+    background: #032b12 !important;
+    color: #ffffff !important;
+
+    &:enabled:hover {
+      background: #0f964a !important;
+      color: #ffffff !important;
+    }
+  }
+}
+
+/* PrimeNG Custom Styles */
+::ng-deep {
+  .p-datatable {
+    .p-datatable-thead > tr > th {
+      background-color: #f8f9fa;
+      color: #495057;
+      font-weight: 600;
+      padding: 1rem;
+    }
+
+    .p-datatable-tbody > tr > td {
+      padding: 1rem;
+    }
+
+    .p-button.p-button-text {
+      color: #6c757d;
+      
+      &:hover {
+        background: rgba(0, 0, 0, 0.04);
+      }
+    }
+
+    .p-button.p-button-danger {
+      color: #dc3545;
+      
+      &:hover {
+        background: rgba(220, 53, 69, 0.04);
+      }
+    }
+  }
+}
+
+/* Mobile Responsive Styles */
+@media screen and (max-width: 768px) {
+  .container-fluid {
+    padding: 0.5rem;
+    margin: 0;
+  }
+
+  .card {
+    padding: 0.75rem;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .table-container {
+    margin-top: 0.75rem;
+    overflow-x: auto;
+  }
+
+  .search-container {
+    max-width: 100%;
+    margin: 0 0 0.75rem 0;
+
+    input {
+      width: 100%;
+      min-width: 100%;
+      height: 40px;
+      font-size: 0.9rem;
+    }
+  }
+
+  ::ng-deep {
+    .p-datatable {
+      .p-datatable-thead > tr > th {
+        padding: 0.5rem;
+        font-size: 0.85rem;
+      }
+
+      .p-datatable-tbody > tr > td {
+        padding: 0.5rem;
+        font-size: 0.85rem;
+      }
+
+      &.p-datatable-responsive .p-datatable-tbody > tr > td {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 0.5rem;
+        border-bottom: 1px solid #dee2e6;
+
+        &:before {
+          content: attr(data-label);
+          font-weight: 600;
+          margin-bottom: 0.25rem;
+          font-size: 0.8rem;
+        }
+
+        .p-column-title {
+          display: none;
+        }
+      }
+    }
+
+    .p-dialog {
+      width: 100vw !important;
+      height: 100vh !important;
+      margin: 0;
+      max-height: 100vh;
+      border-radius: 0;
+
+      .p-dialog-header {
+        padding: 0.75rem;
+      }
+
+      .p-dialog-content {
+        padding: 0.75rem;
+      }
+    }
+  }
+} 

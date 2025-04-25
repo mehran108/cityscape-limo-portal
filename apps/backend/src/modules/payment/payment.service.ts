@@ -105,7 +105,29 @@ export class PaymentService {
         throw new Error('Booking or customer not found');
       }
 
-      // const downloadLink = `${this.configService.get<string>('APP_HOST')}/pdf/invoice/${bookingId}`;
+      // Generate the PDF buffer
+      const pdfBuffer = await this.pdfService.generateInvoicePdf({
+        invoiceNumber: `INV-${booking.id}`,
+        customerName: booking.customer.name,
+        customerEmail: booking.customer.email,
+        customerPhone: booking.customer.phone,
+        paymentDate: new Date(),
+        scheduledDateTime: booking.scheduledDate,
+        pickupLocation: booking.pickupLocation,
+        destination: booking.destination,
+        vehicleType: booking.vehicleType,
+        noOfPassengers: Number(booking.passengerCount),
+        noOfLuggages: Number(booking.luggageCount),
+        luggageInfo: booking.luggageDetails,
+        baseFare: Number(booking.basePrice),
+        tolls: Number(booking.tolls),
+        gratuity: Number(booking.gratuity),
+        discount: Number(booking.discount),
+        extrasDetails: booking.extrasDetails,
+        extras: Number(booking.extras),
+        administrativeCharges: Number(booking.administrativeCharges),
+        totalAmount: Number(booking.totalPrice),
+      });
 
       await this.mailerService.sendMail({
         to: customerEmail,
@@ -118,6 +140,11 @@ export class PaymentService {
             filename: 'cityscape-logo.png',
             path: 'assets/images/cityscape-logo.png',
             cid: 'company-logo'
+          },
+          {
+            filename: `invoice-${booking.id}.pdf`,
+            content: pdfBuffer,
+            contentType: 'application/pdf'
           }
         ],
         context: {
@@ -134,7 +161,6 @@ export class PaymentService {
           noOfLuggages: booking.luggageCount,
           luggageInfo: booking.luggageDetails,
           totalAmount: amount,
-         
           currentYear: new Date().getFullYear()
         }
       });

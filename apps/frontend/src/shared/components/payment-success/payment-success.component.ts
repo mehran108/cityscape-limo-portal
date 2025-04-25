@@ -54,7 +54,7 @@ export class PaymentSuccessComponent implements OnInit {
       this.countdown--;
       if (this.countdown <= 0) {
         clearInterval(timer);
-        window.location.href = 'https://www.cityscapelimo.com/about-us/';
+        window.location.href = 'https://www.cityscapelimo.com/about/';
       }
     }, 1000);
   }

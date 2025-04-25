@@ -110,12 +110,13 @@ export class PaymentService {
       await this.mailerService.sendMail({
         to: customerEmail,
         from: process.env.SMTP_USER,
+        cc: 'info@cityscapelimo.com',
         subject: 'Payment Confirmation & Invoice',
         template: 'invoice',
         attachments: [
           {
             filename: 'cityscape-logo.png',
-            path: './apps/frontend/src/assets/images/cityscape-logo.png',
+            path: 'assets/images/cityscape-logo.png',
             cid: 'company-logo'
           }
         ],

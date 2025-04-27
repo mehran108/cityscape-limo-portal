@@ -43,7 +43,11 @@ export class CustomerFormComponent implements OnInit {
     return this.fb.group({
       firstName: ['', Validators.required],
       lastName: ['', Validators.required],
-      email: ['', [Validators.required, Validators.email]],
+      email: ['', [
+        Validators.required, 
+        Validators.email,
+        Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)
+      ]],
       phone: ['', Validators.required],
       address: ['', Validators.required],
       // pickupLocation: [''],

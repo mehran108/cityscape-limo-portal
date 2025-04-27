@@ -41,11 +41,11 @@
         </div>
         <div class="info-item">
           <div class="label">Date</div>
-          <div class="value">{{ bookingData.scheduledDate | date:'mediumDate' }}</div>
+          <div class="value">{{ getUtcScheduledTime() }}</div>
         </div>
         <div class="info-item">
           <div class="label">Time</div>
-          <div class="value">{{ bookingData.scheduledTime | date:'shortTime' }}</div>
+          <div class="value">{{getUtcScheduledTime() }}</div>
         </div>
         <div class="info-item">
           <div class="label">Flight Number</div>

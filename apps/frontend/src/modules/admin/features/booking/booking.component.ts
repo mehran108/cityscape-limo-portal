@@ -1,12 +1,13 @@
 /* eslint-disable @nx/enforce-module-boundaries */
 /* eslint-disable @angular-eslint/prefer-standalone */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ApiService } from 'apps/frontend/src/services/api.service';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { Router } from '@angular/router';
 import { environment } from 'apps/frontend/src/environments/environment';
 import { baseURL } from 'apps/frontend/src/environments/environment';
+import { formatUtcDate } from 'apps/frontend/src/utils/date-utils';
 
 interface Booking {
   id: number;
@@ -36,7 +37,7 @@ interface Booking {
   templateUrl: './booking.component.html',
   styleUrl: './booking.component.css'
 })
-export class BookingComponent implements OnInit {
+export class BookingComponent implements OnInit, OnDestroy {
   bookings: Booking[] = [];
   isLoading: boolean = false;
 
@@ -79,7 +80,19 @@ export class BookingComponent implements OnInit {
   ngOnInit() {
     this.getBookings();
     this.initializeLocationAutocomplete();
+    document.addEventListener('visibilitychange', this.handleVisibilityChange);
   }
+
+  ngOnDestroy() {
+    document.removeEventListener('visibilitychange', this.handleVisibilityChange);
+  }
+
+  handleVisibilityChange = () => {
+    if (document.visibilityState === 'visible') {
+      this.getBookings();
+    }
+  };
+
   getBookings() {
     this.isLoading = true;
     this.apiService.getBookings().subscribe({
@@ -90,7 +103,7 @@ export class BookingComponent implements OnInit {
             customerName: booking.customer?.name || 'N/A',
             features: booking.vehicleAddons ? booking.vehicleAddons.split(', ').filter(Boolean) : [],
             scheduledDateTime: booking.scheduledDate ? new Date(booking.scheduledDate) : null,
-            childSeat: booking.extraChildSeat
+            childSeat: booking.extraChildSeat,
           }));
         }
         setTimeout(() => {
@@ -226,5 +239,9 @@ export class BookingComponent implements OnInit {
         clone: true 
       }
     });
+  }
+
+  getUtcScheduledDateTime(booking: Booking): string {
+    return booking.scheduledDateTime ? formatUtcDate(booking.scheduledDateTime) : '';
   }
 }

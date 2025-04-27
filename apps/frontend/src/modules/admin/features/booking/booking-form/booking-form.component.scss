@@ -711,3 +711,48 @@ $bg-light: #f3f4f6;
   width: 50px !important;
   height: 50px !important;
 }
+
+.email-error {
+  color: #dc3545 !important;
+  white-space: nowrap;
+  font-size: 0.85rem;
+  margin-top: 2px;
+  display: block;
+}
+
+.phone-error {
+  color: #dc3545 !important;
+  white-space: nowrap;
+  font-size: 0.85rem;
+  margin-top: 2px;
+  display: block;
+}
+
+// Responsive summary for mobile
+.booking-summary-mobile .summary-grid {
+  @media (max-width: 768px) {
+    display: flex !important;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.5rem 0;
+  }
+  .summary-item {
+    @media (max-width: 768px) {
+      
+      border-radius: 6px;
+      margin-bottom: 0.5rem;
+      width: 100%;
+      height: 35px;
+    }
+    label, span {
+      @media (max-width: 768px) {
+       font-size: 10px !important;
+      }
+    }
+    label i {
+      @media (max-width: 768px) {
+        display: none !important;
+      }
+    }
+  }
+}

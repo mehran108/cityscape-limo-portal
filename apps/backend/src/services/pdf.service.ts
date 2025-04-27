@@ -24,7 +24,7 @@ export class PdfService {
     administrativeCharges: number;
     extras: number;
     discount: number;
-      extrasDetails?: string;
+    extrasDetails?: string;
 
     totalAmount: number;
   }): Promise<Buffer> {
@@ -41,45 +41,61 @@ export class PdfService {
       const secondaryColor = '#666666';
       const accentColor = '#2196f3';
 
-      // Add logo
+      // --- HEADER LAYOUT ---
+      const headerY = 40; // Top margin
+      const logoWidth = 80; // Make logo smaller to match text block height
+      const logoHeight = 80; // Adjust as needed
+
+      // Draw logo (left)
+      let logoPath: string | undefined;
       try {
         const possibleLogoPaths = [
           path.join(process.cwd(), 'apps/frontend/src/assets/images/cityscape-logo.png'),
           path.join(process.cwd(), 'src/assets/images/cityscape-logo.png'),
           path.join(process.cwd(), 'assets/images/cityscape-logo.png'),
-          path.join(process.cwd(), 'public/images/cityscape-logo.png')
+          path.join(process.cwd(), 'public/images/cityscape-logo.png'),
         ];
-
-        const logoPath = possibleLogoPaths.find(p => fs.existsSync(p));
+        logoPath = possibleLogoPaths.find(p => fs.existsSync(p));
         if (logoPath) {
-          doc.image(logoPath, 50, 45, { width: 120 });
-        } else {
-          console.warn('Logo not found in any of the expected locations:', possibleLogoPaths);
+          doc.image(logoPath, 50, headerY, { width: logoWidth, height: logoHeight });
         }
       } catch (error) {
         console.error('Error loading logo:', error);
       }
 
-      // Company Info (Right Aligned)
-      doc.fontSize(10)
-         .fill(secondaryColor)
-         .text('Cityscape Limo Service', 400, 50, { align: 'right' })
-         .text('678 Shore Rd', { align: 'right' })
-         .text('Lindenhurst, NY 11757, USA', { align: 'right' })
-         .text('Tel: +1(631) 988-7347', { align: 'right' })
-         .text('Email: info@cityscapelimo.com', { align: 'right' });
+      // Draw company info (right, same y as logo)
+      const companyInfoX = 400;
+      const companyInfoY = headerY;
+      const companyInfoWidth = 150;
+      doc.fontSize(10).fill(secondaryColor);
+      const companyInfoLines = [
+        'Cityscape Limo',
+        '678 Shore Rd',
+        'Lindenhurst, NY 11757, USA',
+        'Tel: +1(631) 988-7347',
+        'Email: info@cityscapelimo.com'
+      ];
+      companyInfoLines.forEach((line, idx) => {
+        doc.text(line, companyInfoX, companyInfoY + idx * 14, { align: 'right', width: companyInfoWidth });
+      });
 
-      // Add a line
-      doc.moveTo(50, 150)
-         .lineTo(550, 150)
+      // Calculate the bottom Y of the header block (whichever is taller: logo or company info)
+      const companyInfoBlockHeight = companyInfoLines.length * 14;
+      const headerBlockHeight = Math.max(logoHeight, companyInfoBlockHeight);
+      const headerBottomY = headerY + headerBlockHeight + 10; // 10px margin below
+
+      // Draw a line below the header
+      doc.moveTo(50, headerBottomY)
+         .lineTo(550, headerBottomY)
          .strokeColor(accentColor)
          .stroke();
 
-      // Date and Invoice Number
+      // Draw date and invoice number BELOW the header, aligned left and right
+      const infoY = headerBottomY + 20;
       doc.fontSize(10)
          .fill(secondaryColor)
-         .text(`Date: ${new Date().toLocaleDateString()}`, 50, 170)
-         .text(`Invoice #: ${data.invoiceNumber}`, 400, 170, { align: 'right' });
+         .text(`Date: ${formatUtcDate(new Date())}`, 50, infoY, { align: 'left' })
+         .text(`Invoice #: ${data.invoiceNumber}`, 400, infoY, { align: 'right' });
 
       // Customer Information Section
       doc.roundedRect(50, 200, 500, 100, 5)
@@ -130,13 +146,9 @@ export class PdfService {
          .text('Vehicle Type:', leftColumnX, detailsStartY)
          .text(data.vehicleType, leftColumnX + 85, detailsStartY)
          .text('Scheduled Date:', leftColumnX, detailsStartY + lineSpacing)
-         .text(new Date(data.scheduledDateTime).toLocaleDateString(), leftColumnX + 85, detailsStartY + lineSpacing)
+         .text(formatUtcDate(data.scheduledDateTime), leftColumnX + 85, detailsStartY + lineSpacing)
          .text('Scheduled Time:', leftColumnX, detailsStartY + (lineSpacing * 2))
-         .text(new Date(data.scheduledDateTime).toLocaleTimeString([], { 
-           hour: '2-digit', 
-           minute: '2-digit',
-           hour12: true 
-         }), leftColumnX + 85, detailsStartY + (lineSpacing * 2));
+         .text(formatUtcDate(data.scheduledDateTime), leftColumnX + 85, detailsStartY + (lineSpacing * 2));
 
       // Right Column
       doc.text('Passengers:', rightColumnX, detailsStartY)
@@ -329,45 +341,10 @@ export class PdfService {
   //     if (data.vehicleAddons) {
   //       doc.text(`Vehicle Add-ons: ${data.vehicleAddons}`);
   //     }
-  //     doc.text(`Child Present: ${data.isChildPresent ? 'Yes' : 'No'}`);
-  //     if (data.isChildPresent) {
-  //       doc.text(`Extra Child Seat: ${data.extraChildSeat ? 'Yes' : 'No'}`);
-  //     }
-  //     doc.moveDown();
+  //     doc.text(`
+}
 
-  //     // Pricing Details
-  //     doc.fontSize(14).text('Pricing Details:');
-  //     doc.fontSize(12).text(`Base Price: $${data.basePrice.toFixed(2)}`);
-  //     if (data.tolls > 0) {
-  //       doc.text(`Tolls: $${data.tolls.toFixed(2)}`);
-  //     }
-  //     if (data.gratuity > 0) {
-  //       doc.text(`Gratuity: $${data.gratuity.toFixed(2)}`);
-  //     }
-  //     if (data.administrativeCharges > 0) {
-  //       doc.text(`Administrative Charges: $${data.administrativeCharges.toFixed(2)}`);
-  //     }
-  //     if (data.extras > 0) {
-  //       doc.text(`Extras: $${data.extras.toFixed(2)}`);
-  //     }
-  //     if (data.discount > 0) {
-  //       doc.text(`Discount: $${data.discount.toFixed(2)}`);
-  //     }
-  //     doc.moveDown();
-  //     doc.fontSize(16).text(`Total Price: $${data.totalPrice.toFixed(2)}`, { align: 'right' });
-  //     doc.moveDown();
-
-  //     // Status
-  //     doc.fontSize(14).text(`Status: ${data.status}`, { align: 'right' });
-  //     doc.moveDown();
-
-  //     // Footer
-  //     doc.fontSize(10).text(
-  //       `Generated on ${new Date().toLocaleDateString()}`,
-  //       { align: 'center' }
-  //     );
-
-  //     doc.end();
-  //   });
-  // }
-} 
+function formatUtcDate(date: Date | string | number): string {
+  const d = new Date(date);
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')} UTC`;
+}

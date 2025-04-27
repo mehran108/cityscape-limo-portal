@@ -7,6 +7,7 @@ import { BookingDataService } from '../../../services/booking-data.service';
 import { firstValueFrom, Subscription } from 'rxjs';
 import { ApiService } from '../../../services/api.service';
 import { MessageService } from 'primeng/api';
+import { formatUtcDate } from 'apps/frontend/src/utils/date-utils';
 
 interface BookingData {
   id?: string | number;
@@ -182,6 +183,24 @@ export class BookingSummaryComponent implements OnInit, OnDestroy {
       life: 5000,
       styleClass: 'payment-success-toast'
     });
+  }
+
+  getUtcScheduledDate(): string {
+    if (!this.bookingData) return '';
+    return formatUtcDate(this.bookingData.scheduledDate);
+  }
+
+  getUtcScheduledTime(): string {
+    if (!this.bookingData) return '';
+    // If scheduledTime is a separate field, combine with date for full UTC, else just use date
+    if (this.bookingData.scheduledTime) {
+      const date = new Date(this.bookingData.scheduledDate);
+      const time = new Date(this.bookingData.scheduledTime);
+      date.setUTCHours(time.getUTCHours());
+      date.setUTCMinutes(time.getUTCMinutes());
+      return formatUtcDate(date);
+    }
+    return formatUtcDate(this.bookingData.scheduledDate);
   }
 }
 

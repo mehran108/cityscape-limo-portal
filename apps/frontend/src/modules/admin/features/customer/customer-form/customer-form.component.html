@@ -50,7 +50,7 @@
           </div>
           <input pInputText id="email" formControlName="email" type="email" placeholder="Enter email address" />
           <small class="p-error" *ngIf="customerForm.get('email')?.invalid && customerForm.get('email')?.touched">
-            Valid email is required.
+            Please enter a valid email address (e.g. example&#64;gmail.com)
           </small>
         </div>
       </div>

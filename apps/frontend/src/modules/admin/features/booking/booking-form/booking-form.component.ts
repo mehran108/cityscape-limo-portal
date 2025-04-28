@@ -8,7 +8,7 @@ import { PaymentService } from '../../../../../services/payment.service';
 import { ApiService } from '../../../../../services/api.service';
 import { BookingDataService } from '../../../../../services/booking-data.service';
 import { formatUtcDate, formatLocalDate, convertUtcToLocal } from 'apps/frontend/src/utils/date-utils';
-
+import moment from 'moment';
 
 @Component({
   selector: 'app-booking-form',
@@ -663,10 +663,12 @@ export class BookingFormComponent implements OnInit {
 
   getFormattedDateTime(): string {
     if (this.scheduledDate && this.scheduledTime) {
-      const date = new Date(this.scheduledDate);
-      date.setHours(this.scheduledTime.getHours());
-      date.setMinutes(this.scheduledTime.getMinutes());
-      return formatLocalDate(date);
+      // const date = new Date(this.scheduledDate);
+      // date.setHours(this.scheduledTime.getHours());
+      // date.setMinutes(this.scheduledTime.getMinutes());
+      // return formatLocalDate(date);
+      return moment.utc(`${this.scheduledDate} ${this.scheduledTime}`).format('YYYY-MM-DD hh:mm a')
+
     }
     return '';
   }

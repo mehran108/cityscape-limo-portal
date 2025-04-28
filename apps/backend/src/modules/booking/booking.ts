@@ -1,4 +1,4 @@
-import { Entity, Column, PrimaryGeneratedColumn, ManyToOne } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, ManyToOne, Timestamp } from 'typeorm';
 import { Customer } from '../customer/customer';
 
 @Entity()
@@ -16,7 +16,7 @@ export class Booking {
   destination: string;
 
   @Column()
-  scheduledDate: Date;
+  scheduledDate: Timestamp;
 
   @Column()
   scheduledTime: Date;

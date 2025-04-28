@@ -153,7 +153,7 @@ export class PaymentService {
           customerName: booking.customer.name,
           customerEmail: booking.customer.email,
           customerPhone: booking.customer.phone,
-          scheduledDateTime: booking.scheduledDate,
+          scheduledDateTime: moment.utc(booking.scheduledDate).format('YYYY-MM-DD HH:mm:ss'),
           pickupLocation: booking.pickupLocation,
           destination: booking.destination,
           vehicleType: booking.vehicleType,

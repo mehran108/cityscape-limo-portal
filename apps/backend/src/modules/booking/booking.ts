@@ -75,4 +75,7 @@ export class Booking {
   totalPrice: number;
   @Column()
   extrasDetails: string;
+
+  @Column({ nullable: false, default: false })
+  isPaid: boolean;
 }

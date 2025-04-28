@@ -14,7 +14,7 @@
           <label for="email">Email *</label>
           <input pInputText id="email" formControlName="email" placeholder="Enter email" />
           <small class="p-error" *ngIf="userForm.get('email')?.invalid && userForm.get('email')?.touched">
-            Valid email is required
+            Please enter a valid email address (e.g. example&#64;gmail.com)
           </small>
         </div>
 

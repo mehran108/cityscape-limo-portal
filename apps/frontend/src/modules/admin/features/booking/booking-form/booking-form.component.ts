@@ -7,6 +7,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { PaymentService } from '../../../../../services/payment.service';
 import { ApiService } from '../../../../../services/api.service';
 import { BookingDataService } from '../../../../../services/booking-data.service';
+import { formatUtcDate, formatLocalDate, convertUtcToLocal } from 'apps/frontend/src/utils/date-utils';
 
 
 @Component({
@@ -232,6 +233,17 @@ export class BookingFormComponent implements OnInit {
       return false;
     }
 
+    // Add email validation
+    const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    if (!emailPattern.test(this.customerEmail)) {
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Validation Error',
+        detail: 'Please enter a valid email address (e.g. example@gmail.com)'
+      });
+      return false;
+    }
+
     // Add phone number validation
     if (!/^\d+$/.test(this.customerPhone)) {
       this.messageService.add({
@@ -244,6 +256,18 @@ export class BookingFormComponent implements OnInit {
 
     return true;
   }
+
+  // Add method for email validation in template
+  isValidEmail(email: string): boolean {
+    if (!email) return true; // Don't show error if empty
+    const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    return emailPattern.test(email);
+  }
+
+  // isValidPhone(phone: string): boolean {
+  //   if (!phone) return true; // Don't show error if empty
+  //   return /^\d+$/.test(phone);
+  // }
 
   private validateTripDetails(): boolean {
     if (!this.pickupLocation || !this.destination || !this.scheduledDate || !this.scheduledTime) {
@@ -588,8 +612,9 @@ export class BookingFormComponent implements OnInit {
         this.destination = booking.destination;
         this.flightNo = booking.flightNo;
         this.noOfHours = booking.noOfHours || 0;
-        this.scheduledDate = new Date(booking.scheduledDate);
-        this.scheduledTime = new Date(booking.scheduledTime);
+        // Convert UTC dates to local time
+        this.scheduledDate = convertUtcToLocal(booking.scheduledDate);
+        this.scheduledTime = convertUtcToLocal(booking.scheduledTime);
         this.selectedVehicleType = booking.vehicleType;
         this.selectedTripType = booking.tripType;
         this.selectedFeatures = booking.vehicleAddons ? booking.vehicleAddons.split(', ').filter(Boolean) : [];
@@ -629,28 +654,19 @@ export class BookingFormComponent implements OnInit {
         this.messageService.add({
           severity: 'error',
           summary: 'Error',
-          detail: 'Failed to load booking details'
+          detail: 'Failed to load booking data'
         });
         this.isLoading = false;
       }
     });
   }
 
-
-
   getFormattedDateTime(): string {
     if (this.scheduledDate && this.scheduledTime) {
       const date = new Date(this.scheduledDate);
       date.setHours(this.scheduledTime.getHours());
       date.setMinutes(this.scheduledTime.getMinutes());
-      return date.toLocaleString('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-        hour: 'numeric',
-        minute: '2-digit',
-        hour12: true
-      });
+      return formatLocalDate(date);
     }
     return '';
   }

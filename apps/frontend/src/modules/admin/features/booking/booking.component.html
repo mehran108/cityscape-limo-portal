@@ -77,8 +77,8 @@
                             </span>
                         </td>
                         <td>
-                            <span pTooltip="{{booking.scheduledDateTime | date:'medium'}}" tooltipPosition="top">
-                                {{booking.scheduledDateTime | date:'medium'}}
+                            <span pTooltip="{{ getUtcScheduledDateTime(booking) }}" tooltipPosition="top">
+                                {{ getUtcScheduledDateTime(booking) }}
                             </span>
                         </td>
                         <td>

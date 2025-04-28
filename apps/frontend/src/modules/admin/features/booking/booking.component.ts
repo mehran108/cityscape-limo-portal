@@ -8,6 +8,7 @@ import { Router } from '@angular/router';
 import { environment } from 'apps/frontend/src/environments/environment';
 import { baseURL } from 'apps/frontend/src/environments/environment';
 import { formatUtcDate } from 'apps/frontend/src/utils/date-utils';
+import moment from 'moment';
 
 interface Booking {
   id: number;
@@ -103,6 +104,7 @@ export class BookingComponent implements OnInit, OnDestroy {
             customerName: booking.customer?.name || 'N/A',
             features: booking.vehicleAddons ? booking.vehicleAddons.split(', ').filter(Boolean) : [],
             scheduledDateTime: booking.scheduledDate ? new Date(booking.scheduledDate) : null,
+            scheduledDate: moment.utc(booking.scheduledDate),
             childSeat: booking.extraChildSeat,
           }));
         }

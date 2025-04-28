@@ -422,15 +422,6 @@ export class BookingFormComponent implements OnInit {
       return;
     }
 
-    // Combine date and time
-    let scheduledDateTime = new Date();
-    if (this.scheduledDate && this.scheduledTime) {
-      scheduledDateTime = new Date(this.scheduledDate);
-      scheduledDateTime.setHours(this.scheduledTime.getHours());
-      scheduledDateTime.setMinutes(this.scheduledTime.getMinutes());
-      scheduledDateTime.setSeconds(0);
-      scheduledDateTime.setMilliseconds(0);
-    }
 
     // Show confirmation dialog with appropriate message for edit mode
     this.confirmationService.confirm({
@@ -438,7 +429,7 @@ export class BookingFormComponent implements OnInit {
       header: `${this.editMode ? 'Update' : 'Confirm'} Booking`,
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.submitBooking(scheduledDateTime);
+        this.submitBooking(this.scheduledDate);
       },
       reject: () => {
         this.messageService.add({
@@ -475,7 +466,7 @@ export class BookingFormComponent implements OnInit {
     return true;
   }
 
-  private submitBooking(scheduledDateTime: Date): void {
+  private submitBooking(scheduledDateTime: any): void {
     this.isLoading = true;
     
     const customerData = {
@@ -613,8 +604,8 @@ export class BookingFormComponent implements OnInit {
         this.flightNo = booking.flightNo;
         this.noOfHours = booking.noOfHours || 0;
         // Convert UTC dates to local time
-        this.scheduledDate = convertUtcToLocal(booking.scheduledDate);
-        this.scheduledTime = convertUtcToLocal(booking.scheduledTime);
+        this.scheduledDate = moment.utc(booking.scheduledDate).toDate();
+        this.scheduledTime = booking.scheduledTime;
         this.selectedVehicleType = booking.vehicleType;
         this.selectedTripType = booking.tripType;
         this.selectedFeatures = booking.vehicleAddons ? booking.vehicleAddons.split(', ').filter(Boolean) : [];
@@ -667,7 +658,7 @@ export class BookingFormComponent implements OnInit {
       // date.setHours(this.scheduledTime.getHours());
       // date.setMinutes(this.scheduledTime.getMinutes());
       // return formatLocalDate(date);
-      return moment.utc(`${this.scheduledDate} ${this.scheduledTime}`).format('YYYY-MM-DD hh:mm a')
+      return moment(this.scheduledDate).format('YYYY-MM-DD HH:mm')
 
     }
     return '';

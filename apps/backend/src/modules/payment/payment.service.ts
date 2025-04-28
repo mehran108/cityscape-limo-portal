@@ -7,6 +7,7 @@ import { Payment } from './payment';
 import { MailerService } from '@nestjs-modules/mailer';
 import { Booking } from '../booking/booking';
 import { PdfService } from '../../services/pdf.service';
+import moment from 'moment';
 
 @Injectable()
 export class PaymentService {
@@ -112,7 +113,7 @@ export class PaymentService {
         customerEmail: booking.customer.email,
         customerPhone: booking.customer.phone,
         paymentDate: new Date(),
-        scheduledDateTime: booking.scheduledDate,
+        scheduledDateTime: moment.utc(booking.scheduledDate).format('YYYY-MM-DD HH:mm:ss'),
         pickupLocation: booking.pickupLocation,
         destination: booking.destination,
         vehicleType: booking.vehicleType,

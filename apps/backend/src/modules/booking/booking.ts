@@ -16,7 +16,7 @@ export class Booking {
   destination: string;
 
   @Column()
-  scheduledDate: Timestamp;
+  scheduledDate: Date;
 
   @Column()
   scheduledTime: Date;

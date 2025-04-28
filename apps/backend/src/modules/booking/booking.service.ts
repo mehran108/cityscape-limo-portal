@@ -8,7 +8,7 @@ import { Booking } from './booking';
 import { MailerService } from '@nestjs-modules/mailer';
 import { Customer } from '../customer/customer';
 import { Payment } from '../payment/payment';
-
+import moment from 'moment';
 @Injectable()
 export class BookingService {
   constructor(
@@ -55,9 +55,6 @@ export class BookingService {
       // Send confirmation email
       if (customer.email) {
         try {
-          const scheduledDate = new Date(newBooking.scheduledDate);
-          const formattedDate = scheduledDate.toLocaleDateString();
-          const formattedTime = scheduledDate.toLocaleTimeString();
 
           // Log the email being sent for debugging
           console.log(`Preparing to send email to customer:`, {
@@ -97,7 +94,7 @@ export class BookingService {
             context: {
               customerName: customer.name,
               amount: newBooking.totalPrice,
-              scheduledDateTime: newBooking.scheduledDate,
+              scheduledDateTime: moment.utc(newBooking.scheduledDate).format('YYYY-MM-DD HH:mm:ss'),
               paymentLink: `${process.env.APP_HOST}/booking-summary?id=${newBooking.id}&payment=true`,
               pickupLocation: newBooking.pickupLocation,
               destination: newBooking.destination,
@@ -179,9 +176,6 @@ export class BookingService {
       // Send confirmation email
       if (customer.email) {
         try {
-          const scheduledDate = new Date(updatedBooking.scheduledDate);
-          const formattedDate = scheduledDate.toLocaleDateString();
-          const formattedTime = scheduledDate.toLocaleTimeString();
 
           // Log the email being sent for debugging
           console.log(`Preparing to send email to customer:`, {
@@ -221,7 +215,7 @@ export class BookingService {
             context: {
               customerName: customer.name,
               amount: updatedBooking.totalPrice,
-              scheduledDateTime: updatedBooking.scheduledDate,
+              scheduledDateTime: moment.utc(updatedBooking.scheduledDate).format('YYYY-MM-DD HH:mm:ss'),
               paymentLink: `${process.env.APP_HOST}/booking-summary?id=${updatedBooking.id}&payment=true`,
               pickupLocation: updatedBooking.pickupLocation,
               destination: updatedBooking.destination,

@@ -11,7 +11,7 @@ export class PdfService {
     customerEmail: string;
     customerPhone: string;
     paymentDate: Date;
-    scheduledDateTime: Date;
+    scheduledDateTime: string;
     pickupLocation: string;
     destination: string;
     vehicleType: string;

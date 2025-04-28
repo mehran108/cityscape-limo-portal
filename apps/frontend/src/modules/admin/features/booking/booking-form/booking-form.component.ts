@@ -652,13 +652,8 @@ export class BookingFormComponent implements OnInit {
   }
 
   getFormattedDateTime(): string {
-    if (this.scheduledDate && this.scheduledTime) {
-      // const date = new Date(this.scheduledDate);
-      // date.setHours(this.scheduledTime.getHours());
-      // date.setMinutes(this.scheduledTime.getMinutes());
-      // return formatLocalDate(date);
-      return moment(this.scheduledDate).format('YYYY-MM-DD HH:mm')
-
+    if (this.scheduledDate) {
+      return moment(this.scheduledDate).format('YYYY-MM-DD HH:mm');
     }
     return '';
   }

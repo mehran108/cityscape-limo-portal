@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 import PDFDocument from 'pdfkit';
 import fs from 'fs';
 import path from 'path';
-import {Moment  } from 'moment';
 import moment from 'moment';
 @Injectable()
 export class PdfService {
@@ -90,7 +89,7 @@ export class PdfService {
          .lineTo(550, headerBottomY)
          .strokeColor(accentColor)
          .stroke();
-
+      console.log('Date while sending PDF:', data.scheduledDateTime);
       // Draw date and invoice number BELOW the header, aligned left and right
       const infoY = headerBottomY + 20;
       doc.fontSize(10)

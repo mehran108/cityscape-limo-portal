@@ -101,7 +101,7 @@ export class PaymentService {
         where: { id: bookingId },
         relations: ['customer']
       });
-      
+      console.log('Booking details:', booking);
       if (!booking || !booking.customer) {
         throw new Error('Booking or customer not found');
       }

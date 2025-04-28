@@ -2,7 +2,7 @@ import { Controller, Get, Param, Res } from '@nestjs/common';
 import { Response } from 'express';
 import { PdfService } from '../../services/pdf.service';
 import { BookingService } from '../booking/booking.service';
-
+import moment from 'moment';
 @Controller('pdf')
 export class PdfController {
   constructor(
@@ -31,7 +31,7 @@ export class PdfController {
         customerEmail: booking.customer.email,
         customerPhone: booking.customer.phone,
         paymentDate: new Date(),
-        scheduledDateTime: booking.scheduledDate,
+        scheduledDateTime: moment.utc(booking.scheduledDate).format('YYYY-MM-DD HH:mm:ss'),
         pickupLocation: booking.pickupLocation,
         destination: booking.destination,
         vehicleType: booking.vehicleType,

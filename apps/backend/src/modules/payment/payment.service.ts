@@ -153,7 +153,6 @@ export class PaymentService {
           customerName: booking.customer.name,
           customerEmail: booking.customer.email,
           customerPhone: booking.customer.phone,
-          paymentDate: new Date(),
           scheduledDateTime: booking.scheduledDate,
           pickupLocation: booking.pickupLocation,
           destination: booking.destination,

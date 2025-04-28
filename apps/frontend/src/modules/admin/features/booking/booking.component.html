@@ -77,7 +77,7 @@
                             </span>
                         </td>
                         <td>
-                            <span pTooltip="{{ getUtcScheduledDateTime(booking) }}" tooltipPosition="top">
+                            <span pTooltip="{{ booking.scheduledDate | date: 'mm/dd/yyyy HH:mm' }}" tooltipPosition="top">
                                 {{ booking.scheduledDate | date: 'mm/dd/yyyy HH:mm' }}
                             </span>
                         </td>

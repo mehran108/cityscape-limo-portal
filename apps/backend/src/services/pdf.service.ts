@@ -2,7 +2,8 @@ import { Injectable } from '@nestjs/common';
 import PDFDocument from 'pdfkit';
 import fs from 'fs';
 import path from 'path';
-
+import {Moment  } from 'moment';
+import moment from 'moment';
 @Injectable()
 export class PdfService {
   async generateInvoicePdf(data: {
@@ -94,7 +95,7 @@ export class PdfService {
       const infoY = headerBottomY + 20;
       doc.fontSize(10)
          .fill(secondaryColor)
-         .text(`Date: ${formatUtcDate(new Date())}`, 50, infoY, { align: 'left' })
+         .text(`Date: ${moment.utc(data.scheduledDateTime).format('YYYY-MM-DD HH:mm')}`, 50, infoY, { align: 'left' })
          .text(`Invoice #: ${data.invoiceNumber}`, 400, infoY, { align: 'right' });
 
       // Customer Information Section
@@ -146,9 +147,9 @@ export class PdfService {
          .text('Vehicle Type:', leftColumnX, detailsStartY)
          .text(data.vehicleType, leftColumnX + 85, detailsStartY)
          .text('Scheduled Date:', leftColumnX, detailsStartY + lineSpacing)
-         .text(formatUtcDate(data.scheduledDateTime), leftColumnX + 85, detailsStartY + lineSpacing)
+         .text(moment.utc(data.scheduledDateTime).format('YYYY-MM-DD HH:mm'), leftColumnX + 85, detailsStartY + lineSpacing)
          .text('Scheduled Time:', leftColumnX, detailsStartY + (lineSpacing * 2))
-         .text(formatUtcDate(data.scheduledDateTime), leftColumnX + 85, detailsStartY + (lineSpacing * 2));
+         .text(moment.utc(data.scheduledDateTime).format('YYYY-MM-DD HH:mm'), leftColumnX + 85, detailsStartY + (lineSpacing * 2));
 
       // Right Column
       doc.text('Passengers:', rightColumnX, detailsStartY)

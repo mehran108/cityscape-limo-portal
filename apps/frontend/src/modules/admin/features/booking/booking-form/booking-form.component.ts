@@ -270,7 +270,7 @@ export class BookingFormComponent implements OnInit {
   // }
 
   private validateTripDetails(): boolean {
-    if (!this.pickupLocation || !this.destination || !this.scheduledDate || !this.scheduledTime) {
+    if (!this.pickupLocation || !this.destination || !this.scheduledDate) {
       this.messageService.add({
         severity: 'error',
         summary: 'Validation Error',
@@ -446,7 +446,6 @@ export class BookingFormComponent implements OnInit {
       { field: this.pickupLocation, name: 'Pickup Location' },
       { field: this.destination, name: 'Destination' },
       { field: this.scheduledDate, name: 'Date' },
-      { field: this.scheduledTime, name: 'Time' },
       { field: this.selectedVehicleType, name: 'Vehicle Type' },
       { field: this.selectedTripType, name: 'Trip Type' },
       { field: this.customerName, name: 'Customer Name' },

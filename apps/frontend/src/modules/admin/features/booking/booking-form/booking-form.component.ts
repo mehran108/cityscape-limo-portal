@@ -28,7 +28,8 @@ export class BookingFormComponent implements OnInit {
   isLoading = false;
   
   // Form data
-  scheduledDate: Date | null = null;
+  scheduledDate: string | '' = '';
+  scheduledDateUTC: Date | null = null;
   scheduledTime: Date | null = null;
   selectedVehicleType = '';
   selectedFeatures = [];
@@ -429,7 +430,7 @@ export class BookingFormComponent implements OnInit {
       header: `${this.editMode ? 'Update' : 'Confirm'} Booking`,
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.submitBooking(this.scheduledDate);
+        this.submitBooking(this.scheduledDateUTC);
       },
       reject: () => {
         this.messageService.add({
@@ -488,8 +489,9 @@ export class BookingFormComponent implements OnInit {
             destination: this.destination,
             flightNo: this.flightNo,
             noOfHours: this.noOfHours,
-            scheduledDate: scheduledDateTime,
-            scheduledTime: scheduledDateTime,
+             scheduledDate: moment(scheduledDateTime).format('YYYY-MM-DD HH:mm:ss'),
+            // scheduledDateUTC: moment(scheduledDateTime).format('YYYY-MM-DD HH:mm:ss'),
+            // scheduledTime: moment.utc(scheduledDateTime).format('HH:mm:ss'),
             vehicleType: this.selectedVehicleType,
             tripType: this.selectedTripType,
             vehicleAddons: this.selectedFeatures.join(', '),
@@ -515,7 +517,7 @@ export class BookingFormComponent implements OnInit {
               phone: this.customerPhone
             }
           };
-
+         
           // Add bookingId only for create flow, not for update
           if (!this.editMode) {
             bookingData.bookingId = this.bookingId || null;
@@ -603,7 +605,9 @@ export class BookingFormComponent implements OnInit {
         this.flightNo = booking.flightNo;
         this.noOfHours = booking.noOfHours || 0;
         // Convert UTC dates to local time
-        this.scheduledDate = moment.utc(booking.scheduledDate).toDate();
+        // this.scheduledDate = moment.utc(booking.scheduledDate).toDate();
+        this.scheduledDate = booking.scheduledDate.toString();
+        this.scheduledDateUTC = moment(booking.scheduledDate).toDate();
         this.scheduledTime = booking.scheduledTime;
         this.selectedVehicleType = booking.vehicleType;
         this.selectedTripType = booking.tripType;
@@ -614,6 +618,9 @@ export class BookingFormComponent implements OnInit {
         this.noOfPassengers = booking.passengerCount || 1;
         this.noOfLuggages = booking.luggageCount || 0;
         this.extrasDetails = booking.extrasDetails;
+
+        console.log('Scheduled Date:', booking.scheduledDate);
+        console.log('Scheduled Date UTC:', moment.utc(booking.scheduledDate, 'YYYY-MM-DD HH:mm:ss').toDate());
         
         // Load price-related fields
         this.basePrice = Number(booking.basePrice) || 0;
@@ -652,8 +659,9 @@ export class BookingFormComponent implements OnInit {
   }
 
   getFormattedDateTime(): string {
-    if (this.scheduledDate) {
-      return moment(this.scheduledDate).format('YYYY-MM-DD HH:mm');
+    if (this.scheduledDateUTC) {
+      console.log('Scheduled Date1:', this.scheduledDateUTC);
+      return moment(this.scheduledDateUTC).format('YYYY-MM-DD HH:mm');
     }
     return '';
   }

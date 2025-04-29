@@ -94,7 +94,7 @@ export class BookingService {
             context: {
               customerName: customer.name,
               amount: newBooking.totalPrice,
-              scheduledDateTime: moment.utc(newBooking.scheduledDate).format('YYYY-MM-DD HH:mm:ss'),
+              scheduledDateTime: moment(newBooking.scheduledDate).format('YYYY-MM-DD HH:mm:ss'),
               paymentLink: `${process.env.APP_HOST}/booking-summary?id=${newBooking.id}&payment=true`,
               pickupLocation: newBooking.pickupLocation,
               destination: newBooking.destination,
@@ -126,6 +126,7 @@ export class BookingService {
 
   async findAll(): Promise<Booking[]> {
     return this.bookingRepository.find({
+      order: { id: 'DESC' }, // Order by ID in descending order
       relations: ['customer'] // Include customer relation
     });
   }
@@ -215,7 +216,7 @@ export class BookingService {
             context: {
               customerName: customer.name,
               amount: updatedBooking.totalPrice,
-              scheduledDateTime: moment.utc(updatedBooking.scheduledDate).format('YYYY-MM-DD HH:mm:ss'),
+              scheduledDateTime: moment(updatedBooking.scheduledDate).format('YYYY-MM-DD HH:mm:ss'),
               paymentLink: `${process.env.APP_HOST}/booking-summary?id=${updatedBooking.id}&payment=true`,
               pickupLocation: updatedBooking.pickupLocation,
               destination: updatedBooking.destination,

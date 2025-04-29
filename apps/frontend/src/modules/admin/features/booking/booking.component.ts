@@ -23,7 +23,7 @@ interface Booking {
   pickupLatLng?: { lat: number; lng: number };
   destination: string;
   destinationLatLng?: { lat: number; lng: number };
-  scheduledDateTime: Date;
+  scheduledDateTime: string;
   customer?: {
     id: number;
     name: string;
@@ -103,8 +103,8 @@ export class BookingComponent implements OnInit, OnDestroy {
             ...booking,
             customerName: booking.customer?.name || 'N/A',
             features: booking.vehicleAddons ? booking.vehicleAddons.split(', ').filter(Boolean) : [],
-            scheduledDateTime: booking.scheduledDate ? new Date(booking.scheduledDate) : null,
-            scheduledDate: moment.utc(booking.scheduledDate),
+            scheduledDateTime: booking.scheduledDate ? '' : null,
+            scheduledDate: booking.scheduledDate ,
             childSeat: booking.extraChildSeat,
           }));
         }

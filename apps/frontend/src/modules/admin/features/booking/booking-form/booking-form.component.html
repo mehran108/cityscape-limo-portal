@@ -91,8 +91,9 @@
                         <div class="form-grid">
                             <div class="form-group">
                                 <label><i class="pi pi-calendar"></i>Pickup Date</label>
-                                <p-calendar class="custom-fontsize" [(ngModel)]="scheduledDate" [minDate]="minDate"
-                                    [showIcon]="true" [showTime]="true" dateFormat="dd/mm/yy" placeholder="Select date">
+                                <p-calendar class="custom-fontsize" 
+                                 [(ngModel)]="scheduledDateUTC" [minDate]="minDate"
+                                    [showIcon]="true"  [showTime]="true"  placeholder="Select date">
                                 </p-calendar>
                             </div>
 

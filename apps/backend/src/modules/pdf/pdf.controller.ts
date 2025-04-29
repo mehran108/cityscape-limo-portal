@@ -31,7 +31,7 @@ export class PdfController {
         customerEmail: booking.customer.email,
         customerPhone: booking.customer.phone,
         paymentDate: new Date(),
-        scheduledDateTime: moment.utc(booking.scheduledDate).format('YYYY-MM-DD HH:mm:ss'),
+        scheduledDateTime: moment(booking.scheduledDate).format('YYYY-MM-DD HH:mm:ss'),
         pickupLocation: booking.pickupLocation,
         destination: booking.destination,
         vehicleType: booking.vehicleType,

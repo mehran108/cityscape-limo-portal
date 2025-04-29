@@ -243,7 +243,7 @@
 </head>
 <body>
     <div class="container">
-        <div class="logo">
+       <div class="logo">
             <img src="cid:company-logo" alt="City Scape Limo">
         </div>
 
@@ -255,7 +255,7 @@
                 <div class="total-amount">TOTAL AMOUNT</div>
                 <div class="amount">${{amount}}</div>
                 <div class="schedule-box">
-                    <div class="schedule-text">Scheduled for <span>{{formatDate scheduledDateTime}}</span></div>
+                    <div class="schedule-text">Scheduled for <span>{{ scheduledDateTime}}</span></div>
                 </div>
                 <a href="{{paymentLink}}" class="pay-button">Pay Now</a>
             </div>
@@ -268,7 +268,7 @@
                 
                 <div class="detail-row">
                     <div class="detail-label">Pickup Time</div>
-                    <div class="detail-value">{{formatDate scheduledDateTime}}</div>
+                    <div class="detail-value">{{ scheduledDateTime}}</div>
                 </div>
 
                 <div class="detail-row">

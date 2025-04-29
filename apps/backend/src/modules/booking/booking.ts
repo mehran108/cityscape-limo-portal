@@ -18,7 +18,7 @@ export class Booking {
   @Column()
   scheduledDate: string;
 
-  @Column()
+  @Column({ nullable: false, default: null })
   scheduledTime: Date;
 
   @Column()

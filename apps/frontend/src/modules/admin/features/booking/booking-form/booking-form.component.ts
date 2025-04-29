@@ -446,7 +446,7 @@ export class BookingFormComponent implements OnInit {
     const requiredFields = [
       { field: this.pickupLocation, name: 'Pickup Location' },
       { field: this.destination, name: 'Destination' },
-      { field: this.scheduledDate, name: 'Date' },
+      { field: this.scheduledDateUTC, name: 'Date' },
       { field: this.selectedVehicleType, name: 'Vehicle Type' },
       { field: this.selectedTripType, name: 'Trip Type' },
       { field: this.customerName, name: 'Customer Name' },

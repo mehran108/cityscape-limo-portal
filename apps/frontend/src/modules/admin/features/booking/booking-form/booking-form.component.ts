@@ -224,39 +224,39 @@ export class BookingFormComponent implements OnInit {
   // }
 
   // Update the validateCustomerDetails method
-  private validateCustomerDetails(): boolean {
-    if (!this.customerName || !this.customerEmail || !this.customerPhone) {
-      this.messageService.add({
-        severity: 'error',
-        summary: 'Validation Error',
-        detail: 'Please fill in all required customer details'
-      });
-      return false;
-    }
+  // private validateCustomerDetails(): boolean {
+  //   if (!this.customerName || !this.customerEmail || !this.customerPhone) {
+  //     this.messageService.add({
+  //       severity: 'error',
+  //       summary: 'Validation Error',
+  //       detail: 'Please fill in all required customer details'
+  //     });
+  //     return false;
+  //   }
 
-    // Add email validation
-    const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-    if (!emailPattern.test(this.customerEmail)) {
-      this.messageService.add({
-        severity: 'error',
-        summary: 'Validation Error',
-        detail: 'Please enter a valid email address (e.g. example@gmail.com)'
-      });
-      return false;
-    }
+  //   // Add email validation
+  //   const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+  //   if (!emailPattern.test(this.customerEmail)) {
+  //     this.messageService.add({
+  //       severity: 'error',
+  //       summary: 'Validation Error',
+  //       detail: 'Please enter a valid email address (e.g. example@gmail.com)'
+  //     });
+  //     return false;
+  //   }
 
-    // Add phone number validation
-    if (!/^\d+$/.test(this.customerPhone)) {
-      this.messageService.add({
-        severity: 'error',
-        summary: 'Validation Error',
-        detail: 'Phone number must contain only numbers'
-      });
-      return false;
-    }
+  //   // Add phone number validation
+  //   if (!/^\d+$/.test(this.customerPhone)) {
+  //     this.messageService.add({
+  //       severity: 'error',
+  //       summary: 'Validation Error',
+  //       detail: 'Phone number must contain only numbers'
+  //     });
+  //     return false;
+  //   }
 
-    return true;
-  }
+  //   return true;
+  // }
 
   // Add method for email validation in template
   isValidEmail(email: string): boolean {
@@ -270,41 +270,41 @@ export class BookingFormComponent implements OnInit {
   //   return /^\d+$/.test(phone);
   // }
 
-  private validateTripDetails(): boolean {
-    if (!this.pickupLocation || !this.destination || !this.scheduledDateUTC) {
-      this.messageService.add({
-        severity: 'error',
-        summary: 'Validation Error',
-        detail: 'Please fill in all required trip details'
-      });
-      return false;
-    }
-    return true;
-  }
+  // private validateTripDetails(): boolean {
+  //   if (!this.pickupLocation || !this.destination || !this.scheduledDateUTC) {
+  //     this.messageService.add({
+  //       severity: 'error',
+  //       summary: 'Validation Error',
+  //       detail: 'Please fill in all required trip details'
+  //     });
+  //     return false;
+  //   }
+  //   return true;
+  // }
 
-  private validateVehicleSelection(): boolean {
-    if (!this.selectedVehicleType) {
-      this.messageService.add({
-        severity: 'error',
-        summary: 'Validation Error',
-        detail: 'Please select a vehicle type'
-      });
-      return false;
-    }
-    return true;
-  }
+  // private validateVehicleSelection(): boolean {
+  //   if (!this.selectedVehicleType) {
+  //     this.messageService.add({
+  //       severity: 'error',
+  //       summary: 'Validation Error',
+  //       detail: 'Please select a vehicle type'
+  //     });
+  //     return false;
+  //   }
+  //   return true;
+  // }
 
-  private validatePreferences(): boolean {
-    if (!this.selectedTripType) {
-      this.messageService.add({
-        severity: 'error',
-        summary: 'Validation Error',
-        detail: 'Please select a trip type'
-      });
-      return false;
-    }
-    return true;
-  }
+  // private validatePreferences(): boolean {
+  //   if (!this.selectedTripType) {
+  //     this.messageService.add({
+  //       severity: 'error',
+  //       summary: 'Validation Error',
+  //       detail: 'Please select a trip type'
+  //     });
+  //     return false;
+  //   }
+  //   return true;
+  // }
 
   calculateTotalPrice(): void {
     // Calculate subtotal
@@ -347,23 +347,23 @@ export class BookingFormComponent implements OnInit {
     let canProceed = true;
 
     // Validate based on current step
-    switch (this.activeIndex) {
-      case 0:
-        canProceed = this.validateCustomerDetails();
-        break;
-      case 1:
-        canProceed = this.validateTripDetails();
-        break;
-      case 2:
-        canProceed = this.validateVehicleSelection();
-        break;
-      case 3:
-        canProceed = this.validatePreferences();
-        break;
-      case 4:
-        canProceed = this.validatePriceDetails();
-        break;
-    }
+    // switch (this.activeIndex) {
+    //   case 0:
+    //     canProceed = this.validateCustomerDetails();
+    //     break;
+    //   case 1:
+    //     canProceed = this.validateTripDetails();
+    //     break;
+    //   case 2:
+    //     canProceed = this.validateVehicleSelection();
+    //     break;
+    //   case 3:
+    //     canProceed = this.validatePreferences();
+    //     break;
+    //   case 4:
+    //     canProceed = this.validatePriceDetails();
+    //     break;
+    // }
 
     // Only proceed if validation passes
     if (canProceed && this.activeIndex < this.steps.length - 1) {
@@ -414,14 +414,14 @@ export class BookingFormComponent implements OnInit {
   }
   onSubmit(): void {
     // Validate required fields
-    if (!this.validateRequiredFields()) {
-      this.messageService.add({
-        severity: 'error',
-        summary: 'Validation Error',
-        detail: 'Please fill in all required fields before submitting.'
-      });
-      return;
-    }
+    // if (!this.validateRequiredFields()) {
+    //   this.messageService.add({
+    //     severity: 'error',
+    //     summary: 'Validation Error',
+    //     detail: 'Please fill in all required fields before submitting.'
+    //   });
+    //   return;
+    // }
 
 
     // Show confirmation dialog with appropriate message for edit mode
@@ -442,29 +442,29 @@ export class BookingFormComponent implements OnInit {
     });
   }
 
-  private validateRequiredFields(): boolean {
-    const requiredFields = [
-      { field: this.pickupLocation, name: 'Pickup Location' },
-      { field: this.destination, name: 'Destination' },
-      { field: this.scheduledDateUTC, name: 'Date' },
-      { field: this.selectedVehicleType, name: 'Vehicle Type' },
-      { field: this.selectedTripType, name: 'Trip Type' },
-      { field: this.customerName, name: 'Customer Name' },
-      { field: this.customerEmail, name: 'Customer Email' },
-      { field: this.customerPhone, name: 'Customer Phone' }
-    ];
+  // private validateRequiredFields(): boolean {
+  //   const requiredFields = [
+  //     { field: this.pickupLocation, name: 'Pickup Location' },
+  //     { field: this.destination, name: 'Destination' },
+  //     { field: this.scheduledDateUTC, name: 'Date' },
+  //     { field: this.selectedVehicleType, name: 'Vehicle Type' },
+  //     { field: this.selectedTripType, name: 'Trip Type' },
+  //     { field: this.customerName, name: 'Customer Name' },
+  //     { field: this.customerEmail, name: 'Customer Email' },
+  //     { field: this.customerPhone, name: 'Customer Phone' }
+  //   ];
 
-    const missingFields = requiredFields.filter(field => !field.field);
-    if (missingFields.length > 0) {
-      this.messageService.add({
-        severity: 'error',
-        summary: 'Validation Error',
-        detail: `Please fill in the following required fields: ${missingFields.map(f => f.name).join(', ')}`
-      });
-      return false;
-    }
-    return true;
-  }
+  //   const missingFields = requiredFields.filter(field => !field.field);
+  //   if (missingFields.length > 0) {
+  //     this.messageService.add({
+  //       severity: 'error',
+  //       summary: 'Validation Error',
+  //       detail: `Please fill in the following required fields: ${missingFields.map(f => f.name).join(', ')}`
+  //     });
+  //     return false;
+  //   }
+  //   return true;
+  // }
 
   private submitBooking(scheduledDateTime: any): void {
     this.isLoading = true;

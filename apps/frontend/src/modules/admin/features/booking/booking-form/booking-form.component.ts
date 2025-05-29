@@ -259,11 +259,11 @@ export class BookingFormComponent implements OnInit {
   }
 
   // Add method for email validation in template
-  isValidEmail(email: string): boolean {
-    if (!email) return true; // Don't show error if empty
-    const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-    return emailPattern.test(email);
-  }
+  // isValidEmail(email: string): boolean {
+  //   if (!email) return true; // Don't show error if empty
+  //   const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+  //   return emailPattern.test(email);
+  // }
 
   // isValidPhone(phone: string): boolean {
   //   if (!phone) return true; // Don't show error if empty

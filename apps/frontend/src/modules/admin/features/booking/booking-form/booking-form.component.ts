@@ -246,14 +246,14 @@ export class BookingFormComponent implements OnInit {
     }
 
     // Add phone number validation
-    if (!/^\d+$/.test(this.customerPhone)) {
-      this.messageService.add({
-        severity: 'error',
-        summary: 'Validation Error',
-        detail: 'Phone number must contain only numbers'
-      });
-      return false;
-    }
+    // if (!/^\d+$/.test(this.customerPhone)) {
+    //   this.messageService.add({
+    //     severity: 'error',
+    //     summary: 'Validation Error',
+    //     detail: 'Phone number must contain only numbers'
+    //   });
+    //   return false;
+    // }
 
     return true;
   }

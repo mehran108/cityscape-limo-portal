@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Invoice</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #000000;
+            color: #ffffff;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .logo {
+            text-align: center;
+            background-color: #000000;
+        }
+        .logo img {
+            max-width: 200px;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+        .card {
+            background-color: #1a1a1a;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .invoice-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .invoice-title {
+            color: #f6893b;
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .invoice-number {
+            color: #808080;
+            font-size: 16px;
+        }
+        .customer-info {
+            background: #2c2c2c;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .info-label {
+            color: #808080;
+            font-size: 14px;
+        }
+        .info-value {
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .booking-details {
+            background: #2c2c2c;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+        .detail-label {
+            color: #808080;
+            font-size: 14px;
+        }
+        .detail-value {
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .payment-summary {
+            background: #2c2c2c;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .total-label {
+            color: #ffffff;
+        }
+        .total-amount {
+            color: #f6893b;
+        }
+        .download-button {
+            background: #f6893b;
+            color: #ffffff;
+            padding: 12px 25px;
+            border-radius: 6px;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            font-size: 15px;
+            font-weight: 500;
+            margin: 20px 0;
+            transition: all 0.3s ease;
+        }
+        .download-button:hover {
+            background: #e67e2e;
+        }
+        .footer {
+            text-align: center;
+            padding: 20px;
+            background: rgba(30, 30, 30, 0.5);
+            border-radius: 12px;
+            margin-top: 30px;
+        }
+        .footer a {
+            color: #3B82F6;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+        .footer a:hover {
+            color: #60A5FA;
+        }
+        .footer div {
+            margin: 8px 0;
+            color: #ffffff;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        .footer div:last-child {
+            color: #808080;
+            font-size: 14px;
+            margin-top: 12px;
+        }
+        @media screen and (max-width: 600px) {
+            .container {
+                padding: 15px;
+            }
+            .info-row, .detail-row {
+                flex-direction: column;
+                gap: 5px;
+            }
+            .total-row {
+                flex-direction: column;
+                text-align: center;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <img src="cid:company-logo" alt="City Scape Limo">
+        </div>
+
+        <div class="card">
+            <div class="invoice-header">
+                <div class="invoice-title">Payment Invoice</div>
+                <div class="invoice-number">Invoice #{{invoiceNumber}}</div>
+            </div>
+
+            <div class="customer-info">
+                <div class="info-row">
+                    <div class="info-label">Customer Name:</div>
+                    <div class="info-value">{{customerName}}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Email:</div>
+                    <div class="info-value">{{customerEmail}}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Phone:</div>
+                    <div class="info-value">{{customerPhone}}</div>
+                </div>
+                {{!-- <div class="info-row">
+                    <div class="info-label">Payment Date:</div>
+                    <div class="info-value">{{formatDate paymentDate}}</div>
+                </div> --}}
+            </div>
+
+            {{!-- <div class="booking-details">
+                <div class="detail-row">
+                    <div class="detail-label">Pickup Time</div>
+                    <div class="detail-value">{{formatDate scheduledDateTime}}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Pickup Location</div>
+                    <div class="detail-value">{{pickupLocation}}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Destination</div>
+                    <div class="detail-value">{{destination}}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Vehicle Type</div>
+                    <div class="detail-value">{{vehicleType}}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Passengers</div>
+                    <div class="detail-value">{{noOfPassengers}}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Luggage</div>
+                    <div class="detail-value">{{noOfLuggages}}</div>
+                </div>
+                {{#if luggageInfo}}
+                <div class="detail-row">
+                    <div class="detail-label">luggageInfo</div>
+                    <div class="detail-value">{{luggageInfo}}</div>
+                </div>
+                {{/if}}
+            </div> --}}
+
+            <div class="payment-summary">
+                {{!-- <div class="detail-row">
+                    <div class="detail-label">Base Fare</div>
+                    <div class="detail-value">${{baseFare}}</div>
+                </div>
+                {{#if additionalCharges}}
+                <div class="detail-row">
+                    <div class="detail-label">Additional Charges</div>
+                    <div class="detail-value">${{additionalCharges}}</div>
+                </div>
+                {{/if}}
+                <div class="detail-row">
+                    <div class="detail-label">administrativeCharges</div>
+                    <div class="detail-value">${{administrativeCharges}}</div>
+                </div> --}}
+                <div class="total-row">
+                    <div class="total-label">Total Amount</div>
+                    <div class="total-amount">${{totalAmount}}</div>
+                </div>
+            </div>
+
+            {{!-- <div style="text-align: center;">
+                <a href="{{downloadLink}}" class="download-button">Download Invoice PDF</a>
+            </div> --}}
+
+            <div class="footer">
+                <div><a href="mailto:support@cityscapelimo.com">support@cityscapelimo.com</a></div>
+                <div>© {{currentYear}} City Scape Limo</div>
+            </div>
+        </div>
+    </div>
+</body>
+</html> 

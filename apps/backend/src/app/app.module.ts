@@ -47,7 +47,7 @@ import * as path from 'path';
         },
       },
       defaults: {
-        from: '"City Scape Limo" <info@cityscapelimo.com>',
+        from: '"City Scape Limo" <support@cityscapelimo.com>',
       },
       template: {
         dir: path.resolve(__dirname, 'email-templates'),

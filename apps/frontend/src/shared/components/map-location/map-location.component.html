@@ -7,7 +7,17 @@
           <i class="pi pi-map-marker"></i>
           <label for="pickup">Pickup Location*</label>
         </div>
-        <p-autoComplete
+          <input 
+          id="pickup" 
+          type="text"
+          pInputText
+          [(ngModel)]="pickupQuery"
+          (ngModelChange)="onPickupChange($event)"
+          placeholder="Enter pickup location"
+          pTooltip="{{pickupQuery || 'Enter pickup location'}}"
+          [tooltipOptions]="{showDelay: 200, hideDelay: 0}"
+          class="w-100">
+        <!-- <p-autoComplete
         class="location-wrapper"
           id="pickup"
           [(ngModel)]="pickupQuery"
@@ -21,7 +31,7 @@
           pTooltip="{{pickupQuery || 'Enter pickup location'}}"
           [tooltipOptions]="{showDelay: 200, hideDelay: 0}"
         >
-        </p-autoComplete>
+        </p-autoComplete> -->
       </div>
 
       <div class="location-field">
@@ -29,7 +39,17 @@
           <i class="pi pi-map-marker"></i>
           <label for="destination">Drop Location*</label>
         </div>
-        <p-autoComplete
+          <input 
+          id="destination" 
+          type="text"
+          pInputText
+          [(ngModel)]="destinationQuery"
+          (ngModelChange)="onDestinationChange($event)"
+          placeholder="Enter drop location"
+          pTooltip="{{destinationQuery || 'Enter drop location'}}"
+          [tooltipOptions]="{showDelay: 200, hideDelay: 0}"
+          class="w-100">
+        <!-- <p-autoComplete
           id="destination"
           [(ngModel)]="destinationQuery"
           [suggestions]="destinationSuggestions"
@@ -42,7 +62,7 @@
           pTooltip="{{destinationQuery || 'Enter drop location'}}"
           [tooltipOptions]="{showDelay: 200, hideDelay: 0}"
         >
-        </p-autoComplete>
+        </p-autoComplete> -->
       </div>
       <div class="location-field">
         <div class="label-with-icon">

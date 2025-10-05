@@ -133,7 +133,7 @@ export class PaymentService {
       await this.mailerService.sendMail({
         to: customerEmail,
         from: process.env.SMTP_USER,
-        cc: 'info@cityscapelimo.com',
+        cc: 'support@cityscapelimo.com',
         subject: 'Payment Confirmation & Invoice',
         template: 'invoice',
         attachments: [

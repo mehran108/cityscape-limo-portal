@@ -72,8 +72,8 @@ export class PdfService {
         'Cityscape Limo',
         '678 Shore Rd',
         'Lindenhurst, NY 11757, USA',
-        'Tel: +1(631) 988-7347',
-        'Email: info@cityscapelimo.com'
+        'Tel: +1 (469) 648-0576',
+        'Email: support@cityscapelimo.com'
       ];
       companyInfoLines.forEach((line, idx) => {
         doc.text(line, companyInfoX, companyInfoY + idx * 14, { align: 'right', width: companyInfoWidth });

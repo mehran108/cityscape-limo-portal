@@ -6,7 +6,7 @@ export const environment = {
     CLIENT_SECRET: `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`
   },
   OPEN_ROUTE_API_KEY:'5b3ce3597851110001cf6248e31edb8783f3493f8fbe8cb8bbb56eae',
-  STRIPE_KEY: `pk_test_51Hj2gqB9ilB7jpgFN2bHruCWhqo0epRZ5NUBgtClQl2y2iK7ajR6vbUf1PzMwxI7T6CoyZNyPlRP31odDNxdpkGo00HYn4KU8o`,
+  STRIPE_KEY: `pk_live_51R4QI0HFyqbH2YcnOfzoGMxz5Mqfsm8jmdWnkc3JqdeqmfuniQVc6P96FJgSICscKju7d0XOLMny1tjqe0bJIlfZ00a4hj3fsB`,
   AppCustomer: `${baseURL}/customers`,
   AppBooking: `${baseURL}/bookings`,
   AppPayment: `${baseURL}/payments`,

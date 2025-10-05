@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Confirmation</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #000000;
+            color: #ffffff;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .logo {
+            text-align: center;
+            background-color: #000000;
+        }
+        .logo img {
+            max-width: 150px;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+        .card {
+     background-color: #1a1a1a;
+    border-radius: 16px;
+    padding: 25px;
+    margin-bottom: 25px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}        
+        .invoice-section {
+              background: linear-gradient(145deg, #1e1e1e 0%, #262626 100%);
+    border-radius: 12px;
+    padding: 25px;
+    overflow: hidden;
+        }
+        .invoice-to {
+            color: #808080;
+            font-size: 14px;
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+        .customer-name {
+            color: #ffffff;
+            font-size: 24px;
+            font-weight: 500;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .total-amount {
+            text-align: right;
+            color: #808080;
+            font-size: 14px;
+            margin-top: -65px;
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+        .amount {
+            text-align: right;
+            font-size: 36px;
+            font-weight: bold;
+            color: #f6893b;
+            margin-bottom: 20px;
+        }
+        .schedule-box {
+            background: #2c2c2c;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+        .schedule-text {
+            color: #ffffff;
+            font-size: 14px;
+        }
+        .schedule-text span {
+            color: #f6893b;
+        }
+        .pay-button {
+            background: #f6893b;
+            color: #ffffff;
+            padding: 12px;
+            border-radius: 6px;
+            text-decoration: none;
+            display: block;
+            text-align: center;
+            font-size: 15px;
+            font-weight: 500;
+            width: 160px;
+            margin: 0 auto;
+        }
+        .trip-detail {
+            padding: 25px;
+            background: #1E1E1E;
+            border-radius: 12px;
+        }
+        .trip-detail h2 {
+            color: #f6893b;
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .detail-row {
+            padding: 10px;
+            background: #262626;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+        .detail-row:last-child {
+            margin-bottom: 0;
+        }
+        .detail-label {
+            color: #f6893b;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+        .detail-value {
+            color: #ffffff;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+        .inquiry-section {
+            display: flex-inline;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            color: #ffffff;
+            font-size: 16px;
+        }
+        .inquiry-section a {
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 16px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 15px;
+            background: rgba(246, 137, 59, 0.25);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        .inquiry-section a:hover {
+            background: rgba(246, 137, 59, 0.35);
+        }
+        .social-links {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin: 25px 0;
+        }
+        .social-links a {
+           background: #f1eded;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+           
+            padding: 8px;
+        }
+        .social-links img {
+            width: 20px;
+            height: 20px;
+            object-fit: contain;
+        }
+        .more-info {
+            background: rgba(246, 137, 59, 0.15);
+            padding: 15px;
+            border-radius: 12px;
+            margin: 25px 0;
+            text-align: center;
+            border: 1px solid rgba(246, 137, 59, 0.3);
+        }
+        .footer {
+            text-align: center;
+            padding: 20px;
+            background: rgba(30, 30, 30, 0.5);
+            border-radius: 12px;
+            margin-top: 10px;
+        }
+        .footer a {
+            color: #3B82F6;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+        .footer a:hover {
+            color: #60A5FA;
+        }
+        .footer div {
+            margin: 8px 0;
+            color: #ffffff;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        .footer div:last-child {
+            color: #808080;
+            font-size: 14px;
+            margin-top: 12px;
+        }
+        
+        /* Responsive Design */
+        @media screen and (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            .card {
+                padding: 20px;
+            }
+            .amount {
+                font-size: 36px;
+            }
+            .detail-label,
+            .detail-value {
+                flex: 0 0 100%;
+            }
+            .social-links {
+                gap: 12px;
+                padding: 15px;
+                margin: 20px auto;
+            }
+            .social-links a {
+                width: 42px;
+                height: 42px;
+            }
+            .social-links img {
+                width: 20px;
+                height: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+       <div class="logo">
+            <img src="cid:company-logo" alt="City Scape Limo">
+        </div>
+
+        <!-- Invoice Card -->
+        <div class="card">
+            <div class="invoice-section">
+                <div class="invoice-to">INVOICE TO</div>
+                <div class="customer-name">{{customerName}}</div>
+                <div class="total-amount">TOTAL AMOUNT</div>
+                <div class="amount">${{amount}}</div>
+                <div class="schedule-box">
+                    <div class="schedule-text">Scheduled for <span>{{ scheduledDateTime}}</span></div>
+                </div>
+                <a href="{{paymentLink}}" class="pay-button">Pay Now</a>
+            </div>
+        </div>
+
+        <!-- Trip Detail Card -->
+        <div class="card">
+            <div class="trip-detail">
+                <h2>Trip Detail</h2>
+                
+                <div class="detail-row">
+                    <div class="detail-label">Pickup Time</div>
+                    <div class="detail-value">{{ scheduledDateTime}}</div>
+                </div>
+
+                <div class="detail-row">
+                    <div class="detail-label">Pickup</div>
+                    <div class="detail-value">{{pickupLocation}}</div>
+                </div>
+
+                <div class="detail-row">
+                    <div class="detail-label">Destination</div>
+                    <div class="detail-value">{{destination}}</div>
+                </div>
+
+                <div class="detail-row">
+                    <div class="detail-label">Vehicle Type</div>
+                    <div class="detail-value">{{vehicleType}}</div>
+                </div>
+
+                <div class="detail-row">
+                    <div class="detail-label">No of Hours</div>
+                    <div class="detail-value">{{noOfHours}}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">No of Passengers</div>
+                    <div class="detail-value">{{noOfPassengers}}</div>
+                </div>
+
+                <div class="detail-row">
+                    <div class="detail-label">No of Luggages</div>
+                    <div class="detail-value">{{noOfLuggages}}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Luggage Info</div>
+                    <div class="detail-value">{{luggageInfo}}</div>
+                </div>
+            </div>
+          <div class="more-info">
+                <div class="inquiry-section">
+                    For Inquiry: <a href="tel:4696480576">(469) 648-0576</a>
+                </div>
+            </div>
+            {{!-- <div class="social-links d-flex justify-content-center">
+                <a href="https://facebook.com/cityscapelimo" target="_blank">
+                    <img src="cid:facebook-icon" alt="Facebook">
+                </a>
+                <a href="https://wa.me/19144106312" target="_blank">
+                    <img src="cid:whatsapp-icon" alt="WhatsApp">
+                </a>
+                <a href="https://instagram.com/cityscapelimo" target="_blank">
+                    <img src="cid:instagram-icon" alt="Instagram">
+                </a>
+            </div> --}}
+ <div class="footer">
+                    <div><a href="mailto:support@cityscapelimo.com">support@cityscapelimo.com</a></div>
+                    <div>© {{currentYear}} City Scape Limo</div>
+                </div>
+           
+        </div>
+    </div>
+</body>
+</html> 

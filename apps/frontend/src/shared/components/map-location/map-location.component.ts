@@ -219,4 +219,16 @@ export class MapLocationComponent implements AfterViewInit, OnChanges {
       this.travelTime = 'Error fetching time';
     });
   }
+  onPickupChange(event: any): void {
+        this.pickupLocationSelected.emit({
+        display_name: event,
+        coordinates: this.pickupCoords
+      });
+  }
+  onDestinationChange(event: any): void {
+        this.destinationSelected.emit({
+        display_name: event,
+        coordinates: this.destinationCoords
+      });
+  }
 }

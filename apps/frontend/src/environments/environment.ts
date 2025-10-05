@@ -1,6 +1,6 @@
 import { A } from "ol/renderer/webgl/FlowLayer";
 
-export const baseURL = `http://localhost:3000/api`;
+export const baseURL = `https://api.cityscapelimo.com/api`;
 export const environment = {
   apiUrl: baseURL,
   GOOGLE: {

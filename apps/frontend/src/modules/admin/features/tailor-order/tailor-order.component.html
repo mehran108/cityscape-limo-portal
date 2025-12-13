@@ -1,41 +1,50 @@
 <p-toast></p-toast>
 
-<p-card>
-  <ng-template pTemplate="header">
-    <div class="p-3 flex justify-content-between align-items-center">
-      <h2 class="m-0">Orders</h2>
-      <p-button 
-        label="New Order" 
-        icon="pi pi-plus" 
-        (onClick)="addOrder()">
-      </p-button>
+<div class="page-header">
+  <div class="header-content">
+    <div class="header-title">
+      <h1>Orders Management</h1>
+      <p class="subtitle">Track and manage all tailoring orders</p>
     </div>
-  </ng-template>
-
-  <div class="grid mb-3">
-    <div class="col-12 md:col-8">
-      <span class="p-input-icon-left w-full">
-        <i class="pi pi-search"></i>
-        <input 
-          pInputText 
-          type="text" 
-          [(ngModel)]="searchTerm"
-          (input)="onSearch()"
-          placeholder="Search by order #, customer name or phone..." 
-          class="w-full" />
-      </span>
-    </div>
-    
-    <div class="col-12 md:col-4">
-      <p-dropdown 
-        [options]="statusOptions"
-        [(ngModel)]="selectedStatus"
-        (onChange)="onStatusChange()"
-        placeholder="Filter by Status"
-        styleClass="w-full">
-      </p-dropdown>
-    </div>
+    <p-button 
+      label="Create New Order" 
+      icon="pi pi-plus" 
+      (onClick)="addOrder()">
+    </p-button>
   </div>
+</div>
+
+<p-card styleClass="mb-4">
+  <div class="flex gap-3 align-items-stretch flex-wrap">
+    <span class="p-input-icon-left flex-1" style="min-width: 300px;">
+      <i class="pi pi-search"></i>
+      <input 
+        pInputText 
+        type="text" 
+        [(ngModel)]="searchTerm"
+        (input)="onSearch()"
+        placeholder="Search by order #, customer name or phone..." 
+        class="w-full"
+        style="padding: 0.75rem 1rem 0.75rem 2.5rem;" />
+    </span>
+    <p-dropdown 
+      [options]="statusOptions"
+      [(ngModel)]="selectedStatus"
+      (onChange)="onStatusChange()"
+      placeholder="Filter by Status"
+      styleClass="flex-shrink-0"
+      [style]="{'min-width': '200px'}">
+    </p-dropdown>
+    <p-button 
+      icon="pi pi-download" 
+      label="Export" 
+      [outlined]="true"
+      styleClass="flex-shrink-0">
+    </p-button>
+  </div>
+</p-card>
+
+<p-card>
 
   <p-table 
     [value]="orders" 
@@ -71,10 +80,9 @@
         <td>{{ order.order_date | date: 'mediumDate' }}</td>
         <td>{{ order.delivery_date | date: 'mediumDate' }}</td>
         <td>
-          <p-tag 
-            [value]="orderStatusMap[order.status]?.label || order.status"
-            [severity]="orderStatusMap[order.status]?.severity || 'info'">
-          </p-tag>
+          <span class="status-badge" [ngClass]="'status-' + order.status?.toLowerCase()">
+            {{ orderStatusMap[order.status]?.label || order.status }}
+          </span>
         </td>
         <td class="font-semibold">₨{{ order.total_amount }}</td>
         <td>

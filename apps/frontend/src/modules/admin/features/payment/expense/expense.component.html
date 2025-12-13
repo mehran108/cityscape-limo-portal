@@ -1,22 +1,29 @@
 <p-toast></p-toast>
 <p-confirmDialog></p-confirmDialog>
 
-<p-card>
-  <ng-template pTemplate="header">
-    <div class="p-3 flex justify-content-between align-items-center">
-      <h2 class="m-0">Expenses</h2>
-      <p-button 
-        label="Add Expense" 
-        icon="pi pi-plus" 
-        (onClick)="openAddDialog()">
-      </p-button>
+<div class="page-header">
+  <div class="header-content">
+    <div class="header-title">
+      <h1>Expenses Management</h1>
+      <p class="subtitle">Track and manage business expenses</p>
     </div>
-  </ng-template>
+    <p-button 
+      label="Add New Expense" 
+      icon="pi pi-plus" 
+      (onClick)="openAddDialog()">
+    </p-button>
+  </div>
+</div>
+
+<p-card styleClass="mb-4">
 
   <!-- Filters -->
-  <div class="grid mb-3">
+  <div class="grid mb-4">
     <div class="col-12 md:col-4">
-      <label class="block mb-2">Filter by Category</label>
+      <label class="block mb-2 font-semibold">
+        <i class="pi pi-tag mr-1"></i>
+        Filter by Category
+      </label>
       <p-dropdown 
         [options]="categories"
         [(ngModel)]="selectedCategory"
@@ -27,7 +34,10 @@
     </div>
     
     <div class="col-12 md:col-3">
-      <label class="block mb-2">Start Date</label>
+      <label class="block mb-2 font-semibold">
+        <i class="pi pi-calendar mr-1"></i>
+        Start Date
+      </label>
       <p-calendar 
         [(ngModel)]="startDate"
         dateFormat="dd/mm/yy"
@@ -38,7 +48,10 @@
     </div>
 
     <div class="col-12 md:col-3">
-      <label class="block mb-2">End Date</label>
+      <label class="block mb-2 font-semibold">
+        <i class="pi pi-calendar mr-1"></i>
+        End Date
+      </label>
       <p-calendar 
         [(ngModel)]="endDate"
         dateFormat="dd/mm/yy"
@@ -50,7 +63,7 @@
 
     <div class="col-12 md:col-2 flex align-items-end">
       <p-button 
-        label="Filter" 
+        label="Apply Filter" 
         icon="pi pi-filter"
         (onClick)="onDateFilter()"
         styleClass="w-full">
@@ -59,20 +72,23 @@
   </div>
 
   <!-- Summary Card -->
-  <div class="mb-4">
-    <div class="surface-card shadow-2 p-3 border-round">
-      <div class="flex justify-content-between align-items-center">
-        <div>
-          <span class="block text-500 font-medium mb-2">Total Expenses</span>
-          <div class="text-900 font-bold text-2xl">₨{{ getTotalExpenses() }}</div>
-        </div>
-        <div class="flex align-items-center justify-content-center bg-red-100 border-round" 
-             style="width:3rem;height:3rem">
-          <i class="pi pi-money-bill text-red-500 text-2xl"></i>
+  <p-card styleClass="mb-4">
+    <div class="flex justify-content-between align-items-center">
+      <div>
+        <span class="block text-500 font-semibold mb-2">
+          <i class="pi pi-chart-line mr-2"></i>
+          Total Expenses (Filtered Period)
+        </span>
+        <div class="text-900 font-bold" style="font-size: 2rem;">
+          ₨{{ getTotalExpenses() }}
         </div>
       </div>
+      <div class="flex align-items-center justify-content-center border-round" 
+           style="width: 4rem; height: 4rem; background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);">
+        <i class="pi pi-money-bill text-5xl" style="color: #dc2626;"></i>
+      </div>
     </div>
-  </div>
+  </p-card>
 
   <p-table 
     [value]="expenses" 
@@ -134,54 +150,72 @@
 <!-- Expense Form Dialog -->
 <p-dialog 
   [(visible)]="showDialog"
-  [header]="editingExpenseId ? 'Edit Expense' : 'Add Expense'"
+  [header]="editingExpenseId ? 'Edit Expense' : 'Add New Expense'"
   [modal]="true"
-  [style]="{ width: '500px' }">
+  [style]="{ width: '600px' }"
+  [draggable]="false"
+  [resizable]="false">
   
-  <form [formGroup]="expenseForm">
-    <div class="grid">
-      <div class="col-12">
-        <label class="block mb-2">Category *</label>
-        <p-dropdown 
-          [options]="categories.slice(1)"
-          formControlName="category"
-          placeholder="Select Category"
-          styleClass="w-full">
-        </p-dropdown>
-      </div>
+  <form [formGroup]="expenseForm" style="padding: 1.5rem;">
+    <div class="field mb-4">
+      <label class="block mb-2 font-semibold" style="font-size: 0.9375rem; color: #374151;">
+        <i class="pi pi-tag mr-2" style="color: #6366f1;"></i>
+        Category *
+      </label>
+      <p-dropdown 
+        [options]="categories.slice(1)"
+        formControlName="category"
+        placeholder="Select Expense Category"
+        styleClass="w-full"
+        [style]="{'width': '100%'}"
+        inputStyleClass="p-inputtext-lg">
+      </p-dropdown>
+    </div>
 
-      <div class="col-12">
-        <label class="block mb-2">Amount (₨) *</label>
-        <p-inputNumber 
-          formControlName="amount"
-          mode="currency"
-          currency="PKR"
-          locale="en-PK"
-          [min]="0"
-          styleClass="w-full">
-        </p-inputNumber>
-      </div>
+    <div class="field mb-4">
+      <label class="block mb-2 font-semibold" style="font-size: 0.9375rem; color: #374151;">
+        <i class="pi pi-money-bill mr-2" style="color: #6366f1;"></i>
+        Amount (₨) *
+      </label>
+      <p-inputNumber 
+        formControlName="amount"
+        mode="currency"
+        currency="PKR"
+        locale="en-PK"
+        [min]="0"
+        [style]="{'width': '100%'}"
+        inputStyleClass="p-inputtext-lg"
+        placeholder="Enter amount">
+      </p-inputNumber>
+    </div>
 
-      <div class="col-12">
-        <label class="block mb-2">Expense Date *</label>
-        <p-calendar 
-          formControlName="expense_date"
-          dateFormat="dd/mm/yy"
-          [showIcon]="true"
-          styleClass="w-full">
-        </p-calendar>
-      </div>
+    <div class="field mb-4">
+      <label class="block mb-2 font-semibold" style="font-size: 0.9375rem; color: #374151;">
+        <i class="pi pi-calendar mr-2" style="color: #6366f1;"></i>
+        Expense Date *
+      </label>
+      <p-calendar 
+        formControlName="expense_date"
+        dateFormat="dd/mm/yy"
+        [showIcon]="true"
+        [style]="{'width': '100%'}"
+        inputStyleClass="p-inputtext-lg">
+      </p-calendar>
+    </div>
 
-      <div class="col-12">
-        <label class="block mb-2">Description *</label>
-        <textarea 
-          pInputTextarea 
-          formControlName="notes"
-          rows="3"
-          class="w-full"
-          placeholder="Expense description">
-        </textarea>
-      </div>
+    <div class="field mb-3">
+      <label class="block mb-2 font-semibold" style="font-size: 0.9375rem; color: #374151;">
+        <i class="pi pi-comment mr-2" style="color: #6366f1;"></i>
+        Description *
+      </label>
+      <textarea 
+        pInputTextarea 
+        formControlName="notes"
+        rows="4"
+        class="w-full"
+        style="font-size: 0.9375rem; padding: 0.75rem; width: 100%;"
+        placeholder="Enter detailed description of the expense...">
+      </textarea>
     </div>
   </form>
 

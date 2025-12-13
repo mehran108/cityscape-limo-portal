@@ -1,28 +1,35 @@
 <p-toast></p-toast>
 <p-confirmDialog></p-confirmDialog>
 
-<p-card *ngIf="worker">
-  <ng-template pTemplate="header">
-    <div class="p-3 flex justify-content-between align-items-center">
-      <div>
-        <h2 class="m-0">Worker Rates - {{ worker.name }}</h2>
-        <p class="mt-2 mb-0 text-surface-500">{{ worker.phone }}</p>
-      </div>
-      <div class="flex gap-2">
-        <p-button 
-          label="Add Rate" 
-          icon="pi pi-plus"
-          (onClick)="openAddDialog()">
-        </p-button>
-        <p-button 
-          icon="pi pi-arrow-left"
-          label="Back" 
-          [outlined]="true"
-          (onClick)="goBack()">
-        </p-button>
-      </div>
+<div class="page-header" *ngIf="worker">
+  <div class="header-content">
+    <div class="header-title">
+      <h1>
+        <i class="pi pi-money-bill mr-2"></i>
+        Worker Rates - {{ worker.name }}
+      </h1>
+      <p class="subtitle">
+        <i class="pi pi-phone mr-1"></i>
+        {{ worker.phone }}
+      </p>
     </div>
-  </ng-template>
+    <div class="flex gap-2">
+      <p-button 
+        label="Add New Rate" 
+        icon="pi pi-plus"
+        (onClick)="openAddDialog()">
+      </p-button>
+      <p-button 
+        icon="pi pi-arrow-left"
+        label="Back" 
+        [outlined]="true"
+        (onClick)="goBack()">
+      </p-button>
+    </div>
+  </div>
+</div>
+
+<p-card *ngIf="worker">
 
   <p-table 
     [value]="rates" 
@@ -79,40 +86,55 @@
   [(visible)]="showDialog"
   [header]="editingRateId ? 'Edit Rate' : 'Add Rate'"
   [modal]="true"
-  [style]="{ width: '500px' }">
+  [style]="{ width: '550px' }"
+  [draggable]="false"
+  [resizable]="false">
   
-  <form [formGroup]="rateForm">
-    <div class="grid">
-      <div class="col-12">
-        <label class="block mb-2">Garment Type *</label>
-        <p-dropdown 
-          [options]="garmentTypes"
-          formControlName="garment_type"
-          placeholder="Select Garment Type"
-          styleClass="w-full">
-        </p-dropdown>
-      </div>
+  <form [formGroup]="rateForm" style="padding: 1.5rem;">
+    <div class="field mb-4">
+      <label class="block mb-2 font-semibold" style="font-size: 0.9375rem; color: #374151;">
+        <i class="pi pi-tag mr-2" style="color: #6366f1;"></i>
+        Garment Type *
+      </label>
+      <p-dropdown 
+        [options]="garmentTypes"
+        formControlName="garment_type"
+        placeholder="Select Garment Type"
+        styleClass="w-full"
+        [style]="{'width': '100%'}"
+        inputStyleClass="p-inputtext-lg">
+      </p-dropdown>
+    </div>
 
-      <div class="col-12">
-        <label class="block mb-2">Task Type *</label>
-        <p-dropdown 
-          [options]="taskTypes"
-          formControlName="task_type"
-          placeholder="Select Task Type"
-          styleClass="w-full">
-        </p-dropdown>
-      </div>
+    <div class="field mb-4">
+      <label class="block mb-2 font-semibold" style="font-size: 0.9375rem; color: #374151;">
+        <i class="pi pi-briefcase mr-2" style="color: #6366f1;"></i>
+        Task Type *
+      </label>
+      <p-dropdown 
+        [options]="taskTypes"
+        formControlName="task_type"
+        placeholder="Select Task Type"
+        styleClass="w-full"
+        [style]="{'width': '100%'}"
+        inputStyleClass="p-inputtext-lg">
+      </p-dropdown>
+    </div>
 
-      <div class="col-12">
-        <label class="block mb-2">Rate Amount (₨) *</label>
-        <p-inputNumber 
-          formControlName="rate_amount"
-          mode="currency"
-          currency="PKR"
-          locale="en-PK"
-          styleClass="w-full">
-        </p-inputNumber>
-      </div>
+    <div class="field mb-3">
+      <label class="block mb-2 font-semibold" style="font-size: 0.9375rem; color: #374151;">
+        <i class="pi pi-money-bill mr-2" style="color: #6366f1;"></i>
+        Rate Amount (₨) *
+      </label>
+      <p-inputNumber 
+        formControlName="rate_amount"
+        mode="currency"
+        currency="PKR"
+        locale="en-PK"
+        [min]="0"
+        [style]="{'width': '100%'}"
+        inputStyleClass="p-inputtext-lg">
+      </p-inputNumber>
     </div>
   </form>
 

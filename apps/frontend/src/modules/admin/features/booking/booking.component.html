@@ -15,22 +15,47 @@
         </div>
     </div>
 
-    <div class="card">
-        <!-- <button routerLink="/booking-form" pButton pRipple label="New" icon="pi pi-plus" class="p-button-success"></button> -->
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <div class="search-container">
-                <span class="p-input-icon-left">
-                    <!-- <i class="pi pi-search"></i> -->
-                    <input type="text" pInputText placeholder="Search bookings..." 
-                           (input)="onGlobalFilter(dt, $event)" />
-                </span>
+    <div class="page-header">
+        <div class="header-content">
+            <div class="header-title">
+                <h1>Bookings Management</h1>
+                <p class="subtitle">Manage limousine bookings and reservations</p>
             </div>
-            <button routerLink="/booking-form" pButton pRipple label="New Booking" icon="pi pi-plus" class="p-button-success"></button>
-            <!-- <button pButton pRipple label="New Booking" icon="pi pi-plus" class="p-button-success" (click)="openNew()"></button> -->
+            <p-button 
+                label="New Booking" 
+                icon="pi pi-plus" 
+                routerLink="/booking-form">
+            </p-button>
         </div>
+    </div>
 
-        <div class="table-container">
-            <p-table #dt [value]="bookings" [rows]="10" [paginator]="true" [responsive]="true"
+    <p-card styleClass="mb-4">
+        <div class="flex gap-3 align-items-stretch flex-wrap">
+            <span class="p-input-icon-left flex-1" style="min-width: 300px;">
+                <i class="pi pi-search"></i>
+                <input type="text" pInputText placeholder="Search bookings..." 
+                       (input)="onGlobalFilter(dt, $event)"
+                       class="w-full"
+                       style="padding: 0.75rem 1rem 0.75rem 2.5rem;" />
+            </span>
+            <p-button 
+                icon="pi pi-filter" 
+                label="Filters" 
+                [outlined]="true"
+                styleClass="flex-shrink-0">
+            </p-button>
+            <p-button 
+                icon="pi pi-download" 
+                label="Export" 
+                [outlined]="true"
+                styleClass="flex-shrink-0">
+            </p-button>
+        </div>
+    </p-card>
+
+    <p-card>
+
+        <p-table #dt [value]="bookings" [rows]="10" [paginator]="true" [responsive]="true"
                     [globalFilterFields]="['customerName', 'vehicleType', 'tripType', 'features', 'pickupLocation', 'destination']"
                     styleClass="p-datatable-striped p-datatable-sm" [tableStyle]="{'min-width': '50rem'}">
                 <ng-template pTemplate="header">
@@ -96,8 +121,7 @@
                     </tr>
                 </ng-template>
             </p-table>
-        </div>
-    </div>
+    </p-card>
 </div>
 
 <style>

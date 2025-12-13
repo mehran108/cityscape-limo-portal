@@ -10,7 +10,10 @@
   <form [formGroup]="paymentForm" (ngSubmit)="onSubmit()">
     <div class="grid">
       <div class="col-12">
-        <label class="block mb-2">Worker *</label>
+        <label class="block mb-2 font-semibold">
+          <i class="pi pi-user mr-1"></i>
+          Worker *
+        </label>
         <p-dropdown 
           [options]="workers"
           formControlName="worker"
@@ -37,7 +40,10 @@
       </div>
 
       <div class="col-12 md:col-6">
-        <label class="block mb-2">Payment Amount (₨) *</label>
+        <label class="block mb-2 font-semibold">
+          <i class="pi pi-money-bill mr-1"></i>
+          Payment Amount (₨) *
+        </label>
         <p-inputNumber 
           formControlName="amount"
           mode="currency"
@@ -51,7 +57,10 @@
       </div>
 
       <div class="col-12 md:col-6">
-        <label class="block mb-2">Payment Date *</label>
+        <label class="block mb-2 font-semibold">
+          <i class="pi pi-calendar mr-1"></i>
+          Payment Date *
+        </label>
         <p-calendar 
           formControlName="payment_date"
           dateFormat="dd/mm/yy"
@@ -63,7 +72,10 @@
       </div>
 
       <div class="col-12">
-        <label class="block mb-2">Notes</label>
+        <label class="block mb-2 font-semibold">
+          <i class="pi pi-comment mr-1"></i>
+          Notes
+        </label>
         <textarea 
           pInputTextarea 
           formControlName="notes"

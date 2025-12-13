@@ -1,20 +1,23 @@
 <p-toast></p-toast>
 <p-confirmDialog></p-confirmDialog>
 
-<p-card>
-  <ng-template pTemplate="header">
-    <div class="p-3 flex justify-content-between align-items-center">
-      <h2 class="m-0">Workers</h2>
-      <p-button 
-        label="Add Worker" 
-        icon="pi pi-plus" 
-        (onClick)="addWorker()">
-      </p-button>
+<div class="page-header">
+  <div class="header-content">
+    <div class="header-title">
+      <h1>Workers Management</h1>
+      <p class="subtitle">Manage your tailoring workforce and their details</p>
     </div>
-  </ng-template>
+    <p-button 
+      label="Add New Worker" 
+      icon="pi pi-plus" 
+      (onClick)="addWorker()">
+    </p-button>
+  </div>
+</div>
 
-  <div class="mb-3">
-    <span class="p-input-icon-left w-full">
+<p-card styleClass="mb-4">
+  <div class="flex gap-3 align-items-stretch flex-wrap">
+    <span class="p-input-icon-left flex-1" style="min-width: 300px;">
       <i class="pi pi-search"></i>
       <input 
         pInputText 
@@ -22,9 +25,25 @@
         [(ngModel)]="searchTerm"
         (input)="onSearch()"
         placeholder="Search by name or phone..." 
-        class="w-full" />
+        class="w-full"
+        style="padding: 0.75rem 1rem 0.75rem 2.5rem;" />
     </span>
+    <p-button 
+      icon="pi pi-filter" 
+      label="Filters" 
+      [outlined]="true"
+      styleClass="flex-shrink-0">
+    </p-button>
+    <p-button 
+      icon="pi pi-download" 
+      label="Export" 
+      [outlined]="true"
+      styleClass="flex-shrink-0">
+    </p-button>
   </div>
+</p-card>
+
+<p-card>
 
   <p-table 
     [value]="workers" 
@@ -53,10 +72,9 @@
         <td>{{ worker.phone }}</td>
         <td>{{ worker.skill || '-' }}</td>
         <td>
-          <p-tag 
-            [value]="worker.is_active ? 'Active' : 'Inactive'"
-            [severity]="worker.is_active ? 'success' : 'danger'">
-          </p-tag>
+          <span class="status-badge" [class.status-active]="worker.is_active" [class.status-inactive]="!worker.is_active">
+            {{ worker.is_active ? 'Active' : 'Inactive' }}
+          </span>
         </td>
         <td>₨{{ worker.total_earnings || 0 }}</td>
         <td>

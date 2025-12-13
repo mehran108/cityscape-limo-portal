@@ -66,6 +66,17 @@ export class TailorCustomerFormComponent implements OnInit {
       { name: 'bottom', label: 'Bottom' },
       { name: 'crotch', label: 'Crotch' }
     ],
+    SUIT: [
+      { name: 'jacket_length', label: 'Jacket Length' },
+      { name: 'shoulder', label: 'Shoulder' },
+      { name: 'chest', label: 'Chest' },
+      { name: 'waist', label: 'Waist' },
+      { name: 'sleeve', label: 'Sleeve' },
+      { name: 'neck', label: 'Neck' },
+      { name: 'pant_length', label: 'Pant Length' },
+      { name: 'pant_waist', label: 'Pant Waist' },
+      { name: 'hip', label: 'Hip' }
+    ],
     KURTA: [
       { name: 'length', label: 'Length' },
       { name: 'shoulder', label: 'Shoulder' },
@@ -83,6 +94,13 @@ export class TailorCustomerFormComponent implements OnInit {
       { name: 'sleeve', label: 'Sleeve' },
       { name: 'shalwar_length', label: 'Shalwar Length' },
       { name: 'shalwar_waist', label: 'Shalwar Waist' }
+    ],
+    WAISTCOAT: [
+      { name: 'length', label: 'Length' },
+      { name: 'shoulder', label: 'Shoulder' },
+      { name: 'chest', label: 'Chest' },
+      { name: 'waist', label: 'Waist' },
+      { name: 'back_length', label: 'Back Length' }
     ]
   };
 

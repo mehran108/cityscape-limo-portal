@@ -1,14 +1,2 @@
-
-
-.main-content {
-    margin-left: 120px;
-    padding: 50px;
-    transition: margin-left 0.3s ease;
-    min-height: 100vh;
-    background: #f5f6fa;
-    @media (max-width: 768px) {
-        margin-left: 22px;
-        padding-right: 0;
-
-    }
-  }
+/* Admin component styles now consolidated in global styles.scss */
+/* This file is kept for component-specific overrides if needed */

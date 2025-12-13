@@ -1,0 +1,197 @@
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { TailorApiService } from '../../../../../services/tailor-api.service';
+import { CardModule } from 'primeng/card';
+import { TableModule } from 'primeng/table';
+import { ButtonModule } from 'primeng/button';
+import { ToastModule } from 'primeng/toast';
+import { TagModule } from 'primeng/tag';
+import { DropdownModule } from 'primeng/dropdown';
+import { MessageService, ConfirmationService } from 'primeng/api';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { FilterPipe } from '../../../../../shared/pipes/filter.pipe';
+
+@Component({
+  selector: 'app-task-board',
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule,
+    CardModule,
+    TableModule,
+    ButtonModule,
+    ToastModule,
+    TagModule,
+    DropdownModule,
+    ConfirmDialogModule,
+    FilterPipe
+  ],
+  providers: [MessageService, ConfirmationService],
+  templateUrl: './task-board.component.html',
+  styleUrl: './task-board.component.css'
+})
+export class TaskBoardComponent implements OnInit {
+  tasks: any[] = [];
+  loading = false;
+  selectedWorker = '';
+  selectedStatus = '';
+
+  workers: any[] = [];
+
+  workerOptions: any[] = [];
+
+  statusOptions = [
+    { label: 'All', value: '' },
+    { label: 'Assigned', value: 'ASSIGNED' },
+    { label: 'In Progress', value: 'IN_PROGRESS' },
+    { label: 'Completed', value: 'COMPLETED' }
+  ];
+
+  taskStatusMap: any = {
+    ASSIGNED: { severity: 'info', label: 'Assigned' },
+    IN_PROGRESS: { severity: 'warn', label: 'In Progress' },
+    COMPLETED: { severity: 'success', label: 'Completed' }
+  };
+
+  constructor(
+    private tailorApi: TailorApiService,
+    private router: Router,
+    private messageService: MessageService,
+    private confirmationService: ConfirmationService
+  ) {}
+
+  ngOnInit() {
+    this.loadWorkers();
+    this.loadTasks();
+  }
+
+  loadWorkers() {
+    this.tailorApi.getWorkers(false).subscribe({
+      next: (workers: any) => {
+        this.workers = workers;
+        this.workerOptions = [
+          { label: 'All Workers', value: '' },
+          ...workers.map((w: any) => ({
+            label: w.name,
+            value: w.id.toString()
+          }))
+        ];
+      },
+      error: (error: any) => {
+        console.error('Error loading workers:', error);
+      }
+    });
+  }
+
+  loadTasks() {
+    this.loading = true;
+
+    if (this.selectedWorker) {
+      this.tailorApi.getTaskAssignmentsByWorker(+this.selectedWorker).subscribe({
+        next: (data: any) => {
+          this.tasks = this.filterByStatus(data);
+          this.loading = false;
+        },
+        error: (error: any) => {
+          this.handleError('Failed to load tasks', error);
+        }
+      });
+    } else if (this.selectedStatus) {
+      this.tailorApi.getTaskAssignmentsByStatus(this.selectedStatus).subscribe({
+        next: (data: any) => {
+          this.tasks = data;
+          this.loading = false;
+        },
+        error: (error: any) => {
+          this.handleError('Failed to load tasks', error);
+        }
+      });
+    } else {
+      this.tailorApi.getTaskAssignments().subscribe({
+        next: (data: any) => {
+          this.tasks = data;
+          this.loading = false;
+        },
+        error: (error: any) => {
+          this.handleError('Failed to load tasks', error);
+        }
+      });
+    }
+  }
+
+  filterByStatus(tasks: any[]): any[] {
+    if (!this.selectedStatus) return tasks;
+    return tasks.filter(task => task.status === this.selectedStatus);
+  }
+
+  onWorkerChange() {
+    this.loadTasks();
+  }
+
+  onStatusChange() {
+    this.loadTasks();
+  }
+
+  updateTaskStatus(task: any, newStatus: string) {
+    this.confirmationService.confirm({
+      message: `Are you sure you want to mark this task as ${newStatus.toLowerCase().replace('_', ' ')}?`,
+      header: 'Confirm Status Update',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        const updateData: any = { status: newStatus };
+        
+        if (newStatus === 'COMPLETED') {
+          updateData.completed_date = new Date();
+        }
+
+        this.tailorApi.updateTaskStatus(task.id, updateData.status).subscribe({
+          next: () => {
+            this.messageService.add({
+              severity: 'success',
+              summary: 'Success',
+              detail: 'Task status updated successfully'
+            });
+            this.loadTasks();
+          },
+          error: (error: any) => {
+            console.error('Error updating task status:', error);
+            this.messageService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: 'Failed to update task status'
+            });
+          }
+        });
+      }
+    });
+  }
+
+  viewOrder(orderId: number) {
+    this.router.navigate(['/admin/orders/details'], { queryParams: { id: orderId } });
+  }
+
+  handleError(message: string, error: any) {
+    console.error(message, error);
+    this.messageService.add({
+      severity: 'error',
+      summary: 'Error',
+      detail: message
+    });
+    this.loading = false;
+  }
+
+  getTaskAge(assignedDate: string): number {
+    const today = new Date();
+    const assigned = new Date(assignedDate);
+    const diffTime = today.getTime() - assigned.getTime();
+    return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  }
+
+  getTaskAgeSeverity(days: number): 'success' | 'warn' | 'danger' {
+    if (days > 7) return 'danger';
+    if (days > 3) return 'warn';
+    return 'success';
+  }
+}

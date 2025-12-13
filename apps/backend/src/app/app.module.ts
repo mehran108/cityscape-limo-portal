@@ -13,12 +13,42 @@ import { HandlebarsAdapter } from '@nestjs-modules/mailer/dist/adapters/handleba
 import '../helpers/handlebars.helpers';
 import { UserModule } from '../modules/user/user.module';
 
+// Tailor Management System Modules
+import { TailorCustomerModule } from '../modules/tailor-customer/tailor-customer.module';
+import { MeasurementModule } from '../modules/measurement/measurement.module';
+import { WorkerModule } from '../modules/worker/worker.module';
+import { WorkerRateModule } from '../modules/worker-rate/worker-rate.module';
+import { TaskTypeModule } from '../modules/task-type/task-type.module';
+import { TailorOrderModule } from '../modules/tailor-order/tailor-order.module';
+import { OrderItemModule } from '../modules/order-item/order-item.module';
+import { TaskAssignmentModule } from '../modules/task-assignment/task-assignment.module';
+import { WorkerPaymentModule } from '../modules/worker-payment/worker-payment.module';
+import { CustomerPaymentModule } from '../modules/customer-payment/customer-payment.module';
+import { ExpenseModule } from '../modules/expense/expense.module';
+import { ReportModule } from '../modules/report/report.module';
+
 @Module({
   imports: [
+    // Original Limo Portal Modules
     UserModule,
     PaymentModule,
     CustomerModule,
     BookingModule,
+    
+    // Tailor Management System Modules
+    TailorCustomerModule,
+    MeasurementModule,
+    WorkerModule,
+    WorkerRateModule,
+    TaskTypeModule,
+    TailorOrderModule,
+    OrderItemModule,
+    TaskAssignmentModule,
+    WorkerPaymentModule,
+    CustomerPaymentModule,
+    ExpenseModule,
+    ReportModule,
+    
     ConfigModule.forRoot({ isGlobal: true }), // Loads .env file globally
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],

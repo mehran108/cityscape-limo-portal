@@ -1,0 +1,87 @@
+<p-toast></p-toast>
+
+<p-card *ngIf="order">
+  <ng-template pTemplate="header">
+    <div class="p-3">
+      <h2 class="m-0">Update Order Status</h2>
+      <p class="mt-2 mb-0 text-surface-500">Order {{ order.order_number }}</p>
+    </div>
+  </ng-template>
+
+  <div class="mb-4">
+    <p><strong>Customer:</strong> {{ order.customer?.name }}</p>
+    <p><strong>Current Status:</strong> <span class="font-semibold text-primary">{{ order.status }}</span></p>
+  </div>
+
+  <form [formGroup]="statusForm" (ngSubmit)="onSubmit()">
+    <div class="field">
+      <label for="status" class="block mb-2">New Status *</label>
+      <p-dropdown 
+        id="status"
+        [options]="statusOptions"
+        formControlName="status"
+        placeholder="Select New Status"
+        styleClass="w-full"
+        [showClear]="false">
+        <ng-template pTemplate="item" let-option>
+          <div [class.text-surface-400]="option.disabled">
+            {{ option.label }}
+            <span *ngIf="option.disabled" class="text-xs ml-2">(Already passed)</span>
+          </div>
+        </ng-template>
+      </p-dropdown>
+    </div>
+
+    <div class="surface-100 p-3 border-round mb-3">
+      <h4 class="mt-0">Status Workflow</h4>
+      <div class="flex align-items-center gap-2 flex-wrap">
+        <span class="px-3 py-2 border-round" 
+              [ngClass]="order.status === 'BOOKED' ? 'bg-primary text-white' : 'bg-surface-200'">
+          Booked
+        </span>
+        <i class="pi pi-arrow-right"></i>
+        <span class="px-3 py-2 border-round"
+              [ngClass]="order.status === 'CUTTING' ? 'bg-primary text-white' : 'bg-surface-200'">
+          Cutting
+        </span>
+        <i class="pi pi-arrow-right"></i>
+        <span class="px-3 py-2 border-round"
+              [ngClass]="order.status === 'STITCHING' ? 'bg-primary text-white' : 'bg-surface-200'">
+          Stitching
+        </span>
+        <i class="pi pi-arrow-right"></i>
+        <span class="px-3 py-2 border-round"
+              [ngClass]="order.status === 'FINISHING' ? 'bg-primary text-white' : 'bg-surface-200'">
+          Finishing
+        </span>
+        <i class="pi pi-arrow-right"></i>
+        <span class="px-3 py-2 border-round"
+              [ngClass]="order.status === 'READY' ? 'bg-primary text-white' : 'bg-surface-200'">
+          Ready
+        </span>
+        <i class="pi pi-arrow-right"></i>
+        <span class="px-3 py-2 border-round"
+              [ngClass]="order.status === 'DELIVERED' ? 'bg-primary text-white' : 'bg-surface-200'">
+          Delivered
+        </span>
+      </div>
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-content-end gap-2">
+      <p-button 
+        label="Cancel" 
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="cancel()">
+      </p-button>
+      <p-button 
+        label="Update Status" 
+        icon="pi pi-check"
+        [loading]="loading"
+        (onClick)="onSubmit()">
+      </p-button>
+    </div>
+  </ng-template>
+</p-card>

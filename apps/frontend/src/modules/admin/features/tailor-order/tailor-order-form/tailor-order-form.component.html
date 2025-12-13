@@ -1,0 +1,235 @@
+<p-toast></p-toast>
+
+<p-card>
+  <ng-template pTemplate="header">
+    <div class="p-3">
+      <h2 class="m-0">{{ orderId ? 'Edit' : 'New' }} Order</h2>
+    </div>
+  </ng-template>
+
+  <p-steps [model]="steps" [activeIndex]="activeStep" [readonly]="true" class="mb-4"></p-steps>
+
+  <form [formGroup]="orderForm">
+    <!-- Step 1: Order Details -->
+    <div *ngIf="activeStep === 0">
+      <h3 class="mb-3">Order Details</h3>
+      <div class="grid">
+        <div class="col-12">
+          <label class="block mb-2">Customer *</label>
+          <p-dropdown 
+            [options]="customers"
+            formControlName="customer"
+            (onChange)="onCustomerChange($event)"
+            placeholder="Select Customer"
+            [filter]="true"
+            filterBy="label"
+            styleClass="w-full">
+          </p-dropdown>
+        </div>
+
+        <div class="col-12 md:col-6">
+          <label class="block mb-2">Order Date *</label>
+          <p-calendar 
+            formControlName="order_date"
+            dateFormat="dd/mm/yy"
+            [showIcon]="true"
+            styleClass="w-full">
+          </p-calendar>
+        </div>
+
+        <div class="col-12 md:col-6">
+          <label class="block mb-2">Delivery Date *</label>
+          <p-calendar 
+            formControlName="delivery_date"
+            dateFormat="dd/mm/yy"
+            [showIcon]="true"
+            [minDate]="orderForm.get('order_date')?.value"
+            styleClass="w-full">
+          </p-calendar>
+        </div>
+
+        <div class="col-12">
+          <label class="block mb-2">Notes</label>
+          <textarea 
+            pInputText 
+            formControlName="notes"
+            rows="3"
+            class="w-full"
+            placeholder="Any special instructions or notes">
+          </textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Order Items -->
+    <div *ngIf="activeStep === 1">
+      <div class="flex justify-content-between align-items-center mb-3">
+        <h3 class="m-0">Order Items</h3>
+        <p-button 
+          label="Add Item" 
+          icon="pi pi-plus"
+          severity="success"
+          [outlined]="true"
+          (onClick)="addItem()">
+        </p-button>
+      </div>
+
+      <div formArrayName="items">
+        <p-card *ngFor="let item of items.controls; let i = index" class="mb-3">
+          <ng-template pTemplate="header">
+            <div class="p-2 flex justify-content-between align-items-center">
+              <span class="font-semibold">Item {{ i + 1 }}</span>
+              <p-button 
+                icon="pi pi-trash" 
+                severity="danger"
+                [outlined]="true"
+                [rounded]="true"
+                (onClick)="removeItem(i)"
+                pTooltip="Remove Item">
+              </p-button>
+            </div>
+          </ng-template>
+
+          <div [formGroupName]="i">
+            <div class="grid">
+              <div class="col-12 md:col-6">
+                <label class="block mb-2">Garment Type *</label>
+                <p-dropdown 
+                  [options]="garmentTypes"
+                  formControlName="garment_type"
+                  placeholder="Select Garment Type"
+                  styleClass="w-full">
+                </p-dropdown>
+              </div>
+
+              <div class="col-12 md:col-6">
+                <label class="block mb-2">Measurement *</label>
+                <p-dropdown 
+                  [options]="measurements"
+                  formControlName="measurement"
+                  placeholder="Select Measurement"
+                  [filter]="true"
+                  styleClass="w-full">
+                </p-dropdown>
+              </div>
+
+              <div class="col-12 md:col-6">
+                <label class="block mb-2">Quantity *</label>
+                <p-inputNumber 
+                  formControlName="quantity"
+                  [min]="1"
+                  [showButtons]="true"
+                  styleClass="w-full">
+                </p-inputNumber>
+              </div>
+
+              <div class="col-12 md:col-6">
+                <label class="block mb-2">Price (₨) *</label>
+                <p-inputNumber 
+                  formControlName="item_price"
+                  mode="currency"
+                  currency="PKR"
+                  locale="en-PK"
+                  [min]="0"
+                  styleClass="w-full">
+                </p-inputNumber>
+              </div>
+            </div>
+          </div>
+        </p-card>
+      </div>
+    </div>
+
+    <!-- Step 3: Review -->
+    <div *ngIf="activeStep === 2">
+      <h3 class="mb-3">Review Order</h3>
+      
+      <div class="grid">
+        <div class="col-12 md:col-6">
+          <p-card>
+            <ng-template pTemplate="header">
+              <div class="p-2">
+                <h4 class="m-0">Order Information</h4>
+              </div>
+            </ng-template>
+            
+            <div class="mb-2">
+              <strong>Customer:</strong> {{ orderForm.get('customer')?.value?.name }}
+            </div>
+            <div class="mb-2">
+              <strong>Phone:</strong> {{ orderForm.get('customer')?.value?.phone }}
+            </div>
+            <div class="mb-2">
+              <strong>Order Date:</strong> {{ orderForm.get('order_date')?.value | date: 'mediumDate' }}
+            </div>
+            <div class="mb-2">
+              <strong>Delivery Date:</strong> {{ orderForm.get('delivery_date')?.value | date: 'mediumDate' }}
+            </div>
+            <div *ngIf="orderForm.get('notes')?.value">
+              <strong>Notes:</strong> {{ orderForm.get('notes')?.value }}
+            </div>
+          </p-card>
+        </div>
+
+        <div class="col-12 md:col-6">
+          <p-card>
+            <ng-template pTemplate="header">
+              <div class="p-2">
+                <h4 class="m-0">Order Summary</h4>
+              </div>
+            </ng-template>
+            
+            <div *ngFor="let item of items.controls; let i = index" class="mb-2 pb-2 border-bottom-1 surface-border">
+              <div class="flex justify-content-between">
+                <span>{{ item.get('garment_type')?.value }} x {{ item.get('quantity')?.value }}</span>
+                <span class="font-semibold">₨{{ item.get('quantity')?.value * item.get('item_price')?.value }}</span>
+              </div>
+            </div>
+
+            <div class="flex justify-content-between mt-3 pt-3 border-top-2 surface-border">
+              <span class="text-xl font-bold">Total Amount:</span>
+              <span class="text-xl font-bold text-green-600">₨{{ getTotalAmount() }}</span>
+            </div>
+          </p-card>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-content-between gap-2">
+      <p-button 
+        label="Cancel" 
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="cancel()">
+      </p-button>
+      
+      <div class="flex gap-2">
+        <p-button 
+          *ngIf="activeStep > 0"
+          label="Previous" 
+          icon="pi pi-arrow-left"
+          severity="secondary"
+          (onClick)="previousStep()">
+        </p-button>
+        
+        <p-button 
+          *ngIf="activeStep < 2"
+          label="Next" 
+          icon="pi pi-arrow-right"
+          iconPos="right"
+          (onClick)="nextStep()">
+        </p-button>
+        
+        <p-button 
+          *ngIf="activeStep === 2"
+          label="Save Order" 
+          icon="pi pi-check"
+          [loading]="loading"
+          (onClick)="onSubmit()">
+        </p-button>
+      </div>
+    </div>
+  </ng-template>
+</p-card>

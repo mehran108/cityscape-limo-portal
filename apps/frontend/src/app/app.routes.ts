@@ -5,6 +5,11 @@ export const appRoutes: Route[] = [
   { path: 'login', component: LoginComponent },
   {
     path: '',
+    redirectTo: 'admin',
+    pathMatch: 'full',
+  },
+  {
+    path: 'admin',
     loadChildren: () =>
       import('../modules/admin/admin.module').then((m) => m.AdminModule),
   },

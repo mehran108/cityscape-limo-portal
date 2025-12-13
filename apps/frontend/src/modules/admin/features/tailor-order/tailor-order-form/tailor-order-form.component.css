@@ -1,0 +1,8 @@
+:host {
+  display: block;
+  padding: 1rem;
+}
+
+::ng-deep .p-steps {
+  margin-bottom: 2rem;
+}

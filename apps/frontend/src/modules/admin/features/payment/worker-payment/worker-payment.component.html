@@ -1,0 +1,95 @@
+<p-toast></p-toast>
+
+<p-card>
+  <ng-template pTemplate="header">
+    <div class="p-3">
+      <h2 class="m-0">Record Worker Payment</h2>
+    </div>
+  </ng-template>
+
+  <form [formGroup]="paymentForm" (ngSubmit)="onSubmit()">
+    <div class="grid">
+      <div class="col-12">
+        <label class="block mb-2">Worker *</label>
+        <p-dropdown 
+          [options]="workers"
+          formControlName="worker"
+          (onChange)="onWorkerChange($event)"
+          placeholder="Select Worker"
+          [filter]="true"
+          filterBy="label"
+          styleClass="w-full">
+        </p-dropdown>
+      </div>
+
+      <div class="col-12" *ngIf="paymentForm.get('worker')?.value">
+        <div class="surface-100 p-3 border-round mb-3">
+          <div class="flex justify-content-between align-items-center">
+            <div>
+              <strong>Worker:</strong> {{ paymentForm.get('worker')?.value?.name }}
+            </div>
+            <div class="text-xl">
+              <strong>Unpaid Earnings:</strong> 
+              <span class="text-green-600 font-bold">₨{{ selectedWorkerEarnings }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 md:col-6">
+        <label class="block mb-2">Payment Amount (₨) *</label>
+        <p-inputNumber 
+          formControlName="amount"
+          mode="currency"
+          currency="PKR"
+          locale="en-PK"
+          [min]="0"
+          [max]="selectedWorkerEarnings"
+          styleClass="w-full">
+        </p-inputNumber>
+        <small class="text-surface-500">Maximum: ₨{{ selectedWorkerEarnings }}</small>
+      </div>
+
+      <div class="col-12 md:col-6">
+        <label class="block mb-2">Payment Date *</label>
+        <p-calendar 
+          formControlName="payment_date"
+          dateFormat="dd/mm/yy"
+          [showIcon]="true"
+          [showTime]="true"
+          hourFormat="12"
+          styleClass="w-full">
+        </p-calendar>
+      </div>
+
+      <div class="col-12">
+        <label class="block mb-2">Notes</label>
+        <textarea 
+          pInputTextarea 
+          formControlName="notes"
+          rows="3"
+          class="w-full"
+          placeholder="Payment notes or reference">
+        </textarea>
+      </div>
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-content-end gap-2">
+      <p-button 
+        label="Cancel" 
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="cancel()">
+      </p-button>
+      <p-button 
+        label="Record Payment" 
+        icon="pi pi-check"
+        [loading]="loading"
+        [disabled]="!paymentForm.get('worker')?.value || selectedWorkerEarnings === 0"
+        (onClick)="onSubmit()">
+      </p-button>
+    </div>
+  </ng-template>
+</p-card>

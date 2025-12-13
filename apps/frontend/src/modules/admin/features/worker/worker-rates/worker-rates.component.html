@@ -1,0 +1,135 @@
+<p-toast></p-toast>
+<p-confirmDialog></p-confirmDialog>
+
+<p-card *ngIf="worker">
+  <ng-template pTemplate="header">
+    <div class="p-3 flex justify-content-between align-items-center">
+      <div>
+        <h2 class="m-0">Worker Rates - {{ worker.name }}</h2>
+        <p class="mt-2 mb-0 text-surface-500">{{ worker.phone }}</p>
+      </div>
+      <div class="flex gap-2">
+        <p-button 
+          label="Add Rate" 
+          icon="pi pi-plus"
+          (onClick)="openAddDialog()">
+        </p-button>
+        <p-button 
+          icon="pi pi-arrow-left"
+          label="Back" 
+          severity="secondary"
+          [outlined]="true"
+          (onClick)="goBack()">
+        </p-button>
+      </div>
+    </div>
+  </ng-template>
+
+  <p-table 
+    [value]="rates" 
+    [loading]="loading"
+    styleClass="p-datatable-striped">
+    
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Garment Type</th>
+        <th>Task Type</th>
+        <th>Rate Amount</th>
+        <th>Actions</th>
+      </tr>
+    </ng-template>
+    
+    <ng-template pTemplate="body" let-rate>
+      <tr>
+        <td>{{ rate.garment_type }}</td>
+        <td>{{ rate.task_type }}</td>
+        <td class="font-semibold text-green-600">₨{{ rate.rate_amount }}</td>
+        <td>
+          <div class="flex gap-2">
+            <p-button 
+              icon="pi pi-pencil" 
+              severity="warn"
+              [outlined]="true"
+              [rounded]="true"
+              (onClick)="editRate(rate)"
+              pTooltip="Edit Rate">
+            </p-button>
+            <p-button 
+              icon="pi pi-trash" 
+              severity="danger"
+              [outlined]="true"
+              [rounded]="true"
+              (onClick)="deleteRate(rate)"
+              pTooltip="Delete Rate">
+            </p-button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+    
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="4" class="text-center">No rates configured</td>
+      </tr>
+    </ng-template>
+  </p-table>
+</p-card>
+
+<!-- Rate Form Dialog -->
+<p-dialog 
+  [(visible)]="showDialog"
+  [header]="editingRateId ? 'Edit Rate' : 'Add Rate'"
+  [modal]="true"
+  [style]="{ width: '500px' }">
+  
+  <form [formGroup]="rateForm">
+    <div class="grid">
+      <div class="col-12">
+        <label class="block mb-2">Garment Type *</label>
+        <p-dropdown 
+          [options]="garmentTypes"
+          formControlName="garment_type"
+          placeholder="Select Garment Type"
+          styleClass="w-full">
+        </p-dropdown>
+      </div>
+
+      <div class="col-12">
+        <label class="block mb-2">Task Type *</label>
+        <p-dropdown 
+          [options]="taskTypes"
+          formControlName="task_type"
+          placeholder="Select Task Type"
+          styleClass="w-full">
+        </p-dropdown>
+      </div>
+
+      <div class="col-12">
+        <label class="block mb-2">Rate Amount (₨) *</label>
+        <p-inputNumber 
+          formControlName="rate_amount"
+          mode="currency"
+          currency="PKR"
+          locale="en-PK"
+          styleClass="w-full">
+        </p-inputNumber>
+      </div>
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-content-end gap-2">
+      <p-button 
+        label="Cancel" 
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="showDialog = false">
+      </p-button>
+      <p-button 
+        label="Save" 
+        icon="pi pi-check"
+        (onClick)="saveRate()">
+      </p-button>
+    </div>
+  </ng-template>
+</p-dialog>

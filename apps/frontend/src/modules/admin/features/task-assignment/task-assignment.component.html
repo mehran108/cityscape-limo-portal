@@ -1,0 +1,88 @@
+<p-toast></p-toast>
+
+<p-card *ngIf="order">
+  <ng-template pTemplate="header">
+    <div class="p-3">
+      <h2 class="m-0">Assign Tasks</h2>
+      <p class="mt-2 mb-0 text-surface-500">Order {{ order.order_number }} - {{ order.customer?.name }}</p>
+    </div>
+  </ng-template>
+
+  <form [formGroup]="assignmentForm" (ngSubmit)="onSubmit()">
+    <div formArrayName="assignments">
+      <p-card *ngFor="let assignment of assignments.controls; let i = index" class="mb-3">
+        <ng-template pTemplate="header">
+          <div class="p-2">
+            <h4 class="m-0">
+              {{ orderItems[i]?.garment_type }} (Qty: {{ orderItems[i]?.quantity }})
+            </h4>
+          </div>
+        </ng-template>
+
+        <div [formGroupName]="i">
+          <div class="grid">
+            <div class="col-12 md:col-4">
+              <label class="block mb-2">Task Type *</label>
+              <p-dropdown 
+                [options]="taskTypes"
+                formControlName="task_type"
+                placeholder="Select Task Type"
+                styleClass="w-full">
+              </p-dropdown>
+            </div>
+
+            <div class="col-12 md:col-4">
+              <label class="block mb-2">Assign to Worker *</label>
+              <p-dropdown 
+                [options]="workers"
+                formControlName="worker"
+                placeholder="Select Worker"
+                [filter]="true"
+                filterBy="label"
+                styleClass="w-full">
+              </p-dropdown>
+            </div>
+
+            <div class="col-12 md:col-4">
+              <label class="block mb-2">Assigned Date *</label>
+              <p-calendar 
+                formControlName="assigned_date"
+                dateFormat="dd/mm/yy"
+                [showIcon]="true"
+                styleClass="w-full">
+              </p-calendar>
+            </div>
+
+            <div class="col-12">
+              <label class="block mb-2">Notes</label>
+              <textarea 
+                pInputText 
+                formControlName="notes"
+                rows="2"
+                class="w-full"
+                placeholder="Any special instructions for this task">
+              </textarea>
+            </div>
+          </div>
+        </div>
+      </p-card>
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-content-end gap-2">
+      <p-button 
+        label="Cancel" 
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="cancel()">
+      </p-button>
+      <p-button 
+        label="Assign All Tasks" 
+        icon="pi pi-check"
+        [loading]="loading"
+        (onClick)="onSubmit()">
+      </p-button>
+    </div>
+  </ng-template>
+</p-card>

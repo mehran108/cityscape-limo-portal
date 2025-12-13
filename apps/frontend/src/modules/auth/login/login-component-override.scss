@@ -1,0 +1,50 @@
+/* Login component styles are now consolidated in global styles.scss */
+/* Component-specific overrides only */
+
+:host {
+  display: block;
+  height: 100vh;
+}
+
+::ng-deep .form-field {
+  .p-password {
+    width: 100%;
+    
+    input {
+      padding: 0.75rem 3rem 0.75rem 2.5rem !important;
+      width: 100%;
+    }
+  }
+  
+  .p-input-icon-left {
+    display: block;
+    position: relative;
+    
+    > i {
+      position: absolute;
+      left: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 1;
+    }
+  }
+}
+
+::ng-deep .login-button {
+  margin-top: 0.5rem;
+  padding: 0.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+  background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-700) 100%);
+  border: none;
+  transition: transform 0.2s, box-shadow 0.2s;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
+  }
+}

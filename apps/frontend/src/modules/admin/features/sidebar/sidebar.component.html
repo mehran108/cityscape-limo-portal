@@ -1,28 +1,53 @@
 <div class="sidebar" [class.collapsed]="isCollapsed">
+  <!-- Sidebar Header -->
   <div class="sidebar-header">
-    <img src="/assets/images/cityscape-logo.png" alt="Logo" class="logo" *ngIf="!isCollapsed">
-    <img src="/assets/images/cityscape-logo.png" alt="Logo Icon" class="logo-icon" *ngIf="isCollapsed">
-    <!-- <button class="toggle-btn" (click)="toggleSidebar()">
-      <i class="pi" [ngClass]="isCollapsed ? 'pi-angle-right' : 'pi-angle-left'"></i>
-    </button> -->
+    <div class="logo-container">
+      <i class="pi pi-scissors logo-icon"></i>
+      <span class="logo-text" *ngIf="!isCollapsed">Tailor MS</span>
+    </div>
+    <button class="toggle-btn" (click)="toggleSidebar()" *ngIf="!isCollapsed">
+      <i class="pi pi-angle-left"></i>
+    </button>
   </div>
 
+  <!-- Expand Button when collapsed -->
+  <button class="expand-btn" (click)="toggleSidebar()" *ngIf="isCollapsed">
+    <i class="pi pi-angle-right"></i>
+  </button>
+
+  <!-- Navigation Menu -->
   <nav class="sidebar-nav">
     <ul>
       <li *ngFor="let item of menuItems" 
-          [class.active]="activeItem === item.route"
-          (click)="onItemClick(item.route)">
+          [class.active]="isActive(item.route)"
+          (click)="onItemClick(item.route)"
+          [pTooltip]="item.label"
+          [tooltipPosition]="'right'"
+          [tooltipDisabled]="!isCollapsed">
         <i [class]="item.icon"></i>
-        <!-- <span *ngIf="!isCollapsed">{{item.label}}</span> -->
+        <span class="menu-label" *ngIf="!isCollapsed">{{ item.label }}</span>
+        <span class="badge" *ngIf="item.badge && !isCollapsed">{{ item.badge }}</span>
       </li>
     </ul>
   </nav>
 
+  <!-- Sidebar Footer -->
   <div class="sidebar-footer">
-    <!-- <div class="user-info">
-      <i class="pi pi-user"></i>
-      <span *ngIf="!isCollapsed">Admin User</span>
-    </div> -->
-    <i class="pi pi-sign-out" (click)="logout()"></i>
+    <div class="user-info" *ngIf="!isCollapsed">
+      <div class="user-avatar">
+        <i class="pi pi-user"></i>
+      </div>
+      <div class="user-details">
+        <span class="user-name">Admin</span>
+        <span class="user-role">Administrator</span>
+      </div>
+    </div>
+    <button class="logout-btn" (click)="logout()" 
+            [pTooltip]="'Logout'"
+            [tooltipPosition]="'right'"
+            [tooltipDisabled]="!isCollapsed">
+      <i class="pi pi-sign-out"></i>
+      <span *ngIf="!isCollapsed">Logout</span>
+    </button>
   </div>
 </div> 

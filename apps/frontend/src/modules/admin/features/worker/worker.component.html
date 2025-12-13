@@ -1,0 +1,115 @@
+<p-toast></p-toast>
+<p-confirmDialog></p-confirmDialog>
+
+<p-card>
+  <ng-template pTemplate="header">
+    <div class="p-3 flex justify-content-between align-items-center">
+      <h2 class="m-0">Workers</h2>
+      <p-button 
+        label="Add Worker" 
+        icon="pi pi-plus" 
+        (onClick)="addWorker()">
+      </p-button>
+    </div>
+  </ng-template>
+
+  <div class="mb-3">
+    <span class="p-input-icon-left w-full">
+      <i class="pi pi-search"></i>
+      <input 
+        pInputText 
+        type="text" 
+        [(ngModel)]="searchTerm"
+        (input)="onSearch()"
+        placeholder="Search by name or phone..." 
+        class="w-full" />
+    </span>
+  </div>
+
+  <p-table 
+    [value]="workers" 
+    [loading]="loading"
+    [paginator]="true" 
+    [rows]="10"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} workers"
+    [rowsPerPageOptions]="[10, 25, 50]"
+    styleClass="p-datatable-striped">
+    
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Name</th>
+        <th>Phone</th>
+        <th>Skill</th>
+        <th>Status</th>
+        <th>Total Earnings</th>
+        <th>Actions</th>
+      </tr>
+    </ng-template>
+    
+    <ng-template pTemplate="body" let-worker>
+      <tr>
+        <td>{{ worker.name }}</td>
+        <td>{{ worker.phone }}</td>
+        <td>{{ worker.skill || '-' }}</td>
+        <td>
+          <p-tag 
+            [value]="worker.is_active ? 'Active' : 'Inactive'"
+            [severity]="worker.is_active ? 'success' : 'danger'">
+          </p-tag>
+        </td>
+        <td>₨{{ worker.total_earnings || 0 }}</td>
+        <td>
+          <div class="flex gap-2">
+            <p-button 
+              icon="pi pi-dollar" 
+              severity="info"
+              [outlined]="true"
+              [rounded]="true"
+              (onClick)="viewEarnings(worker)"
+              pTooltip="View Earnings">
+            </p-button>
+            <p-button 
+              icon="pi pi-list" 
+              severity="secondary"
+              [outlined]="true"
+              [rounded]="true"
+              (onClick)="viewRates(worker)"
+              pTooltip="Manage Rates">
+            </p-button>
+            <p-button 
+              icon="pi pi-pencil" 
+              severity="warn"
+              [outlined]="true"
+              [rounded]="true"
+              (onClick)="editWorker(worker)"
+              pTooltip="Edit Worker">
+            </p-button>
+            <p-button 
+              [icon]="worker.is_active ? 'pi pi-ban' : 'pi pi-check'"
+              [severity]="worker.is_active ? 'warn' : 'success'"
+              [outlined]="true"
+              [rounded]="true"
+              (onClick)="toggleStatus(worker)"
+              [pTooltip]="worker.is_active ? 'Deactivate' : 'Activate'">
+            </p-button>
+            <p-button 
+              icon="pi pi-trash" 
+              severity="danger"
+              [outlined]="true"
+              [rounded]="true"
+              (onClick)="deleteWorker(worker)"
+              pTooltip="Delete Worker">
+            </p-button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+    
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="6" class="text-center">No workers found</td>
+      </tr>
+    </ng-template>
+  </p-table>
+</p-card>

@@ -8,6 +8,8 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { CardModule } from 'primeng/card';
 import { ToastModule } from 'primeng/toast';
+import { TagModule } from 'primeng/tag';
+import { TooltipModule } from 'primeng/tooltip';
 import { MessageService } from 'primeng/api';
 
 @Component({
@@ -20,7 +22,9 @@ import { MessageService } from 'primeng/api';
     ButtonModule,
     InputTextModule,
     CardModule,
-    ToastModule
+    ToastModule,
+    TagModule,
+    TooltipModule
   ],
   providers: [MessageService],
   templateUrl: './tailor-customer.component.html',
@@ -30,6 +34,12 @@ export class TailorCustomerComponent implements OnInit {
   customers: any[] = [];
   loading = false;
   searchTerm = '';
+  
+  // Stats
+  totalCustomers = 0;
+  activeCustomers = 0;
+  newThisMonth = 0;
+  totalRevenue = 0;
 
   constructor(
     private tailorApi: TailorApiService,
@@ -46,6 +56,7 @@ export class TailorCustomerComponent implements OnInit {
     this.tailorApi.getTailorCustomers(this.searchTerm).subscribe({
       next: (data) => {
         this.customers = data;
+        this.calculateStats();
         this.loading = false;
       },
       error: (error) => {
@@ -76,6 +87,22 @@ export class TailorCustomerComponent implements OnInit {
 
   viewHistory(customer: any) {
     this.router.navigate(['/admin/customers/history'], { queryParams: { customerId: customer.id } });
+  }
+
+  calculateStats() {
+    this.totalCustomers = this.customers.length;
+    this.activeCustomers = this.customers.filter((c: any) => c.orders && c.orders.length > 0).length;
+    
+    const now = new Date();
+    const firstDayOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    this.newThisMonth = this.customers.filter((c: any) => {
+      const createdDate = new Date(c.created_at);
+      return createdDate >= firstDayOfMonth;
+    }).length;
+    
+    this.totalRevenue = this.customers.reduce((sum: number, c: any) => {
+      return sum + (c.total_spent || 0);
+    }, 0);
   }
 
   deleteCustomer(customer: any) {

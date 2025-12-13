@@ -159,18 +159,18 @@
             <p-button 
               *ngIf="task.status === 'ASSIGNED'"
               icon="pi pi-play" 
-              severity="warn"
               [outlined]="true"
               [rounded]="true"
+              styleClass="action-btn-edit"
               (onClick)="updateTaskStatus(task, 'IN_PROGRESS')"
               pTooltip="Start Task">
             </p-button>
             <p-button 
               *ngIf="task.status === 'IN_PROGRESS'"
               icon="pi pi-check" 
-              severity="success"
               [outlined]="true"
               [rounded]="true"
+              styleClass="action-btn-view"
               (onClick)="updateTaskStatus(task, 'COMPLETED')"
               pTooltip="Complete Task">
             </p-button>

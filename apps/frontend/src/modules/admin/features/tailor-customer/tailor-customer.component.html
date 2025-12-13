@@ -1,89 +1,266 @@
 <p-toast></p-toast>
 
-<p-card>
-  <ng-template pTemplate="header">
-    <div class="flex justify-content-between align-items-center p-3">
-      <h2 class="m-0">Tailor Customers</h2>
-      <p-button 
-        label="Add Customer" 
-        icon="pi pi-plus" 
-        (onClick)="createCustomer()"
-        severity="success">
-      </p-button>
+<!-- Page Header -->
+<div class="page-header mb-4">
+  <div class="flex justify-content-between align-items-center">
+    <div>
+      <h1 class="text-4xl font-bold text-color mb-2">
+        <i class="pi pi-users mr-3" style="font-size: 2rem; color: var(--primary-color);"></i>
+        Customer Management
+      </h1>
+      <p class="text-color-secondary text-lg">Manage your tailor shop customers and their information</p>
     </div>
-  </ng-template>
+    <p-button 
+      label="Add New Customer" 
+      icon="pi pi-plus" 
+      (onClick)="createCustomer()"
+      styleClass="p-button-lg">
+    </p-button>
+  </div>
+</div>
 
-  <div class="mb-3">
-    <span class="p-input-icon-left w-full">
+<!-- Stats Cards -->
+<div class="grid mb-4">
+  <div class="col-12 md:col-6 lg:col-3">
+    <p-card styleClass="stat-card bg-primary-50">
+      <div class="flex align-items-center justify-content-between">
+        <div>
+          <div class="text-primary-600 text-sm font-semibold mb-1">TOTAL CUSTOMERS</div>
+          <div class="text-3xl font-bold text-primary-700">{{ totalCustomers }}</div>
+          <div class="text-primary-500 text-sm mt-2">
+            <i class="pi pi-arrow-up"></i> All registered
+          </div>
+        </div>
+        <div class="stat-icon bg-primary-500">
+          <i class="pi pi-users"></i>
+        </div>
+      </div>
+    </p-card>
+  </div>
+
+  <div class="col-12 md:col-6 lg:col-3">
+    <p-card styleClass="stat-card bg-green-50">
+      <div class="flex align-items-center justify-content-between">
+        <div>
+          <div class="text-green-600 text-sm font-semibold mb-1">ACTIVE CUSTOMERS</div>
+          <div class="text-3xl font-bold text-green-700">{{ activeCustomers }}</div>
+          <div class="text-green-500 text-sm mt-2">
+            <i class="pi pi-check-circle"></i> With orders
+          </div>
+        </div>
+        <div class="stat-icon bg-green-500">
+          <i class="pi pi-check-circle"></i>
+        </div>
+      </div>
+    </p-card>
+  </div>
+
+  <div class="col-12 md:col-6 lg:col-3">
+    <p-card styleClass="stat-card bg-orange-50">
+      <div class="flex align-items-center justify-content-between">
+        <div>
+          <div class="text-orange-600 text-sm font-semibold mb-1">NEW THIS MONTH</div>
+          <div class="text-3xl font-bold text-orange-700">{{ newThisMonth }}</div>
+          <div class="text-orange-500 text-sm mt-2">
+            <i class="pi pi-calendar"></i> Recent signups
+          </div>
+        </div>
+        <div class="stat-icon bg-orange-500">
+          <i class="pi pi-user-plus"></i>
+        </div>
+      </div>
+    </p-card>
+  </div>
+
+  <div class="col-12 md:col-6 lg:col-3">
+    <p-card styleClass="stat-card bg-blue-50">
+      <div class="flex align-items-center justify-content-between">
+        <div>
+          <div class="text-blue-600 text-sm font-semibold mb-1">TOTAL REVENUE</div>
+          <div class="text-3xl font-bold text-blue-700">₹{{ totalRevenue.toLocaleString() }}</div>
+          <div class="text-blue-500 text-sm mt-2">
+            <i class="pi pi-chart-line"></i> All time
+          </div>
+        </div>
+        <div class="stat-icon bg-blue-500">
+          <i class="pi pi-money-bill"></i>
+        </div>
+      </div>
+    </p-card>
+  </div>
+</div>
+
+<!-- Search and Filter Section -->
+<p-card styleClass="mb-4">
+  <div class="flex gap-3 align-items-center">
+    <span class="p-input-icon-left flex-1">
       <i class="pi pi-search"></i>
       <input 
         pInputText 
         type="text" 
         [(ngModel)]="searchTerm"
         (keyup.enter)="onSearch()"
-        placeholder="Search by name or phone..." 
-        class="w-full" />
+        (input)="onSearch()"
+        placeholder="Search customers by name, phone, or address..." 
+        class="w-full p-inputtext-lg" />
     </span>
+    <p-button 
+      icon="pi pi-filter" 
+      label="Filters"
+      [outlined]="true">
+    </p-button>
+    <p-button 
+      icon="pi pi-download" 
+      label="Export"
+      [outlined]="true">
+    </p-button>
   </div>
+</p-card>
+
+<!-- Customers Table -->
+<p-card>
+  <ng-template pTemplate="header">
+    <div class="flex justify-content-between align-items-center">
+      <h3 class="text-xl font-semibold m-0">
+        <i class="pi pi-list mr-2"></i>
+        All Customers
+      </h3>
+      <span class="text-color-secondary">{{ customers.length }} total</span>
+    </div>
+  </ng-template>
 
   <p-table 
     [value]="customers" 
     [loading]="loading"
     [paginator]="true" 
     [rows]="10"
-    [rowsPerPageOptions]="[10, 25, 50]"
+    [rowsPerPageOptions]="[10, 25, 50, 100]"
     [showCurrentPageReport]="true"
     currentPageReportTemplate="Showing {first} to {last} of {totalRecords} customers"
-    styleClass="p-datatable-striped">
+    [rowHover]="true"
+    [responsive]="true"
+    styleClass="p-datatable-striped p-datatable-gridlines">
     
     <ng-template pTemplate="header">
       <tr>
-        <th>Name</th>
-        <th>Phone</th>
-        <th>Address</th>
-        <th>Total Orders</th>
-        <th>Actions</th>
+        <th pSortableColumn="name">
+          <div class="flex align-items-center">
+            Customer Name
+            <p-sortIcon field="name"></p-sortIcon>
+          </div>
+        </th>
+        <th pSortableColumn="phone">
+          <div class="flex align-items-center">
+            Phone Number
+            <p-sortIcon field="phone"></p-sortIcon>
+          </div>
+        </th>
+        <th pSortableColumn="address">Address</th>
+        <th pSortableColumn="orders">
+          <div class="flex align-items-center">
+            Total Orders
+            <p-sortIcon field="orders"></p-sortIcon>
+          </div>
+        </th>
+        <th>Last Order</th>
+        <th>Status</th>
+        <th class="text-center">Actions</th>
       </tr>
     </ng-template>
 
     <ng-template pTemplate="body" let-customer>
       <tr>
-        <td>{{ customer.name }}</td>
-        <td>{{ customer.phone }}</td>
-        <td>{{ customer.address || '-' }}</td>
-        <td>{{ customer.orders?.length || 0 }}</td>
         <td>
-          <p-button 
-            icon="pi pi-eye" 
-            [rounded]="true"
-            [text]="true"
-            severity="info"
-            pTooltip="View History"
-            (onClick)="viewHistory(customer)">
-          </p-button>
-          <p-button 
-            icon="pi pi-pencil" 
-            [rounded]="true"
-            [text]="true"
-            severity="warn"
-            pTooltip="Edit"
-            (onClick)="editCustomer(customer)">
-          </p-button>
-          <p-button 
-            icon="pi pi-trash" 
-            [rounded]="true"
-            [text]="true"
-            severity="danger"
-            pTooltip="Delete"
-            (onClick)="deleteCustomer(customer)">
-          </p-button>
+          <div class="flex align-items-center gap-2">
+            <div class="customer-avatar">
+              {{ customer.name?.charAt(0).toUpperCase() }}
+            </div>
+            <div>
+              <div class="font-semibold text-color">{{ customer.name }}</div>
+              <div class="text-sm text-color-secondary">ID: #{{ customer.id }}</div>
+            </div>
+          </div>
+        </td>
+        <td>
+          <div class="flex align-items-center gap-2">
+            <i class="pi pi-phone text-color-secondary"></i>
+            <span>{{ customer.phone }}</span>
+          </div>
+        </td>
+        <td>
+          <div class="flex align-items-center gap-2">
+            <i class="pi pi-map-marker text-color-secondary"></i>
+            <span>{{ customer.address || 'Not provided' }}</span>
+          </div>
+        </td>
+        <td>
+          <p-tag 
+            [value]="(customer.orders?.length || 0).toString()" 
+            [severity]="(customer.orders?.length || 0) > 5 ? 'success' : 'info'"
+            [rounded]="true">
+          </p-tag>
+        </td>
+        <td>
+          <span *ngIf="customer.last_order_date" class="text-sm">
+            {{ customer.last_order_date | date:'MMM dd, yyyy' }}
+          </span>
+          <span *ngIf="!customer.last_order_date" class="text-color-secondary text-sm">No orders yet</span>
+        </td>
+        <td>
+          <p-tag 
+            [value]="(customer.orders?.length || 0) > 0 ? 'Active' : 'New'" 
+            [severity]="(customer.orders?.length || 0) > 0 ? 'success' : 'warn'"
+            [rounded]="true">
+          </p-tag>
+        </td>
+        <td>
+          <div class="flex gap-2 justify-content-center">
+            <p-button 
+              icon="pi pi-eye" 
+              [rounded]="true"
+              [outlined]="true"
+              styleClass="action-btn-view"
+              pTooltip="View History"
+              tooltipPosition="top"
+              (onClick)="viewHistory(customer)">
+            </p-button>
+            <p-button 
+              icon="pi pi-pencil" 
+              [rounded]="true"
+              [outlined]="true"
+              styleClass="action-btn-edit"
+              pTooltip="Edit Customer"
+              tooltipPosition="top"
+              (onClick)="editCustomer(customer)">
+            </p-button>
+            <p-button 
+              icon="pi pi-trash" 
+              [rounded]="true"
+              [outlined]="true"
+              severity="danger"
+              pTooltip="Delete Customer"
+              tooltipPosition="top"
+              (onClick)="deleteCustomer(customer)">
+            </p-button>
+          </div>
         </td>
       </tr>
     </ng-template>
 
     <ng-template pTemplate="emptymessage">
       <tr>
-        <td colspan="5" class="text-center">No customers found</td>
+        <td colspan="7">
+          <div class="flex flex-column align-items-center justify-content-center py-6">
+            <i class="pi pi-users" style="font-size: 4rem; color: var(--surface-400); margin-bottom: 1rem;"></i>
+            <h3 class="text-xl font-semibold text-color-secondary mb-2">No Customers Found</h3>
+            <p class="text-color-secondary mb-4">Get started by adding your first customer</p>
+            <p-button 
+              label="Add Your First Customer" 
+              icon="pi pi-plus" 
+              (onClick)="createCustomer()">
+            </p-button>
+          </div>
+        </td>
       </tr>
     </ng-template>
   </p-table>

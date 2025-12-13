@@ -36,6 +36,12 @@ export class WorkerComponent implements OnInit {
   workers: any[] = [];
   loading = false;
   searchTerm = '';
+  
+  // Stats
+  totalWorkers = 0;
+  activeWorkers = 0;
+  totalEarnings = 0;
+  avgEarnings = 0;
 
   constructor(
     private tailorApi: TailorApiService,
@@ -53,6 +59,7 @@ export class WorkerComponent implements OnInit {
     this.tailorApi.getWorkers().subscribe({
       next: (data) => {
         this.workers = data;
+        this.calculateStats();
         this.loading = false;
       },
       error: (error) => {
@@ -65,6 +72,15 @@ export class WorkerComponent implements OnInit {
         this.loading = false;
       }
     });
+  }
+  
+  calculateStats() {
+    this.totalWorkers = this.workers.length;
+    this.activeWorkers = this.workers.filter((w: any) => w.is_active).length;
+    this.totalEarnings = this.workers.reduce((sum: number, w: any) => {
+      return sum + (w.total_earnings || 0);
+    }, 0);
+    this.avgEarnings = this.totalWorkers > 0 ? Math.round(this.totalEarnings / this.totalWorkers) : 0;
   }
 
   onSearch() {

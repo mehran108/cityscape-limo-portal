@@ -11,14 +11,12 @@
         <p-button 
           icon="pi pi-pencil"
           label="Edit" 
-          severity="warn"
           [outlined]="true"
           (onClick)="editCustomer()">
         </p-button>
         <p-button 
           icon="pi pi-arrow-left"
           label="Back" 
-          severity="secondary"
           [outlined]="true"
           (onClick)="goBack()">
         </p-button>
@@ -140,9 +138,9 @@
             <td>
               <p-button 
                 icon="pi pi-eye" 
-                severity="info"
                 [outlined]="true"
                 [rounded]="true"
+                styleClass="action-btn-view"
                 (onClick)="viewOrder(order.id)"
                 pTooltip="View Order">
               </p-button>

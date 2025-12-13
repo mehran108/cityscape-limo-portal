@@ -13,7 +13,6 @@
         <p-button 
           icon="pi pi-pencil"
           label="Edit" 
-          severity="warn"
           [outlined]="true"
           (onClick)="editOrder()"
           *ngIf="order.status === 'BOOKED'">
@@ -21,7 +20,6 @@
         <p-button 
           icon="pi pi-refresh"
           label="Update Status" 
-          severity="secondary"
           [outlined]="true"
           (onClick)="updateStatus()"
           *ngIf="order.status !== 'DELIVERED'">
@@ -29,7 +27,6 @@
         <p-button 
           icon="pi pi-arrow-left"
           label="Back" 
-          severity="secondary"
           [outlined]="true"
           (onClick)="goBack()">
         </p-button>
@@ -196,7 +193,6 @@
         <p-button 
           label="Add Payment" 
           icon="pi pi-plus"
-          severity="success"
           [outlined]="true"
           (onClick)="addPayment()"
           *ngIf="getBalance() > 0">

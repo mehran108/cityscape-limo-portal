@@ -95,26 +95,26 @@
           <div class="flex gap-2">
             <p-button 
               icon="pi pi-eye" 
-              severity="info"
               [outlined]="true"
               [rounded]="true"
+              styleClass="action-btn-view"
               (onClick)="viewOrder(order)"
               pTooltip="View Details">
             </p-button>
             <p-button 
               icon="pi pi-refresh" 
-              severity="secondary"
               [outlined]="true"
               [rounded]="true"
+              styleClass="action-btn-edit"
               (onClick)="updateStatus(order)"
               pTooltip="Update Status"
               *ngIf="order.status !== 'DELIVERED'">
             </p-button>
             <p-button 
               icon="pi pi-pencil" 
-              severity="warn"
               [outlined]="true"
               [rounded]="true"
+              styleClass="action-btn-edit"
               (onClick)="editOrder(order)"
               pTooltip="Edit Order"
               *ngIf="order.status === 'BOOKED'">

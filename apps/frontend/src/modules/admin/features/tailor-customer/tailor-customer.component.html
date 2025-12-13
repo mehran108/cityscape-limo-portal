@@ -19,81 +19,10 @@
   </div>
 </div>
 
-<!-- Stats Cards -->
-<div class="grid mb-4">
-  <div class="col-12 md:col-6 lg:col-3">
-    <p-card styleClass="stat-card bg-primary-50">
-      <div class="flex align-items-center justify-content-between">
-        <div>
-          <div class="text-primary-600 text-sm font-semibold mb-1">TOTAL CUSTOMERS</div>
-          <div class="text-3xl font-bold text-primary-700">{{ totalCustomers }}</div>
-          <div class="text-primary-500 text-sm mt-2">
-            <i class="pi pi-arrow-up"></i> All registered
-          </div>
-        </div>
-        <div class="stat-icon bg-primary-500">
-          <i class="pi pi-users"></i>
-        </div>
-      </div>
-    </p-card>
-  </div>
-
-  <div class="col-12 md:col-6 lg:col-3">
-    <p-card styleClass="stat-card bg-green-50">
-      <div class="flex align-items-center justify-content-between">
-        <div>
-          <div class="text-green-600 text-sm font-semibold mb-1">ACTIVE CUSTOMERS</div>
-          <div class="text-3xl font-bold text-green-700">{{ activeCustomers }}</div>
-          <div class="text-green-500 text-sm mt-2">
-            <i class="pi pi-check-circle"></i> With orders
-          </div>
-        </div>
-        <div class="stat-icon bg-green-500">
-          <i class="pi pi-check-circle"></i>
-        </div>
-      </div>
-    </p-card>
-  </div>
-
-  <div class="col-12 md:col-6 lg:col-3">
-    <p-card styleClass="stat-card bg-orange-50">
-      <div class="flex align-items-center justify-content-between">
-        <div>
-          <div class="text-orange-600 text-sm font-semibold mb-1">NEW THIS MONTH</div>
-          <div class="text-3xl font-bold text-orange-700">{{ newThisMonth }}</div>
-          <div class="text-orange-500 text-sm mt-2">
-            <i class="pi pi-calendar"></i> Recent signups
-          </div>
-        </div>
-        <div class="stat-icon bg-orange-500">
-          <i class="pi pi-user-plus"></i>
-        </div>
-      </div>
-    </p-card>
-  </div>
-
-  <div class="col-12 md:col-6 lg:col-3">
-    <p-card styleClass="stat-card bg-blue-50">
-      <div class="flex align-items-center justify-content-between">
-        <div>
-          <div class="text-blue-600 text-sm font-semibold mb-1">TOTAL REVENUE</div>
-          <div class="text-3xl font-bold text-blue-700">₹{{ totalRevenue.toLocaleString() }}</div>
-          <div class="text-blue-500 text-sm mt-2">
-            <i class="pi pi-chart-line"></i> All time
-          </div>
-        </div>
-        <div class="stat-icon bg-blue-500">
-          <i class="pi pi-money-bill"></i>
-        </div>
-      </div>
-    </p-card>
-  </div>
-</div>
-
 <!-- Search and Filter Section -->
 <p-card styleClass="mb-4">
-  <div class="flex gap-3 align-items-center">
-    <span class="p-input-icon-left flex-1">
+  <div class="flex gap-3 align-items-stretch flex-wrap">
+    <span class="p-input-icon-left flex-1" style="min-width: 300px;">
       <i class="pi pi-search"></i>
       <input 
         pInputText 
@@ -102,17 +31,20 @@
         (keyup.enter)="onSearch()"
         (input)="onSearch()"
         placeholder="Search customers by name, phone, or address..." 
-        class="w-full p-inputtext-lg" />
+        class="w-full" 
+        style="padding: 0.75rem 1rem 0.75rem 2.5rem;" />
     </span>
     <p-button 
       icon="pi pi-filter" 
       label="Filters"
-      [outlined]="true">
+      [outlined]="true"
+      styleClass="flex-shrink-0">
     </p-button>
     <p-button 
       icon="pi pi-download" 
       label="Export"
-      [outlined]="true">
+      [outlined]="true"
+      styleClass="flex-shrink-0">
     </p-button>
   </div>
 </p-card>

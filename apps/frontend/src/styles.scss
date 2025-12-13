@@ -1093,6 +1093,9 @@ body.sidebar-collapsed .main-content {
 .p-input-icon-left,
 .p-input-icon-right {
   width: 100%;
+  display: inline-flex;
+  align-items: center;
+  position: relative;
   
   input {
     width: 100%;
@@ -1100,7 +1103,18 @@ body.sidebar-collapsed .main-content {
   
   > i {
     color: var(--text-color-secondary);
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
   }
+}
+
+.p-input-icon-left > i {
+  left: 0.75rem;
+}
+
+.p-input-icon-right > i {
+  right: 0.75rem;
 }
 
 .form-actions {

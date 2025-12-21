@@ -60,13 +60,28 @@ export class WorkerPaymentComponent implements OnInit {
   loadWorkers() {
     this.tailorApi.getWorkers().subscribe({
       next: (workers) => {
-        this.workers = workers.map((w: any) => ({
-          label: `${w.name} - ${w.phone}`,
-          value: w
-        }));
+        this.workers = workers
+          .filter((w: any) => w.is_active !== false)
+          .map((w: any) => ({
+            label: `${w.name} - ${w.phone}`,
+            value: w
+          }));
+        
+        if (this.workers.length === 0) {
+          this.messageService.add({
+            severity: 'info',
+            summary: 'No Workers',
+            detail: 'No active workers found. Please add workers first.'
+          });
+        }
       },
       error: (error) => {
         console.error('Error loading workers:', error);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to load workers'
+        });
       }
     });
   }
@@ -74,20 +89,35 @@ export class WorkerPaymentComponent implements OnInit {
   onWorkerChange(event: any) {
     const worker = event.value;
     if (worker && worker.id) {
+      this.selectedWorkerEarnings = 0;
+      this.paymentForm.patchValue({ amount: 0 });
       this.loadWorkerEarnings(worker.id);
+    } else {
+      this.selectedWorkerEarnings = 0;
+      this.paymentForm.patchValue({ amount: 0 });
     }
   }
 
   loadWorkerEarnings(workerId: number) {
+    this.loading = true;
     this.tailorApi.getWorkerEarnings(workerId).subscribe({
       next: (data) => {
-        this.selectedWorkerEarnings = data.unpaid_earnings || 0;
+        this.selectedWorkerEarnings = Number(data.pending) || 0;
         this.paymentForm.patchValue({
           amount: this.selectedWorkerEarnings
         });
+        this.loading = false;
       },
       error: (error) => {
         console.error('Error loading worker earnings:', error);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to load worker earnings'
+        });
+        this.selectedWorkerEarnings = 0;
+        this.paymentForm.patchValue({ amount: 0 });
+        this.loading = false;
       }
     });
   }
@@ -102,7 +132,20 @@ export class WorkerPaymentComponent implements OnInit {
       return;
     }
 
+    if (this.loading) {
+      return; // Prevent double submission
+    }
+
     const formValue = this.paymentForm.value;
+    
+    if (this.selectedWorkerEarnings === 0) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'No Pending Earnings',
+        detail: 'This worker has no unpaid earnings to record payment for'
+      });
+      return;
+    }
     
     if (formValue.amount > this.selectedWorkerEarnings) {
       this.messageService.add({
@@ -113,7 +156,17 @@ export class WorkerPaymentComponent implements OnInit {
       return;
     }
 
+    if (formValue.amount <= 0) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Validation Error',
+        detail: 'Payment amount must be greater than zero'
+      });
+      return;
+    }
+
     this.loading = true;
+    this.paymentForm.disable();
     const paymentData = {
       worker: { id: formValue.worker.id },
       amount: formValue.amount,
@@ -128,22 +181,26 @@ export class WorkerPaymentComponent implements OnInit {
           summary: 'Success',
           detail: 'Payment recorded successfully'
         });
-        this.loading = false;
-        this.router.navigate(['/admin/payments/worker']);
+        // Navigate immediately to prevent duplicate submissions
+        setTimeout(() => {
+          this.loading = false;
+          this.router.navigate(['/admin/payments/worker']);
+        }, 800);
       },
       error: (error) => {
         console.error('Error saving payment:', error);
         this.messageService.add({
           severity: 'error',
           summary: 'Error',
-          detail: 'Failed to save payment'
+          detail: error?.error?.message || 'Failed to save payment'
         });
         this.loading = false;
+        this.paymentForm.enable();
       }
     });
   }
 
   cancel() {
-    this.router.navigate(['/worker-payments']);
+    this.router.navigate(['/admin/payments/worker']);
   }
 }

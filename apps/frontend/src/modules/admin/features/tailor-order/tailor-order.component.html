@@ -32,6 +32,7 @@
       [(ngModel)]="selectedStatus"
       (onChange)="onStatusChange()"
       placeholder="Filter by Status"
+      appendTo="body"
       styleClass="flex-shrink-0"
       [style]="{'min-width': '200px'}">
     </p-dropdown>
@@ -59,6 +60,7 @@
     <ng-template pTemplate="header">
       <tr>
         <th>Order #</th>
+        <th>Items</th>
         <th>Customer</th>
         <th>Order Date</th>
         <th>Delivery Date</th>
@@ -73,6 +75,20 @@
     <ng-template pTemplate="body" let-order>
       <tr>
         <td class="font-semibold">{{ order.order_number }}</td>
+        <td>
+          <div class="order-items-thumbnails">
+            <img 
+              *ngFor="let item of order.items?.slice(0, 3)" 
+              [src]="item.image_url || 'assets/images/no-image.svg'" 
+              [alt]="item.garment_type"
+              class="item-thumbnail"
+              [pTooltip]="item.garment_type"
+              tooltipPosition="top">
+            <span class="more-items" *ngIf="order.items?.length > 3">
+              +{{ order.items.length - 3 }}
+            </span>
+          </div>
+        </td>
         <td>
           <div>{{ order.customer?.name }}</div>
           <small class="text-surface-500">{{ order.customer?.phone }}</small>

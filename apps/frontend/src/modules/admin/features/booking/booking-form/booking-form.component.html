@@ -48,6 +48,7 @@
                                       [(ngModel)]="selectedCustomer"
                                       placeholder="Select Existing Customer"
                                       [showClear]="true"
+                                      appendTo="body"
                                       (onChange)="onCustomerSelect($event)">
                             </p-dropdown>
                         </div>
@@ -95,6 +96,7 @@
                                           [minDate]="minDate"
                                           [showIcon]="true"
                                           dateFormat="dd/mm/yy"
+                                          appendTo="body"
                                           placeholder="Select date">
                                 </p-calendar>
                             </div>
@@ -104,6 +106,7 @@
                                 <p-calendar [(ngModel)]="scheduledTime" 
                                           [timeOnly]="true"
                                           [showIcon]="true"
+                                          appendTo="body"
                                           placeholder="Select time">
                                 </p-calendar>
                             </div>
@@ -120,7 +123,8 @@
                                 <p-dropdown [options]="vehicleTypes" 
                                           [(ngModel)]="selectedVehicleType"
                                           placeholder="Choose a vehicle type"
-                                          [showClear]="true">
+                                          [showClear]="true"
+                                          appendTo="body">
                                 </p-dropdown>
                             </div>
 
@@ -129,7 +133,8 @@
                                 <p-multiSelect [options]="vehicleFeatures"
                                              [(ngModel)]="selectedFeatures"
                                              placeholder="Select features"
-                                             [showToggleAll]="true">
+                                             [showToggleAll]="true"
+                                             appendTo="body">
                                 </p-multiSelect>
                             </div>
                         </div>
@@ -145,7 +150,8 @@
                                 <p-dropdown [options]="tripTypes" 
                                           [(ngModel)]="selectedTripType"
                                           placeholder="Select trip type"
-                                          [showClear]="true">
+                                          [showClear]="true"
+                                          appendTo="body">
                                 </p-dropdown>
                             </div>
 

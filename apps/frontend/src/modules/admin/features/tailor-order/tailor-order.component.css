@@ -2,3 +2,32 @@
   display: block;
   padding: 1rem;
 }
+
+.order-items-thumbnails {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.item-thumbnail {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 2px solid #e5e7eb;
+  background: #f8fafc;
+}
+
+.more-items {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  background: #6366f1;
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 2px solid #e5e7eb;
+}

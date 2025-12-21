@@ -135,6 +135,7 @@
       <p-table [value]="orderItems" [loading]="loading">
         <ng-template pTemplate="header">
           <tr>
+            <th>Image</th>
             <th>Garment Type</th>
             <th>Quantity</th>
             <th>Price</th>
@@ -146,6 +147,14 @@
         
         <ng-template pTemplate="body" let-item>
           <tr>
+            <td>
+              <img 
+                [src]="item.image_url || 'assets/images/no-image.svg'" 
+                [alt]="item.garment_type"
+                class="item-thumbnail-detail"
+                [pTooltip]="item.garment_type"
+                tooltipPosition="right">
+            </td>
             <td>{{ item.garment_type }}</td>
             <td>{{ item.quantity }}</td>
             <td>₨{{ item.item_price }}</td>
@@ -170,7 +179,7 @@
         
         <ng-template pTemplate="emptymessage">
           <tr>
-            <td colspan="6" class="text-center">No items found</td>
+            <td colspan="7" class="text-center">No items found</td>
           </tr>
         </ng-template>
       </p-table>
@@ -345,6 +354,7 @@
           [options]="taskTypeOptions"
           formControlName="task_type"
           placeholder="Select task type (e.g., CUTTING, STITCHING)"
+          appendTo="body"
           [style]="{'width': '100%'}"
           [editable]="true">
         </p-dropdown>
@@ -364,6 +374,7 @@
           formControlName="worker"
           placeholder="Select worker"
           [filter]="true"
+          appendTo="body"
           [style]="{'width': '100%'}">
           <ng-template let-worker pTemplate="item">
             <div class="flex justify-content-between align-items-center w-full py-2">

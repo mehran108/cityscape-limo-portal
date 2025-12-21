@@ -38,6 +38,7 @@
               [(ngModel)]="selectedCategory"
               (onChange)="onCategoryChange()"
               placeholder="All Categories"
+              appendTo="body"
               [style]="{'width': '100%'}">
             </p-dropdown>
           </div>
@@ -54,6 +55,7 @@
               dateFormat="dd/mm/yy"
               [showIcon]="true"
               placeholder="From Date"
+              appendTo="body"
               [style]="{'width': '100%'}">
             </p-calendar>
           </div>
@@ -70,6 +72,7 @@
               dateFormat="dd/mm/yy"
               [showIcon]="true"
               placeholder="To Date"
+              appendTo="body"
               [style]="{'width': '100%'}">
             </p-calendar>
           </div>
@@ -267,6 +270,7 @@
             [options]="categories.slice(1)"
             formControlName="category"
             placeholder="Select category"
+            appendTo="body"
             [style]="{'width': '100%'}">
           </p-dropdown>
         </div>
@@ -300,6 +304,7 @@
             formControlName="expense_date"
             dateFormat="dd/mm/yy"
             [showIcon]="true"
+            appendTo="body"
             [style]="{'width': '100%'}">
           </p-calendar>
         </div>

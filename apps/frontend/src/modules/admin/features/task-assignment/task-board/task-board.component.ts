@@ -172,6 +172,35 @@ export class TaskBoardComponent implements OnInit {
     this.router.navigate(['/admin/orders/details'], { queryParams: { id: orderId } });
   }
 
+  deleteTask(task: any) {
+    this.confirmationService.confirm({
+      message: `Are you sure you want to delete this task assignment for ${task.worker?.name || 'this worker'}? This action cannot be undone.`,
+      header: 'Delete Task Assignment',
+      icon: 'pi pi-exclamation-triangle',
+      acceptButtonStyleClass: 'p-button-danger',
+      accept: () => {
+        this.tailorApi.deleteTaskAssignment(task.id).subscribe({
+          next: () => {
+            this.messageService.add({
+              severity: 'success',
+              summary: 'Success',
+              detail: 'Task assignment deleted successfully'
+            });
+            this.loadTasks();
+          },
+          error: (error: any) => {
+            console.error('Error deleting task:', error);
+            this.messageService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: 'Failed to delete task assignment'
+            });
+          }
+        });
+      }
+    });
+  }
+
   handleError(message: string, error: any) {
     console.error(message, error);
     this.messageService.add({

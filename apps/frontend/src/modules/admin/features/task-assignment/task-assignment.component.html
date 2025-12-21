@@ -27,6 +27,7 @@
                 [options]="taskTypes"
                 formControlName="task_type"
                 placeholder="Select Task Type"
+                appendTo="body"
                 styleClass="w-full">
               </p-dropdown>
             </div>
@@ -39,6 +40,7 @@
                 placeholder="Select Worker"
                 [filter]="true"
                 filterBy="label"
+                appendTo="body"
                 styleClass="w-full">
               </p-dropdown>
             </div>
@@ -49,6 +51,7 @@
                 formControlName="assigned_date"
                 dateFormat="dd/mm/yy"
                 [showIcon]="true"
+                appendTo="body"
                 styleClass="w-full">
               </p-calendar>
             </div>

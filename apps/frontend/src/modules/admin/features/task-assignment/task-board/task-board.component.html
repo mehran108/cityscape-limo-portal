@@ -18,6 +18,7 @@
         [(ngModel)]="selectedWorker"
         (onChange)="onWorkerChange()"
         placeholder="All Workers"
+        appendTo="body"
         styleClass="w-full">
       </p-dropdown>
     </div>
@@ -29,6 +30,7 @@
         [(ngModel)]="selectedStatus"
         (onChange)="onStatusChange()"
         placeholder="All Statuses"
+        appendTo="body"
         styleClass="w-full">
       </p-dropdown>
     </div>
@@ -150,7 +152,8 @@
               [rounded]="true"
               severity="success"
               (onClick)="updateTaskStatus(task, 'IN_PROGRESS')"
-              pTooltip="Start Task">
+              pTooltip="Start Task"
+              tooltipPosition="top">
             </p-button>
             <p-button 
               *ngIf="task.status === 'IN_PROGRESS'"
@@ -159,7 +162,18 @@
               [rounded]="true"
               severity="success"
               (onClick)="updateTaskStatus(task, 'COMPLETED')"
-              pTooltip="Complete Task">
+              pTooltip="Complete Task"
+              tooltipPosition="top">
+            </p-button>
+            <p-button 
+              *ngIf="task.status !== 'COMPLETED'"
+              icon="pi pi-trash" 
+              severity="danger"
+              [outlined]="true"
+              [rounded]="true"
+              (onClick)="deleteTask(task)"
+              pTooltip="Delete Task"
+              tooltipPosition="top">
             </p-button>
           </div>
         </td>

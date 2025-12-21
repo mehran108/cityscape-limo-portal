@@ -26,6 +26,9 @@ export class OrderItem {
   @Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
   item_price: number;
 
+  @Column({ type: 'longtext', nullable: true })
+  image_url: string;
+
   @OneToMany(() => TaskAssignment, (assignment) => assignment.order_item, { cascade: true })
   task_assignments: TaskAssignment[];
 }

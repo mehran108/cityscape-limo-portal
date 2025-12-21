@@ -38,6 +38,7 @@
                 placeholder="Choose a customer"
                 [filter]="true"
                 filterBy="label"
+                appendTo="body"
                 [style]="{'width': '100%'}">
                 <ng-template pTemplate="selectedItem">
                   <div class="customer-selected" *ngIf="orderForm.get('customer')?.value">
@@ -76,6 +77,7 @@
                 formControlName="order_date"
                 dateFormat="dd/mm/yy"
                 [showIcon]="true"
+                appendTo="body"
                 [style]="{'width': '100%'}"
                 placeholder="Select date">
               </p-calendar>
@@ -93,6 +95,7 @@
                 dateFormat="dd/mm/yy"
                 [showIcon]="true"
                 [minDate]="orderForm.get('order_date')?.value"
+                appendTo="body"
                 [style]="{'width': '100%'}"
                 placeholder="Select date">
               </p-calendar>
@@ -188,6 +191,7 @@
                       [options]="garmentTypes"
                       formControlName="garment_type"
                       placeholder="Select type"
+                      appendTo="body"
                       [style]="{'width': '100%'}">
                     </p-dropdown>
                   </div>
@@ -204,6 +208,7 @@
                       formControlName="measurement"
                       placeholder="Select measurement"
                       [filter]="true"
+                      appendTo="body"
                       [style]="{'width': '100%'}"
                       [disabled]="!orderForm.get('customer')?.value">
                     </p-dropdown>
@@ -255,6 +260,47 @@
                   <div class="item-total-compact">
                     <span>Total:</span>
                     <span class="amount">₨{{ item.get('quantity')?.value * item.get('item_price')?.value }}</span>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="field">
+                    <label class="field-label">
+                      <i class="pi pi-image"></i>
+                      Item Image (Optional)
+                    </label>
+                    <div class="image-upload-container">
+                      <input 
+                        type="file" 
+                        accept="image/*" 
+                        [id]="'file-' + i"
+                        (change)="onImageSelect($event, i)"
+                        style="display: none;">
+                      <div class="image-preview" *ngIf="item.get('image_url')?.value || item.get('imageFile')?.value">
+                        <img [src]="getImagePreview(i)" alt="Item image">
+                        <p-button 
+                          icon="pi pi-times" 
+                          severity="danger"
+                          [rounded]="true"
+                          size="small"
+                          class="remove-image-btn"
+                          (onClick)="removeImage(i)"
+                          pTooltip="Remove image">
+                        </p-button>
+                      </div>
+                      <p-button 
+                        *ngIf="!item.get('image_url')?.value && !item.get('imageFile')?.value"
+                        label="Choose Image" 
+                        icon="pi pi-upload"
+                        [outlined]="true"
+                        size="small"
+                        (onClick)="triggerFileInput(i)">
+                      </p-button>
+                    </div>
+                    <small class="field-hint">
+                      <i class="pi pi-info-circle"></i>
+                      Upload reference image for this item (JPG, PNG)
+                    </small>
                   </div>
                 </div>
               </div>
@@ -324,14 +370,19 @@
             <div class="review-items-list">
               <div class="review-item-row" *ngFor="let item of items.controls; let i = index">
                 <div class="item-details">
-                  <div class="item-name">
-                    <i class="pi pi-tag mr-2"></i>
-                    <span>{{ item.get('garment_type')?.value }}</span>
+                  <div class="item-image-preview" *ngIf="item.get('image_url')?.value">
+                    <img [src]="item.get('image_url')?.value" alt="Item image">
                   </div>
-                  <div class="item-meta">
-                    <span class="quantity">Qty: {{ item.get('quantity')?.value }}</span>
-                    <span class="separator">•</span>
-                    <span class="unit-price">₨{{ item.get('item_price')?.value }} each</span>
+                  <div>
+                    <div class="item-name">
+                      <i class="pi pi-tag mr-2"></i>
+                      <span>{{ item.get('garment_type')?.value }}</span>
+                    </div>
+                    <div class="item-meta">
+                      <span class="quantity">Qty: {{ item.get('quantity')?.value }}</span>
+                      <span class="separator">•</span>
+                      <span class="unit-price">₨{{ item.get('item_price')?.value }} each</span>
+                    </div>
                   </div>
                 </div>
                 <div class="item-total">

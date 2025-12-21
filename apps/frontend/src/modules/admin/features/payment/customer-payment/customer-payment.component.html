@@ -32,6 +32,7 @@
             [filter]="true"
             filterBy="label"
             [disabled]="orderId !== null"
+            appendTo="body"
             [style]="{'width': '100%'}">
             <ng-template let-order pTemplate="item">
               <div class="order-item" [class.disabled]="order.disabled">
@@ -160,6 +161,7 @@
                 [options]="paymentModes"
                 formControlName="payment_mode"
                 placeholder="Select payment method"
+                appendTo="body"
                 [style]="{'width': '100%'}">
                 <ng-template let-option pTemplate="item">
                   <div class="payment-mode-item">
@@ -189,6 +191,7 @@
                 [showIcon]="true"
                 [showTime]="true"
                 hourFormat="12"
+                appendTo="body"
                 [style]="{'width': '100%'}"
                 placeholder="Select date and time">
               </p-calendar>

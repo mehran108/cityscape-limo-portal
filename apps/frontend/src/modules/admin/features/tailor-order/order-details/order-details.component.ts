@@ -12,6 +12,7 @@ import { TimelineModule } from 'primeng/timeline';
 import { DialogModule } from 'primeng/dialog';
 import { DropdownModule } from 'primeng/dropdown';
 import { Textarea } from 'primeng/inputtextarea';
+import { TooltipModule } from 'primeng/tooltip';
 import { MessageService } from 'primeng/api';
 import { TailorApiService } from 'apps/frontend/src/services/tailor-api.service';
 
@@ -30,7 +31,8 @@ import { TailorApiService } from 'apps/frontend/src/services/tailor-api.service'
     TimelineModule,
     DialogModule,
     DropdownModule,
-    Textarea
+    Textarea,
+    TooltipModule
   ],
   providers: [MessageService],
   templateUrl: './order-details.component.html',

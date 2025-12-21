@@ -1563,12 +1563,16 @@ body.sidebar-collapsed .main-content {
     -webkit-text-fill-color: transparent;
     background-clip: text;
     letter-spacing: -0.025em;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
     
     i {
       background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
+      flex-shrink: 0;
     }
   }
   
@@ -1696,6 +1700,75 @@ body.sidebar-collapsed .main-content {
     width: 55px;
     height: 55px;
     font-size: 1.6rem;
+  }
+}
+
+/* ============================================
+   PAYMENT DROPDOWN STYLES (Global for appendTo="body")
+   ============================================ */
+.p-dropdown-panel {
+  .order-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    transition: all 0.2s ease;
+  }
+
+  .order-item:hover:not(.disabled) {
+    background: #f8fafc;
+  }
+
+  .order-item.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .order-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .order-number {
+    font-weight: 600;
+    color: #1e293b;
+    font-size: 0.95rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .order-customer {
+    font-size: 0.85rem;
+    color: #64748b;
+  }
+
+  .order-balance {
+    text-align: right;
+    padding-left: 1rem;
+    margin-left: 1rem;
+    border-left: 2px solid #e5e7eb;
+    min-width: 100px;
+  }
+
+  .order-balance.paid {
+    border-left-color: #dcfce7;
+  }
+
+  .balance-label {
+    font-size: 0.75rem;
+    color: #6b7280;
+    margin-bottom: 0.25rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .balance-amount {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #ea580c;
+  }
+
+  .order-balance.paid .balance-amount {
+    color: #16a34a;
   }
 }
 

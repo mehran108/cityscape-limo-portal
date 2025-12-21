@@ -14,6 +14,7 @@ import { MessageService } from 'primeng/api';
 import { StepsModule } from 'primeng/steps';
 import { MenuItem } from 'primeng/api';
 import { TooltipModule } from 'primeng/tooltip';
+import { FileUploadModule } from 'primeng/fileupload';
 
 @Component({
   selector: 'app-tailor-order-form',
@@ -29,7 +30,8 @@ import { TooltipModule } from 'primeng/tooltip';
     CalendarModule,
     InputNumberModule,
     StepsModule,
-    TooltipModule
+    TooltipModule,
+    FileUploadModule
   ],
   providers: [MessageService],
   templateUrl: './tailor-order-form.component.html',
@@ -40,6 +42,7 @@ export class TailorOrderFormComponent implements OnInit {
   orderId: number | null = null;
   loading = false;
   activeStep = 0;
+  deletedItemIds: number[] = [];
   
   customers: any[] = [];
   measurements: any[] = [];
@@ -99,10 +102,13 @@ export class TailorOrderFormComponent implements OnInit {
 
   createItemForm(): FormGroup {
     return this.fb.group({
+      id: [null],
       garment_type: ['', Validators.required],
       measurement: [null, Validators.required],
       quantity: [1, [Validators.required, Validators.min(1)]],
-      item_price: [0, [Validators.required, Validators.min(0)]]
+      item_price: [0, [Validators.required, Validators.min(0)]],
+      image_url: [null],
+      imageFile: [null]
     });
   }
 
@@ -112,6 +118,11 @@ export class TailorOrderFormComponent implements OnInit {
 
   removeItem(index: number) {
     if (this.items.length > 1) {
+      const item = this.items.at(index).value;
+      // Track deleted items with IDs (existing items from database)
+      if (item.id) {
+        this.deletedItemIds.push(item.id);
+      }
       this.items.removeAt(index);
     } else {
       this.messageService.add({
@@ -319,20 +330,34 @@ export class TailorOrderFormComponent implements OnInit {
   }
 
   saveOrderItems(orderId: number) {
-    const itemPromises = this.items.controls.map(itemForm => {
+    const promises: Promise<any>[] = [];
+
+    // Delete removed items
+    this.deletedItemIds.forEach(itemId => {
+      promises.push(this.tailorApi.deleteOrderItem(itemId).toPromise());
+    });
+
+    // Create or update items
+    this.items.controls.forEach(itemForm => {
       const item = itemForm.value;
       const itemData = {
         order: { id: orderId },
         garment_type: item.garment_type,
         measurement: { id: item.measurement.id },
         quantity: item.quantity,
-        item_price: item.item_price
+        item_price: item.item_price,
+        image_url: item.image_url || null
       };
 
-      return this.tailorApi.createOrderItem(itemData).toPromise();
+      // If item has an ID, update it; otherwise create new
+      if (item.id) {
+        promises.push(this.tailorApi.updateOrderItem(item.id, itemData).toPromise());
+      } else {
+        promises.push(this.tailorApi.createOrderItem(itemData).toPromise());
+      }
     });
 
-    Promise.all(itemPromises).then(() => {
+    Promise.all(promises).then(() => {
       this.messageService.add({
         severity: 'success',
         summary: 'Success',
@@ -354,4 +379,63 @@ export class TailorOrderFormComponent implements OnInit {
   cancel() {
     this.router.navigate(['/tailor-orders']);
   }
-}
+  triggerFileInput(index: number) {
+    const fileInput = document.getElementById(`file-${index}`) as HTMLInputElement;
+    fileInput?.click();
+  }
+
+  onImageSelect(event: any, index: number) {
+    const file = event.target.files[0];
+    if (file) {
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Invalid File',
+          detail: 'Please select an image file (JPG, PNG, etc.)'
+        });
+        return;
+      }
+
+      // Validate file size (max 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'File Too Large',
+          detail: 'Image size must be less than 5MB'
+        });
+        return;
+      }
+
+      const item = this.items.at(index);
+      
+      // Convert to base64 and store
+      const reader = new FileReader();
+      reader.onload = (e: any) => {
+        item.patchValue({
+          imageFile: file,
+          image_url: e.target.result
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  removeImage(index: number) {
+    const item = this.items.at(index);
+    item.patchValue({
+      imageFile: null,
+      image_url: null
+    });
+    
+    // Clear file input
+    const fileInput = document.getElementById(`file-${index}`) as HTMLInputElement;
+    if (fileInput) {
+      fileInput.value = '';
+    }
+  }
+
+  getImagePreview(index: number): string {
+    const item = this.items.at(index);
+    return item.get('image_url')?.value || '';
+  }}

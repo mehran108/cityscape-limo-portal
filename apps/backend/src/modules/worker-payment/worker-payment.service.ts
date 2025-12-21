@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between } from 'typeorm';
 import { WorkerPayment } from './worker-payment';
@@ -14,18 +14,41 @@ export class WorkerPaymentService {
   ) {}
 
   async create(paymentData: Partial<WorkerPayment>): Promise<WorkerPayment> {
-    const { worker, ...data } = paymentData as any;
+    const { worker, amount, ...data } = paymentData as any;
     
     const workerEntity = await this.workerRepository.findOne({
-      where: { id: worker?.id || worker }
+      where: { id: worker?.id || worker },
+      relations: ['assignments', 'payments']
     });
 
     if (!workerEntity) {
       throw new NotFoundException('Worker not found');
     }
 
+    // Calculate current pending earnings
+    const totalEarned = workerEntity.assignments
+      .filter(a => a.status === 'COMPLETED')
+      .reduce((sum, assignment) => sum + Number(assignment.rate), 0);
+
+    const totalPaid = workerEntity.payments
+      .reduce((sum, payment) => sum + Number(payment.amount), 0);
+
+    const pending = totalEarned - totalPaid;
+
+    // Validate payment amount
+    if (Number(amount) > pending) {
+      throw new BadRequestException(
+        `Payment amount ₨${amount} exceeds unpaid earnings of ₨${pending}`
+      );
+    }
+
+    if (Number(amount) <= 0) {
+      throw new BadRequestException('Payment amount must be greater than zero');
+    }
+
     const newPayment = {
       ...data,
+      amount,
       worker: workerEntity
     };
     

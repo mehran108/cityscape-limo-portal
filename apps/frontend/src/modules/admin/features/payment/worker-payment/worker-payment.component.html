@@ -32,6 +32,7 @@
             placeholder="Select a worker"
             [filter]="true"
             filterBy="label"
+            appendTo="body"
             [style]="{'width': '100%'}">
             <ng-template let-worker pTemplate="item">
               <div class="worker-item">
@@ -128,6 +129,7 @@
                 [showIcon]="true"
                 [showTime]="true"
                 hourFormat="12"
+                appendTo="body"
                 [style]="{'width': '100%'}"
                 placeholder="Select date and time">
               </p-calendar>
@@ -164,7 +166,7 @@
         label="Record Payment" 
         icon="pi pi-check"
         [loading]="loading"
-        [disabled]="paymentForm.invalid || selectedWorkerEarnings === 0"
+        [disabled]="paymentForm.invalid || selectedWorkerEarnings === 0 || loading"
         (onClick)="onSubmit()">
       </p-button>
     </div>

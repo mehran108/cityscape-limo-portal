@@ -4,7 +4,7 @@
   "license": "MIT",
   "scripts": {
     "backend": "nx serve backend",
-    "frontend": "nx serve frontend",
+    "frontend": "nx serve frontend --ssl",
     "build:frontend": "nx build frontend",
     "build:backend": "nx build backend"
   },
@@ -30,6 +30,7 @@
     "bootstrap": "^5.3.3",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.1",
+    "firebase": "^12.7.0",
     "handlebars": "^4.7.8",
     "leaflet": "^1.9.4",
     "mysql2": "^3.13.0",

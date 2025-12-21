@@ -10,6 +10,7 @@ import { CardModule } from 'primeng/card';
 import { ToastModule } from 'primeng/toast';
 import { TagModule } from 'primeng/tag';
 import { DropdownModule } from 'primeng/dropdown';
+import { TooltipModule } from 'primeng/tooltip';
 import { MessageService } from 'primeng/api';
 
 @Component({
@@ -24,7 +25,8 @@ import { MessageService } from 'primeng/api';
     CardModule,
     ToastModule,
     TagModule,
-    DropdownModule
+    DropdownModule,
+    TooltipModule
   ],
   providers: [MessageService],
   templateUrl: './tailor-order.component.html',

@@ -100,7 +100,7 @@ const routes: Route[] = [
       // Reports
       {
         path: 'reports',
-        loadComponent: () => import('./features/tailor-customer/tailor-customer.component').then(m => m.TailorCustomerComponent)
+        loadChildren: () => import('./features/reports/reports.routes').then(m => m.REPORTS_ROUTES)
       },
       
       // Legacy routes for limo booking system

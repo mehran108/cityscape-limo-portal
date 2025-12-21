@@ -28,6 +28,7 @@
     "@stripe/stripe-js": "^6.0.0",
     "axios": "^1.6.0",
     "bootstrap": "^5.3.3",
+    "chart.js": "^4.5.1",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.1",
     "firebase": "^12.7.0",

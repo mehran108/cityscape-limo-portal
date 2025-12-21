@@ -26,6 +26,7 @@ import { WorkerPaymentModule } from '../modules/worker-payment/worker-payment.mo
 import { CustomerPaymentModule } from '../modules/customer-payment/customer-payment.module';
 import { ExpenseModule } from '../modules/expense/expense.module';
 import { ReportModule } from '../modules/report/report.module';
+import { ReportsModule } from '../modules/reports/reports.module';
 
 @Module({
   imports: [
@@ -48,6 +49,7 @@ import { ReportModule } from '../modules/report/report.module';
     CustomerPaymentModule,
     ExpenseModule,
     ReportModule,
+    ReportsModule,
     
     ConfigModule.forRoot({ isGlobal: true }), // Loads .env file globally
     TypeOrmModule.forRootAsync({

@@ -231,6 +231,51 @@ export class ExpenseComponent implements OnInit {
     return this.expenses.reduce((sum, expense) => sum + (expense.amount || 0), 0);
   }
 
+  getAverageExpense(): number {
+    if (this.expenses.length === 0) return 0;
+    return Math.round(this.getTotalExpenses() / this.expenses.length);
+  }
+
+  getTopCategory(): string {
+    if (this.expenses.length === 0) return 'N/A';
+    
+    const categoryTotals: { [key: string]: number } = {};
+    this.expenses.forEach(expense => {
+      const category = expense.category || 'OTHER';
+      categoryTotals[category] = (categoryTotals[category] || 0) + expense.amount;
+    });
+    
+    const topCategory = Object.keys(categoryTotals).reduce((a, b) => 
+      categoryTotals[a] > categoryTotals[b] ? a : b
+    );
+    
+    return this.formatCategory(topCategory);
+  }
+
+  getDateRangeText(): string {
+    if (this.startDate && this.endDate) {
+      return `${this.startDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })} - ${this.endDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}`;
+    }
+    return 'All Time';
+  }
+
+  formatCategory(category: string): string {
+    return category.charAt(0) + category.slice(1).toLowerCase().replace('_', ' ');
+  }
+
+  getCategoryIcon(category: string): string {
+    const icons: { [key: string]: string } = {
+      'RENT': 'pi-home',
+      'UTILITIES': 'pi-bolt',
+      'SUPPLIES': 'pi-box',
+      'MAINTENANCE': 'pi-wrench',
+      'TRANSPORTATION': 'pi-car',
+      'SALARY': 'pi-users',
+      'OTHER': 'pi-ellipsis-h'
+    };
+    return icons[category] || 'pi-tag';
+  }
+
   handleError(message: string, error: any) {
     console.error(message, error);
     this.messageService.add({

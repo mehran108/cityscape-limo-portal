@@ -9,9 +9,10 @@
     </div>
   </ng-template>
 
-  <div class="grid mb-3">
-    <div class="col-12 md:col-6">
-      <label class="block mb-2">Filter by Worker</label>
+  <!-- Filters -->
+  <div class="row p-2 mb-3">
+    <div class="col-md-6">
+      <label class="block mb-2 font-semibold">Filter by Worker</label>
       <p-dropdown 
         [options]="workerOptions"
         [(ngModel)]="selectedWorker"
@@ -21,8 +22,8 @@
       </p-dropdown>
     </div>
     
-    <div class="col-12 md:col-6">
-      <label class="block mb-2">Filter by Status</label>
+    <div class="col-md-6">
+      <label class="block mb-2 font-semibold">Filter by Status</label>
       <p-dropdown 
         [options]="statusOptions"
         [(ngModel)]="selectedStatus"
@@ -34,69 +35,51 @@
   </div>
 
   <!-- Summary Cards -->
-  <div class="grid mb-4">
-    <div class="col-12 md:col-3">
-      <div class="surface-card shadow-2 p-3 border-round">
-        <div class="flex justify-content-between align-items-start">
-          <div>
-            <span class="block text-500 font-medium mb-2">Total Tasks</span>
-            <div class="text-900 font-bold text-xl">{{ tasks.length }}</div>
-          </div>
-          <div class="flex align-items-center justify-content-center bg-blue-100 border-round" 
-               style="width:2.5rem;height:2.5rem">
-            <i class="pi pi-list text-blue-500 text-xl"></i>
-          </div>
+  <div class="row p-2">
+    <div class="col-md-3">
+      <div class="summary-card">
+        <div class="summary-card-icon bg-blue-100">
+          <i class="pi pi-list text-blue-600"></i>
+        </div>
+        <div class="summary-card-content">
+          <div class="summary-card-label">Total Tasks</div>
+          <div class="summary-card-value text-blue-600">{{ getTotalTasks() }}</div>
         </div>
       </div>
     </div>
 
-    <div class="col-12 md:col-3">
-      <div class="surface-card shadow-2 p-3 border-round">
-        <div class="flex justify-content-between align-items-start">
-          <div>
-            <span class="block text-500 font-medium mb-2">Assigned</span>
-            <div class="text-900 font-bold text-xl">
-              {{ (tasks | filter: 'status': 'ASSIGNED').length }}
-            </div>
-          </div>
-          <div class="flex align-items-center justify-content-center bg-cyan-100 border-round" 
-               style="width:2.5rem;height:2.5rem">
-            <i class="pi pi-inbox text-cyan-500 text-xl"></i>
-          </div>
+    <div class="col-md-3">
+      <div class="summary-card">
+        <div class="summary-card-icon bg-cyan-100">
+          <i class="pi pi-inbox text-cyan-600"></i>
+        </div>
+        <div class="summary-card-content">
+          <div class="summary-card-label">Assigned</div>
+          <div class="summary-card-value text-cyan-600">{{ getAssignedCount() }}</div>
         </div>
       </div>
     </div>
 
-    <div class="col-12 md:col-3">
-      <div class="surface-card shadow-2 p-3 border-round">
-        <div class="flex justify-content-between align-items-start">
-          <div>
-            <span class="block text-500 font-medium mb-2">In Progress</span>
-            <div class="text-900 font-bold text-xl">
-              {{ (tasks | filter: 'status': 'IN_PROGRESS').length }}
-            </div>
-          </div>
-          <div class="flex align-items-center justify-content-center bg-orange-100 border-round" 
-               style="width:2.5rem;height:2.5rem">
-            <i class="pi pi-cog text-orange-500 text-xl"></i>
-          </div>
+    <div class="col-md-3">
+      <div class="summary-card">
+        <div class="summary-card-icon bg-orange-100">
+          <i class="pi pi-cog text-orange-600"></i>
+        </div>
+        <div class="summary-card-content">
+          <div class="summary-card-label">In Progress</div>
+          <div class="summary-card-value text-orange-600">{{ getInProgressCount() }}</div>
         </div>
       </div>
     </div>
 
-    <div class="col-12 md:col-3">
-      <div class="surface-card shadow-2 p-3 border-round">
-        <div class="flex justify-content-between align-items-start">
-          <div>
-            <span class="block text-500 font-medium mb-2">Completed</span>
-            <div class="text-900 font-bold text-xl">
-              {{ (tasks | filter: 'status': 'COMPLETED').length }}
-            </div>
-          </div>
-          <div class="flex align-items-center justify-content-center bg-green-100 border-round" 
-               style="width:2.5rem;height:2.5rem">
-            <i class="pi pi-check-circle text-green-500 text-xl"></i>
-          </div>
+    <div class="col-md-3">
+      <div class="summary-card">
+        <div class="summary-card-icon bg-green-100">
+          <i class="pi pi-check-circle text-green-600"></i>
+        </div>
+        <div class="summary-card-content">
+          <div class="summary-card-label">Completed</div>
+          <div class="summary-card-value text-green-600">{{ getCompletedCount() }}</div>
         </div>
       </div>
     </div>
@@ -129,31 +112,35 @@
     <ng-template pTemplate="body" let-task>
       <tr>
         <td>
-          <a class="cursor-pointer text-primary" (click)="viewOrder(task.order_item?.order?.id)">
+          <a class="cursor-pointer text-primary font-semibold" (click)="viewOrder(task.order_item?.order?.id)">
             {{ task.order_item?.order?.order_number }}
           </a>
         </td>
         <td>{{ task.order_item?.garment_type }}</td>
         <td>{{ task.task_type }}</td>
-        <td>{{ task.worker?.name }}</td>
+        <td>{{ task.worker?.name || '-' }}</td>
         <td>
           <p-tag 
             [value]="taskStatusMap[task.status]?.label"
             [severity]="taskStatusMap[task.status]?.severity">
           </p-tag>
         </td>
-        <td>{{ task.assigned_date | date: 'mediumDate' }}</td>
+        <td>
+          <span *ngIf="task.assigned_date">{{ task.assigned_date | date: 'mediumDate' }}</span>
+          <span *ngIf="!task.assigned_date" class="text-surface-400">Not set</span>
+        </td>
         <td>
           <p-tag 
-            *ngIf="task.status !== 'COMPLETED'"
+            *ngIf="task.status !== 'COMPLETED' && task.assigned_date && getTaskAge(task.assigned_date) > 0"
             [value]="getTaskAge(task.assigned_date) + ' days'"
             [severity]="getTaskAgeSeverity(getTaskAge(task.assigned_date))">
           </p-tag>
-          <span *ngIf="task.status === 'COMPLETED'">
+          <span *ngIf="task.status === 'COMPLETED' && task.completed_date">
             {{ task.completed_date | date: 'mediumDate' }}
           </span>
+          <span *ngIf="task.status !== 'COMPLETED' && (!task.assigned_date || getTaskAge(task.assigned_date) === 0)" class="text-surface-400">-</span>
         </td>
-        <td>₨{{ task.rate }}</td>
+        <td class="font-semibold text-green-600">₨{{ task.rate || 0 }}</td>
         <td>
           <div class="flex gap-2">
             <p-button 
@@ -161,7 +148,7 @@
               icon="pi pi-play" 
               [outlined]="true"
               [rounded]="true"
-              styleClass="action-btn-edit"
+              severity="success"
               (onClick)="updateTaskStatus(task, 'IN_PROGRESS')"
               pTooltip="Start Task">
             </p-button>
@@ -170,7 +157,7 @@
               icon="pi pi-check" 
               [outlined]="true"
               [rounded]="true"
-              styleClass="action-btn-view"
+              severity="success"
               (onClick)="updateTaskStatus(task, 'COMPLETED')"
               pTooltip="Complete Task">
             </p-button>

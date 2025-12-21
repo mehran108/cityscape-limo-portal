@@ -96,6 +96,17 @@ export class OrderStatusUpdateComponent implements OnInit {
     }));
   }
 
+  isStepActive(status: string): boolean {
+    return this.order?.status === status;
+  }
+
+  isStepCompleted(status: string): boolean {
+    const statusFlow = ['BOOKED', 'CUTTING', 'STITCHING', 'FINISHING', 'READY', 'DELIVERED'];
+    const currentIndex = statusFlow.indexOf(this.order?.status);
+    const stepIndex = statusFlow.indexOf(status);
+    return stepIndex < currentIndex;
+  }
+
   onSubmit() {
     if (this.statusForm.invalid) {
       this.messageService.add({

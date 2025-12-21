@@ -127,7 +127,10 @@ export class TailorOrderComponent implements OnInit {
   }
 
   getBalance(order: any): number {
-    return (order.total_amount || 0) - (order.total_paid || 0);
+    const totalPrice = order.total_price || 0;
+    const advancePaid = order.advance_paid || 0;
+    const totalPaid = order.payments?.reduce((sum: number, payment: any) => sum + (payment.amount || 0), 0) || 0;
+    return totalPrice - advancePaid - totalPaid;
   }
 
   getDaysUntilDelivery(deliveryDate: string): number {

@@ -50,7 +50,14 @@ export class WorkerRatesComponent implements OnInit {
     { label: 'Waistcoat', value: 'WAISTCOAT' }
   ];
 
-  taskTypes: any[] = [];
+  taskTypes = [
+    { label: 'Cutting', value: 'CUTTING' },
+    { label: 'Stitching', value: 'STITCHING' },
+    { label: 'Finishing', value: 'FINISHING' },
+    { label: 'Pressing', value: 'PRESSING' },
+    { label: 'Button Fixing', value: 'BUTTON_FIXING' },
+    { label: 'Embroidery', value: 'EMBROIDERY' }
+  ];
 
   constructor(
     private fb: FormBuilder,
@@ -63,7 +70,6 @@ export class WorkerRatesComponent implements OnInit {
 
   ngOnInit() {
     this.initForm();
-    this.loadTaskTypes();
     
     this.route.queryParams.subscribe(params => {
       if (params['workerId']) {
@@ -108,20 +114,6 @@ export class WorkerRatesComponent implements OnInit {
           detail: 'Failed to load rates'
         });
         this.loading = false;
-      }
-    });
-  }
-
-  loadTaskTypes() {
-    this.tailorApi.getTaskTypes().subscribe({
-      next: (taskTypes: any) => {
-        this.taskTypes = taskTypes.map((tt: any) => ({
-          label: tt.name,
-          value: tt.name
-        }));
-      },
-      error: (error: any) => {
-        console.error('Error loading task types:', error);
       }
     });
   }

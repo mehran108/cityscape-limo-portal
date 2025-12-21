@@ -11,7 +11,7 @@ export class Expense {
   @Column({ type: 'decimal', precision: 10, scale: 2, nullable: false })
   amount: number;
 
-  @Column({ type: 'date', nullable: false })
+  @Column({ type: 'datetime', nullable: false })
   expense_date: Date;
 
   @Column({ type: 'text', nullable: true })

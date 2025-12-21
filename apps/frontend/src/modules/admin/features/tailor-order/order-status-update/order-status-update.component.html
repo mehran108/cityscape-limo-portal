@@ -1,86 +1,148 @@
 <p-toast></p-toast>
 
-<p-card *ngIf="order">
-  <ng-template pTemplate="header">
-    <div class="p-3">
-      <h2 class="m-0">Update Order Status</h2>
-      <p class="mt-2 mb-0 text-surface-500">Order {{ order.order_number }}</p>
+<div class="page-header" *ngIf="order">
+  <div class="header-content">
+    <div>
+      <h1>
+        <i class="pi pi-refresh mr-2"></i>
+        Update Order Status
+      </h1>
+      <p class="subtitle">Order {{ order.order_number }}</p>
     </div>
-  </ng-template>
-
-  <div class="mb-4">
-    <p><strong>Customer:</strong> {{ order.customer?.name }}</p>
-    <p><strong>Current Status:</strong> <span class="font-semibold text-primary">{{ order.status }}</span></p>
   </div>
+</div>
 
-  <form [formGroup]="statusForm" (ngSubmit)="onSubmit()">
-    <div class="field">
-      <label for="status" class="block mb-2">New Status *</label>
-      <p-dropdown 
-        id="status"
-        [options]="statusOptions"
-        formControlName="status"
-        placeholder="Select New Status"
-        styleClass="w-full"
-        [showClear]="false">
-        <ng-template pTemplate="item" let-option>
-          <div [class.text-surface-400]="option.disabled">
-            {{ option.label }}
-            <span *ngIf="option.disabled" class="text-xs ml-2">(Already passed)</span>
-          </div>
-        </ng-template>
-      </p-dropdown>
-    </div>
-
-    <div class="surface-100 p-3 border-round mb-3">
-      <h4 class="mt-0">Status Workflow</h4>
-      <div class="flex align-items-center gap-2 flex-wrap">
-        <span class="px-3 py-2 border-round" 
-              [ngClass]="order.status === 'BOOKED' ? 'bg-primary text-white' : 'bg-surface-200'">
-          Booked
-        </span>
-        <i class="pi pi-arrow-right"></i>
-        <span class="px-3 py-2 border-round"
-              [ngClass]="order.status === 'CUTTING' ? 'bg-primary text-white' : 'bg-surface-200'">
-          Cutting
-        </span>
-        <i class="pi pi-arrow-right"></i>
-        <span class="px-3 py-2 border-round"
-              [ngClass]="order.status === 'STITCHING' ? 'bg-primary text-white' : 'bg-surface-200'">
-          Stitching
-        </span>
-        <i class="pi pi-arrow-right"></i>
-        <span class="px-3 py-2 border-round"
-              [ngClass]="order.status === 'FINISHING' ? 'bg-primary text-white' : 'bg-surface-200'">
-          Finishing
-        </span>
-        <i class="pi pi-arrow-right"></i>
-        <span class="px-3 py-2 border-round"
-              [ngClass]="order.status === 'READY' ? 'bg-primary text-white' : 'bg-surface-200'">
-          Ready
-        </span>
-        <i class="pi pi-arrow-right"></i>
-        <span class="px-3 py-2 border-round"
-              [ngClass]="order.status === 'DELIVERED' ? 'bg-primary text-white' : 'bg-surface-200'">
-          Delivered
-        </span>
+<div class="content-container" *ngIf="order">
+  <p-card>
+    <!-- Customer Info -->
+    <div class="customer-info mb-4">
+      <div class="flex align-items-center gap-3">
+        <div class="customer-avatar">
+          <i class="pi pi-user"></i>
+        </div>
+        <div>
+          <div class="text-lg font-semibold">{{ order.customer?.name }}</div>
+          <div class="text-sm text-surface-600">{{ order.customer?.phone }}</div>
+        </div>
       </div>
     </div>
-  </form>
 
-  <ng-template pTemplate="footer">
-    <div class="flex justify-content-end gap-2">
-      <p-button 
-        label="Cancel" 
-        [outlined]="true"
-        (onClick)="cancel()">
-      </p-button>
-      <p-button 
-        label="Update Status" 
-        icon="pi pi-check"
-        [loading]="loading"
-        (onClick)="onSubmit()">
-      </p-button>
+    <!-- Current Status -->
+    <div class="current-status-card mb-4">
+      <div class="flex justify-content-between align-items-center">
+        <div>
+          <div class="text-sm text-surface-600 mb-1">Current Status</div>
+          <div class="text-xl font-bold" style="color: #6366f1;">{{ order.status }}</div>
+        </div>
+        <div class="status-icon">
+          <i class="pi pi-check-circle"></i>
+        </div>
+      </div>
     </div>
-  </ng-template>
-</p-card>
+
+    <!-- Status Workflow -->
+    <div class="workflow-section mb-4">
+      <h3 class="workflow-title">
+        <i class="pi pi-sitemap mr-2"></i>
+        Status Workflow
+      </h3>
+      <div class="workflow-container">
+        <div class="workflow-step" [class.active]="isStepActive('BOOKED')" [class.completed]="isStepCompleted('BOOKED')">
+          <div class="workflow-step-circle">
+            <i class="pi pi-check-circle" *ngIf="isStepCompleted('BOOKED')"></i>
+            <i class="pi pi-circle" *ngIf="!isStepCompleted('BOOKED')"></i>
+          </div>
+          <div class="workflow-step-label">Booked</div>
+        </div>
+        <div class="workflow-connector" [class.completed]="isStepCompleted('CUTTING')"></div>
+        
+        <div class="workflow-step" [class.active]="isStepActive('CUTTING')" [class.completed]="isStepCompleted('CUTTING')">
+          <div class="workflow-step-circle">
+            <i class="pi pi-check-circle" *ngIf="isStepCompleted('CUTTING')"></i>
+            <i class="pi pi-circle" *ngIf="!isStepCompleted('CUTTING')"></i>
+          </div>
+          <div class="workflow-step-label">Cutting</div>
+        </div>
+        <div class="workflow-connector" [class.completed]="isStepCompleted('STITCHING')"></div>
+        
+        <div class="workflow-step" [class.active]="isStepActive('STITCHING')" [class.completed]="isStepCompleted('STITCHING')">
+          <div class="workflow-step-circle">
+            <i class="pi pi-check-circle" *ngIf="isStepCompleted('STITCHING')"></i>
+            <i class="pi pi-circle" *ngIf="!isStepCompleted('STITCHING')"></i>
+          </div>
+          <div class="workflow-step-label">Stitching</div>
+        </div>
+        <div class="workflow-connector" [class.completed]="isStepCompleted('FINISHING')"></div>
+        
+        <div class="workflow-step" [class.active]="isStepActive('FINISHING')" [class.completed]="isStepCompleted('FINISHING')">
+          <div class="workflow-step-circle">
+            <i class="pi pi-check-circle" *ngIf="isStepCompleted('FINISHING')"></i>
+            <i class="pi pi-circle" *ngIf="!isStepCompleted('FINISHING')"></i>
+          </div>
+          <div class="workflow-step-label">Finishing</div>
+        </div>
+        <div class="workflow-connector" [class.completed]="isStepCompleted('READY')"></div>
+        
+        <div class="workflow-step" [class.active]="isStepActive('READY')" [class.completed]="isStepCompleted('READY')">
+          <div class="workflow-step-circle">
+            <i class="pi pi-check-circle" *ngIf="isStepCompleted('READY')"></i>
+            <i class="pi pi-circle" *ngIf="!isStepCompleted('READY')"></i>
+          </div>
+          <div class="workflow-step-label">Ready</div>
+        </div>
+        <div class="workflow-connector" [class.completed]="isStepCompleted('DELIVERED')"></div>
+        
+        <div class="workflow-step" [class.active]="isStepActive('DELIVERED')" [class.completed]="isStepCompleted('DELIVERED')">
+          <div class="workflow-step-circle">
+            <i class="pi pi-check-circle" *ngIf="isStepCompleted('DELIVERED')"></i>
+            <i class="pi pi-circle" *ngIf="!isStepCompleted('DELIVERED')"></i>
+          </div>
+          <div class="workflow-step-label">Delivered</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status Selection -->
+    <form [formGroup]="statusForm" (ngSubmit)="onSubmit()">
+      <div class="field mb-4">
+        <label for="status" class="field-label">
+          <i class="pi pi-arrow-right mr-2"></i>
+          New Status *
+        </label>
+        <p-dropdown 
+          id="status"
+          [options]="statusOptions"
+          formControlName="status"
+          placeholder="Select new status"
+          [style]="{'width': '100%'}">
+          <ng-template pTemplate="item" let-option>
+            <div class="flex justify-content-between align-items-center w-full">
+              <span [class.text-surface-400]="option.disabled">{{ option.label }}</span>
+              <span *ngIf="option.disabled" class="text-xs text-surface-400">(Already passed)</span>
+            </div>
+          </ng-template>
+        </p-dropdown>
+        <small class="field-hint">
+          <i class="pi pi-info-circle mr-1"></i>
+          Select the next status in the workflow
+        </small>
+      </div>
+
+      <div class="action-buttons">
+        <p-button 
+          label="Cancel" 
+          icon="pi pi-times"
+          [outlined]="true"
+          severity="secondary"
+          (onClick)="cancel()">
+        </p-button>
+        <p-button 
+          label="Update Status" 
+          icon="pi pi-check"
+          [loading]="loading"
+          type="submit">
+        </p-button>
+      </div>
+    </form>
+  </p-card>
+</div>

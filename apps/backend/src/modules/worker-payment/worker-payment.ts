@@ -12,7 +12,7 @@ export class WorkerPayment {
   @Column({ type: 'decimal', precision: 10, scale: 2, nullable: false })
   amount: number;
 
-  @Column({ type: 'date', nullable: false })
+  @Column({ type: 'datetime', nullable: false })
   payment_date: Date;
 
   @Column({ type: 'text', nullable: true })

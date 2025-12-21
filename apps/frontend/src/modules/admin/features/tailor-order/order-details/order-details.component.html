@@ -1,121 +1,137 @@
 <p-toast></p-toast>
 
-<p-card *ngIf="order">
-  <ng-template pTemplate="header">
-    <div class="p-3 flex justify-content-between align-items-center">
-      <div>
-        <h2 class="m-0">Order {{ order.order_number }}</h2>
-        <p class="mt-2 mb-0 text-surface-500">
-          {{ order.customer?.name }} - {{ order.customer?.phone }}
-        </p>
-      </div>
-      <div class="flex gap-2">
-        <p-button 
-          icon="pi pi-pencil"
-          label="Edit" 
-          [outlined]="true"
-          (onClick)="editOrder()"
-          *ngIf="order.status === 'BOOKED'">
-        </p-button>
-        <p-button 
-          icon="pi pi-refresh"
-          label="Update Status" 
-          [outlined]="true"
-          (onClick)="updateStatus()"
-          *ngIf="order.status !== 'DELIVERED'">
-        </p-button>
-        <p-button 
-          icon="pi pi-arrow-left"
-          label="Back" 
-          [outlined]="true"
-          (onClick)="goBack()">
-        </p-button>
-      </div>
+<div class="page-header" *ngIf="order">
+  <div class="header-content">
+    <div class="header-left">
+      <button pButton 
+        icon="pi pi-arrow-left"
+        class="p-button-rounded p-button-text back-btn"
+        (onClick)="goBack()">
+      </button>
+      <h2>Order {{ order.order_number }}</h2>
+      <p-tag 
+        [value]="orderStatusMap[order.status]?.label"
+        [severity]="orderStatusMap[order.status]?.severity"
+        [icon]="orderStatusMap[order.status]?.icon">
+      </p-tag>
     </div>
-  </ng-template>
-
-  <!-- Summary Cards -->
-  <div class="grid mb-4">
-    <div class="col-12 md:col-3">
-      <div class="surface-card shadow-2 p-3 border-round">
-        <div class="flex justify-content-between align-items-start">
-          <div>
-            <span class="block text-500 font-medium mb-2">Status</span>
-            <p-tag 
-              [value]="orderStatusMap[order.status]?.label"
-              [severity]="orderStatusMap[order.status]?.severity"
-              [icon]="orderStatusMap[order.status]?.icon"
-              styleClass="text-lg">
-            </p-tag>
-          </div>
-        </div>
-      </div>
+    <div class="header-actions">
+      <p-button 
+        icon="pi pi-pencil"
+        label="Edit" 
+        [outlined]="false"
+        severity="success"
+        (onClick)="editOrder()"
+        *ngIf="order.status === 'BOOKED'">
+      </p-button>
+      <p-button 
+        icon="pi pi-refresh"
+        label="Update Status" 
+        [outlined]="false"
+        severity="success"
+        (onClick)="updateStatus()"
+        *ngIf="order.status !== 'DELIVERED'">
+      </p-button>
     </div>
+  </div>
+</div>
 
-    <div class="col-12 md:col-3">
-      <div class="surface-card shadow-2 p-3 border-round">
-        <div class="flex justify-content-between align-items-start">
-          <div>
-            <span class="block text-500 font-medium mb-2">Order Amount</span>
-            <div class="text-900 font-bold text-xl">₨{{ order.total_amount }}</div>
-          </div>
-          <div class="flex align-items-center justify-content-center bg-blue-100 border-round" 
-               style="width:2.5rem;height:2.5rem">
-            <i class="pi pi-dollar text-blue-500 text-xl"></i>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-12 md:col-3">
-      <div class="surface-card shadow-2 p-3 border-round">
-        <div class="flex justify-content-between align-items-start">
-          <div>
-            <span class="block text-500 font-medium mb-2">Balance</span>
-            <div class="text-900 font-bold text-xl" 
-                 [ngClass]="{'text-red-500': getBalance() > 0, 'text-green-500': getBalance() <= 0}">
-              ₨{{ getBalance() }}
+<div class="grid" *ngIf="order">
+  <!-- Customer Info Card -->
+  <div class="col-12">
+    <p-card>
+      <div class="grid align-items-center">
+        <div class="col-12 md:col-6">
+          <div class="flex align-items-center gap-3">
+            <div class="customer-avatar-lg">
+              <i class="pi pi-user"></i>
+            </div>
+            <div>
+              <h3 class="m-0 mb-2">{{ order.customer?.name }}</h3>
+              <div class="flex gap-3">
+                <div class="text-surface-600">
+                  <i class="pi pi-phone mr-2"></i>
+                  {{ order.customer?.phone }}
+                </div>
+                <div class="text-surface-600" *ngIf="order.customer?.address">
+                  <i class="pi pi-map-marker mr-2"></i>
+                  {{ order.customer?.address }}
+                </div>
+              </div>
             </div>
           </div>
-          <div class="flex align-items-center justify-content-center border-round" 
-               [ngClass]="getBalance() > 0 ? 'bg-red-100' : 'bg-green-100'"
-               style="width:2.5rem;height:2.5rem">
-            <i class="pi pi-wallet text-xl" 
-               [ngClass]="getBalance() > 0 ? 'text-red-500' : 'text-green-500'"></i>
+        </div>
+        <div class="col-12 md:col-6">
+          <div class="grid">
+            <div class="col-6">
+              <div class="text-surface-600 text-sm mb-1">Order Date</div>
+              <div class="font-semibold">{{ order.order_date | date: 'mediumDate' }}</div>
+            </div>
+            <div class="col-6">
+              <div class="text-surface-600 text-sm mb-1">Delivery Date</div>
+              <div class="font-semibold text-purple-600">{{ order.delivery_date | date: 'mediumDate' }}</div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </p-card>
+  </div>
 
-    <div class="col-12 md:col-3">
-      <div class="surface-card shadow-2 p-3 border-round">
-        <div class="flex justify-content-between align-items-start">
-          <div>
-            <span class="block text-500 font-medium mb-2">Progress</span>
-            <div class="text-900 font-bold text-xl">{{ getProgress() }}%</div>
-            <small class="text-500">{{ getDaysUntilDelivery() }} days left</small>
+  <!-- Summary Cards -->
+  <div class="row p-2">
+      <div class="col-md-4">
+        <div class="summary-card">
+          <div class="summary-card-icon bg-blue-100">
+            <i class="pi pi-dollar text-blue-600"></i>
           </div>
-          <div class="flex align-items-center justify-content-center bg-purple-100 border-round" 
-               style="width:2.5rem;height:2.5rem">
-            <i class="pi pi-chart-line text-purple-500 text-xl"></i>
+          <div class="summary-card-content">
+            <div class="summary-card-label">Total Amount</div>
+            <div class="summary-card-value text-blue-600">₨{{ order.total_price || 0 }}</div>
+            <div class="summary-card-detail" *ngIf="order.advance_paid">
+              Advance: ₨{{ order.advance_paid }}
+            </div>
           </div>
         </div>
       </div>
-    </div>
+
+      <div class="col-md-4">
+        <div class="summary-card">
+          <div class="summary-card-icon" [ngClass]="getBalance() > 0 ? 'bg-orange-100' : 'bg-green-100'">
+            <i class="pi pi-wallet" [ngClass]="getBalance() > 0 ? 'text-orange-600' : 'text-green-600'"></i>
+          </div>
+          <div class="summary-card-content">
+            <div class="summary-card-label">Balance Due</div>
+            <div class="summary-card-value" [ngClass]="getBalance() > 0 ? 'text-orange-600' : 'text-green-600'">
+              ₨{{ getBalance() }}
+            </div>
+            <div class="summary-card-detail">
+              Paid: ₨{{ getTotalPaid() + (order.advance_paid || 0) }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="summary-card">
+          <div class="summary-card-icon bg-purple-100">
+            <i class="pi pi-clock text-purple-600"></i>
+          </div>
+          <div class="summary-card-content">
+            <div class="summary-card-label">Progress</div>
+            <div class="summary-card-value text-purple-600">{{ getProgress() }}%</div>
+            <div class="summary-card-detail">
+              {{ getDaysUntilDelivery() }} days until delivery
+            </div>
+          </div>
+        </div>
+      </div>
   </div>
 
   <!-- Order Details Tabs -->
-  <p-tabView>
-    <p-tabPanel header="Order Items">
-      <div class="mb-3">
-        <p-button 
-          label="Assign Tasks" 
-          icon="pi pi-users"
-          (onClick)="assignTasks()"
-          *ngIf="order.status !== 'DELIVERED'">
-        </p-button>
-      </div>
-
+  <div class="col-12">
+    <p-card>
+      <p-tabView>
+        <p-tabPanel header="Order Items">
       <p-table [value]="orderItems" [loading]="loading">
         <ng-template pTemplate="header">
           <tr>
@@ -124,6 +140,7 @@
             <th>Price</th>
             <th>Total</th>
             <th>Measurement</th>
+            <th>Actions</th>
           </tr>
         </ng-template>
         
@@ -138,12 +155,22 @@
                 {{ item.measurement?.garment_type || 'N/A' }}
               </small>
             </td>
+            <td>
+              <p-button 
+                label="Assign Task" 
+                icon="pi pi-user-plus"
+                size="small"
+                [outlined]="true"
+                (onClick)="openAssignTaskDialog(item)"
+                *ngIf="order.status !== 'DELIVERED'">
+              </p-button>
+            </td>
           </tr>
         </ng-template>
         
         <ng-template pTemplate="emptymessage">
           <tr>
-            <td colspan="5" class="text-center">No items found</td>
+            <td colspan="6" class="text-center">No items found</td>
           </tr>
         </ng-template>
       </p-table>
@@ -263,6 +290,143 @@
           </div>
         </div>
       </div>
-    </p-tabPanel>
-  </p-tabView>
-</p-card>
+        </p-tabPanel>
+      </p-tabView>
+    </p-card>
+  </div>
+</div>
+
+<!-- Assign Task Dialog -->
+<p-dialog 
+  [(visible)]="showAssignDialog"
+  [modal]="true"
+  [style]="{width: '600px'}"
+  [draggable]="false"
+  [resizable]="false">
+  <ng-template pTemplate="header">
+    <div class="flex align-items-center gap-2">
+      <i class="pi pi-user-plus" style="color: #6366f1;"></i>
+      <span>Assign Task</span>
+    </div>
+  </ng-template>
+
+  <div *ngIf="selectedItem">
+    <div class="mb-4 p-3" style="background: #f8fafc; border-radius: 8px; border-left: 4px solid #6366f1;">
+      <div class="font-semibold text-lg mb-2">{{ selectedItem.garment_type }}</div>
+      <div class="grid">
+        <div class="col-6">
+          <div class="text-sm text-surface-600 mb-2">
+            <i class="pi pi-tag mr-2"></i>
+            <span>Quantity: {{ selectedItem.quantity }}</span>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="text-sm text-surface-600 mb-2">
+            <i class="pi pi-money-bill mr-2"></i>
+            <span>Price: ₨{{ selectedItem.item_price }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-content-between align-items-center pt-2 border-top-1 border-200">
+        <span class="font-semibold">Total Amount:</span>
+        <span class="font-bold text-xl" style="color: #6366f1;">
+          ₨{{ selectedItem.quantity * selectedItem.item_price }}
+        </span>
+      </div>
+    </div>
+
+    <form [formGroup]="taskForm" *ngIf="taskForm">
+      <div class="field mb-3">
+        <label class="block mb-2 font-semibold" style="font-size: 0.875rem; color: #374151;">
+          <i class="pi pi-briefcase mr-2" style="color: #6366f1;"></i>
+          Task Type *
+        </label>
+        <p-dropdown 
+          [options]="taskTypeOptions"
+          formControlName="task_type"
+          placeholder="Select task type (e.g., CUTTING, STITCHING)"
+          [style]="{'width': '100%'}"
+          [editable]="true">
+        </p-dropdown>
+        <small class="block mt-2" style="color: #6b7280; font-size: 0.75rem;">
+          <i class="pi pi-info-circle mr-1"></i>
+          Enter task name like CUTTING, STITCHING, FINISHING, PRESSING, etc.
+        </small>
+      </div>
+
+      <div class="field mb-3">
+        <label class="block mb-2 font-semibold" style="font-size: 0.875rem; color: #374151;">
+          <i class="pi pi-user mr-2" style="color: #6366f1;"></i>
+          Assign to Worker *
+        </label>
+        <p-dropdown 
+          [options]="workerOptions"
+          formControlName="worker"
+          placeholder="Select worker"
+          [filter]="true"
+          [style]="{'width': '100%'}">
+          <ng-template let-worker pTemplate="item">
+            <div class="flex justify-content-between align-items-center w-full py-2">
+              <div>
+                <div class="font-semibold mb-1">{{ worker.label }}</div>
+                <small class="text-surface-500">{{ worker.value.skill || 'General' }}</small>
+              </div>
+              <span class="font-semibold text-green-600" *ngIf="worker.value.rate" style="margin-left: 1rem;">
+                ₨{{ worker.value.rate }}/pc
+              </span>
+            </div>
+          </ng-template>
+          <ng-template let-worker pTemplate="selectedItem">
+            <div class="flex justify-content-between align-items-center w-full" *ngIf="worker.value">
+              <span>{{ worker.label }}</span>
+              <span class="font-semibold text-green-600" *ngIf="worker.value.rate" style="margin-left: 1rem;">
+                ₨{{ worker.value.rate }}/pc
+              </span>
+            </div>
+          </ng-template>
+        </p-dropdown>
+        <small class="block mt-2" style="color: #10b981; font-size: 0.75rem; font-weight: 600;" 
+               *ngIf="taskForm.get('worker')?.value?.rate && taskForm.get('task_type')?.value">
+          <i class="pi pi-calculator mr-1"></i>
+          Estimated cost: ₨{{ taskForm.get('worker')?.value.rate * selectedItem.quantity }}
+        </small>
+        <small class="block mt-2" style="color: #ef4444; font-size: 0.75rem; font-weight: 600;" 
+               *ngIf="taskForm.get('worker')?.value && taskForm.get('task_type')?.value && 
+                      (!taskForm.get('worker')?.value.rate || taskForm.get('worker')?.value.rate === 0)">
+          <i class="pi pi-exclamation-triangle mr-1"></i>
+          Rate not configured for this task type and garment. Please set it in Worker Rates.
+        </small>
+      </div>
+
+      <div class="field mb-3">
+        <label class="block mb-2 font-semibold" style="font-size: 0.875rem; color: #374151;">
+          <i class="pi pi-comment mr-2" style="color: #6366f1;"></i>
+          Notes (Optional)
+        </label>
+        <textarea 
+          pInputTextarea
+          formControlName="notes"
+          rows="3"
+          placeholder="Any special instructions for this task..."
+          class="w-full">
+        </textarea>
+      </div>
+    </form>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-content-end gap-2">
+      <p-button 
+        label="Cancel" 
+        [outlined]="true"
+        (onClick)="closeAssignDialog()">
+      </p-button>
+      <p-button 
+        label="Assign Task" 
+        icon="pi pi-check"
+        [loading]="loading"
+        (onClick)="submitTaskAssignment()">
+      </p-button>
+    </div>
+  </ng-template>
+</p-dialog>

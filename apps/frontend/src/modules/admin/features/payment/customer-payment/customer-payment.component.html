@@ -1,110 +1,225 @@
 <p-toast></p-toast>
 
-<p-card>
-  <ng-template pTemplate="header">
-    <div class="p-3">
-      <h2 class="m-0">Record Customer Payment</h2>
+<div class="page-header">
+  <div class="header-content">
+    <div class="header-left">
+      <h1>
+        <i class="pi pi-dollar mr-2"></i>
+        Record Customer Payment
+      </h1>
     </div>
-  </ng-template>
+  </div>
+</div>
 
+<div class="payment-container">
   <form [formGroup]="paymentForm" (ngSubmit)="onSubmit()">
-    <div class="grid">
-      <div class="col-12">
-        <label class="block mb-2 font-semibold">
-          <i class="pi pi-shopping-cart mr-1"></i>
-          Order *
-        </label>
-        <p-dropdown 
-          [options]="orders"
-          formControlName="order"
-          placeholder="Select Order"
-          [filter]="true"
-          filterBy="label"
-          [disabled]="orderId !== null"
-          styleClass="w-full">
-        </p-dropdown>
+    <!-- Order Selection Card -->
+    <div class="form-card">
+      <div class="card-header">
+        <i class="pi pi-shopping-cart"></i>
+        <span>Select Order</span>
       </div>
+      <div class="card-body">
+        <div class="field">
+          <label class="field-label">
+            <i class="pi pi-file"></i>
+            Order *
+          </label>
+          <p-dropdown 
+            [options]="orders"
+            formControlName="order"
+            placeholder="Select order to record payment"
+            [filter]="true"
+            filterBy="label"
+            [disabled]="orderId !== null"
+            [style]="{'width': '100%'}">
+            <ng-template let-order pTemplate="item">
+              <div class="order-item" [class.disabled]="order.disabled">
+                <div class="order-info">
+                  <div class="order-number">{{ order.value?.order_number }}</div>
+                  <div class="order-customer">{{ order.value?.customer?.name }}</div>
+                </div>
+                <div class="order-balance" [class.paid]="order.disabled">
+                  <div class="balance-label">Balance</div>
+                  <div class="balance-amount">₨{{ calculateOrderBalance(order.value) }}</div>
+                </div>
+              </div>
+            </ng-template>
+          </p-dropdown>
+          <small class="field-hint">
+            <i class="pi pi-info-circle"></i>
+            Search by order number or customer name
+          </small>
+        </div>
+      </div>
+    </div>
 
-      <div class="col-12 md:col-6" *ngIf="paymentForm.get('order')?.value">
-        <div class="surface-100 p-3 border-round">
-          <div class="mb-2">
-            <strong>Order Total:</strong> 
-            ₨{{ paymentForm.get('order')?.value?.total_amount }}
+    <!-- Order Summary Cards -->
+    <div class="row p-2" *ngIf="paymentForm.get('order')?.value">
+      <div class="col-md-3">
+        <div class="summary-card">
+          <div class="summary-card-icon bg-blue-100">
+            <i class="pi pi-dollar text-blue-600"></i>
           </div>
-          <div class="mb-2">
-            <strong>Already Paid:</strong> 
-            ₨{{ paymentForm.get('order')?.value?.total_paid || 0 }}
-          </div>
-          <div class="text-xl">
-            <strong>Balance:</strong> 
-            <span class="text-red-600 font-bold">₨{{ getOrderBalance() }}</span>
+          <div class="summary-card-content">
+            <div class="summary-card-label">Order Total</div>
+            <div class="summary-card-value text-blue-600">₨{{ paymentForm.get('order')?.value?.total_price || 0 }}</div>
+            <div class="summary-card-detail">{{ paymentForm.get('order')?.value?.order_number }}</div>
           </div>
         </div>
       </div>
 
-      <div class="col-12 md:col-6">
-        <label class="block mb-2 font-semibold">
-          <i class="pi pi-money-bill mr-1"></i>
-          Payment Amount (₨) *
-        </label>
-        <p-inputNumber 
-          formControlName="amount"
-          mode="currency"
-          currency="PKR"
-          locale="en-PK"
-          [min]="0"
-          [max]="getOrderBalance()"
-          styleClass="w-full">
-        </p-inputNumber>
-        <small class="text-surface-500">Maximum: ₨{{ getOrderBalance() }}</small>
+      <div class="col-md-3">
+        <div class="summary-card">
+          <div class="summary-card-icon bg-green-100">
+            <i class="pi pi-check-circle text-green-600"></i>
+          </div>
+          <div class="summary-card-content">
+            <div class="summary-card-label">Total Paid</div>
+            <div class="summary-card-value text-green-600">₨{{ getTotalPaid() }}</div>
+            <div class="summary-card-detail">
+              <span *ngIf="paymentForm.get('order')?.value?.advance_paid > 0">Advance: ₨{{ paymentForm.get('order')?.value?.advance_paid }}</span>
+              <span *ngIf="!paymentForm.get('order')?.value?.advance_paid">No advance paid</span>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div class="col-12 md:col-6">
-        <label class="block mb-2 font-semibold">
-          <i class="pi pi-wallet mr-1"></i>
-          Payment Mode *
-        </label>
-        <p-dropdown 
-          [options]="paymentModes"
-          formControlName="payment_mode"
-          placeholder="Select Payment Mode"
-          styleClass="w-full">
-        </p-dropdown>
+      <div class="col-md-3">
+        <div class="summary-card">
+          <div class="summary-card-icon" [class.bg-orange-100]="getOrderBalance() > 0" [class.bg-green-100]="getOrderBalance() === 0">
+            <i class="pi pi-wallet" [class.text-orange-600]="getOrderBalance() > 0" [class.text-green-600]="getOrderBalance() === 0"></i>
+          </div>
+          <div class="summary-card-content">
+            <div class="summary-card-label">Balance Due</div>
+            <div class="summary-card-value" [class.text-orange-600]="getOrderBalance() > 0" [class.text-green-600]="getOrderBalance() === 0">
+              ₨{{ getOrderBalance() }}
+            </div>
+            <div class="summary-card-detail">
+              <i class="pi" [ngClass]="getOrderBalance() > 0 ? 'pi-exclamation-circle' : 'pi-check-circle'"></i>
+              {{ getOrderBalance() > 0 ? 'Payment pending' : 'Fully paid' }}
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div class="col-12 md:col-6">
-        <label class="block mb-2 font-semibold">
-          <i class="pi pi-calendar mr-1"></i>
-          Payment Date *
-        </label>
-        <p-calendar 
-          formControlName="payment_date"
-          dateFormat="dd/mm/yy"
-          [showIcon]="true"
-          [showTime]="true"
-          hourFormat="12"
-          styleClass="w-full">
-        </p-calendar>
-      </div>
-
-      <div class="col-12">
-        <label class="block mb-2 font-semibold">
-          <i class="pi pi-comment mr-1"></i>
-          Notes
-        </label>
-        <textarea 
-          pInputTextarea 
-          formControlName="notes"
-          rows="3"
-          class="w-full"
-          placeholder="Payment notes or reference number">
-        </textarea>
+      <div class="col-md-3">
+        <div class="summary-card">
+          <div class="summary-card-icon bg-purple-100">
+            <i class="pi pi-user text-purple-600"></i>
+          </div>
+          <div class="summary-card-content">
+            <div class="summary-card-label">Customer</div>
+            <div class="summary-card-value text-purple-600" style="font-size: 1.1rem;">
+              {{ paymentForm.get('order')?.value?.customer?.name }}
+            </div>
+            <div class="summary-card-detail">{{ paymentForm.get('order')?.value?.customer?.phone }}</div>
+          </div>
+        </div>
       </div>
     </div>
-  </form>
 
-  <ng-template pTemplate="footer">
-    <div class="flex justify-content-end gap-2">
+    <!-- Payment Details Card -->
+    <div class="form-card" *ngIf="paymentForm.get('order')?.value">
+      <div class="card-header">
+        <i class="pi pi-money-bill"></i>
+        <span>Payment Details</span>
+      </div>
+      <div class="card-body">
+        <div class="grid">
+          <div class="col-12 md:col-6">
+            <div class="field">
+              <label class="field-label">
+                <i class="pi pi-dollar"></i>
+                Payment Amount *
+              </label>
+              <p-inputNumber 
+                formControlName="amount"
+                mode="currency"
+                currency="PKR"
+                locale="en-PK"
+                [min]="1"
+                [max]="getOrderBalance()"
+                [style]="{'width': '100%'}"
+                placeholder="Enter payment amount">
+              </p-inputNumber>
+              <small class="field-hint" [class.text-orange-600]="getOrderBalance() > 0" [class.text-green-600]="getOrderBalance() === 0">
+                <i class="pi pi-info-circle"></i>
+                Maximum: ₨{{ getOrderBalance() }}
+              </small>
+            </div>
+          </div>
+
+          <div class="col-12 md:col-6">
+            <div class="field">
+              <label class="field-label">
+                <i class="pi pi-wallet"></i>
+                Payment Mode *
+              </label>
+              <p-dropdown 
+                [options]="paymentModes"
+                formControlName="payment_mode"
+                placeholder="Select payment method"
+                [style]="{'width': '100%'}">
+                <ng-template let-option pTemplate="item">
+                  <div class="payment-mode-item">
+                    <i [class]="getPaymentModeIcon(option.value)"></i>
+                    <span>{{ option.label }}</span>
+                  </div>
+                </ng-template>
+                <ng-template pTemplate="selectedItem">
+                  <div class="payment-mode-item" *ngIf="paymentForm.get('payment_mode')?.value">
+                    <i [class]="getPaymentModeIcon(paymentForm.get('payment_mode')?.value)"></i>
+                    <span>{{ getPaymentModeLabel(paymentForm.get('payment_mode')?.value) }}</span>
+                  </div>
+                </ng-template>
+              </p-dropdown>
+            </div>
+          </div>
+
+          <div class="col-12 md:col-6">
+            <div class="field">
+              <label class="field-label">
+                <i class="pi pi-calendar"></i>
+                Payment Date *
+              </label>
+              <p-calendar 
+                formControlName="payment_date"
+                dateFormat="dd/mm/yy"
+                [showIcon]="true"
+                [showTime]="true"
+                hourFormat="12"
+                [style]="{'width': '100%'}"
+                placeholder="Select date and time">
+              </p-calendar>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <div class="field">
+              <label class="field-label">
+                <i class="pi pi-comment"></i>
+                Notes (Optional)
+              </label>
+              <textarea 
+                pInputTextarea 
+                formControlName="notes"
+                rows="3"
+                class="w-full"
+                placeholder="Add payment notes, receipt number, or transaction reference...">
+              </textarea>
+              <small class="field-hint">
+                <i class="pi pi-info-circle"></i>
+                Add any reference numbers or additional payment details
+              </small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="form-actions" *ngIf="paymentForm.get('order')?.value">
       <p-button 
         label="Cancel" 
         [outlined]="true"
@@ -114,8 +229,9 @@
         label="Record Payment" 
         icon="pi pi-check"
         [loading]="loading"
-        (onClick)="onSubmit()">
+        [disabled]="paymentForm.invalid || getOrderBalance() === 0"
+        type="submit">
       </p-button>
     </div>
-  </ng-template>
-</p-card>
+  </form>
+</div>

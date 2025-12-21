@@ -15,7 +15,7 @@ export class CustomerPayment {
   @Column({ nullable: false })
   payment_mode: string; // e.g., CASH, CARD, BANK_TRANSFER
 
-  @Column({ type: 'date', nullable: false })
+  @Column({ type: 'datetime', nullable: false })
   payment_date: Date;
 
   @Column({ type: 'text', nullable: true })

@@ -13,6 +13,7 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { MessageService } from 'primeng/api';
 import { StepsModule } from 'primeng/steps';
 import { MenuItem } from 'primeng/api';
+import { TooltipModule } from 'primeng/tooltip';
 
 @Component({
   selector: 'app-tailor-order-form',
@@ -27,7 +28,8 @@ import { MenuItem } from 'primeng/api';
     DropdownModule,
     CalendarModule,
     InputNumberModule,
-    StepsModule
+    StepsModule,
+    TooltipModule
   ],
   providers: [MessageService],
   templateUrl: './tailor-order-form.component.html',
@@ -82,6 +84,7 @@ export class TailorOrderFormComponent implements OnInit {
       customer: [null, Validators.required],
       order_date: [new Date(), Validators.required],
       delivery_date: [null, Validators.required],
+      advance_paid: [0, [Validators.required, Validators.min(0)]],
       notes: [''],
       items: this.fb.array([])
     });
@@ -160,10 +163,14 @@ export class TailorOrderFormComponent implements OnInit {
     this.loading = true;
     this.tailorApi.getTailorOrder(this.orderId).subscribe({
       next: (order) => {
+        // Find matching customer from the dropdown options
+        const selectedCustomer = this.customers.find(c => c.value.id === order.customer?.id)?.value;
+        
         this.orderForm.patchValue({
-          customer: order.customer,
+          customer: selectedCustomer || order.customer,
           order_date: new Date(order.order_date),
           delivery_date: new Date(order.delivery_date),
+          advance_paid: order.advance_paid || 0,
           notes: order.notes
         });
 
@@ -248,6 +255,26 @@ export class TailorOrderFormComponent implements OnInit {
     }, 0);
   }
 
+  getTotalQuantity(): number {
+    return this.items.controls.reduce((sum, item) => {
+      const quantity = item.get('quantity')?.value || 0;
+      return sum + quantity;
+    }, 0);
+  }
+
+  getDaysBetweenDates(): number {
+    const orderDate = this.orderForm.get('order_date')?.value;
+    const deliveryDate = this.orderForm.get('delivery_date')?.value;
+    
+    if (!orderDate || !deliveryDate) {
+      return 0;
+    }
+
+    const diffTime = Math.abs(new Date(deliveryDate).getTime() - new Date(orderDate).getTime());
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return diffDays;
+  }
+
   onSubmit() {
     if (this.orderForm.invalid) {
       this.messageService.add({
@@ -265,7 +292,8 @@ export class TailorOrderFormComponent implements OnInit {
       customer: { id: formValue.customer.id },
       order_date: formValue.order_date,
       delivery_date: formValue.delivery_date,
-      total_amount: this.getTotalAmount(),
+      total_price: this.getTotalAmount(),
+      advance_paid: formValue.advance_paid || 0,
       notes: formValue.notes,
       status: 'BOOKED'
     };

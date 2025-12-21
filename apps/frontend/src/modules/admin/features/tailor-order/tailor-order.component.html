@@ -84,7 +84,7 @@
             {{ orderStatusMap[order.status]?.label || order.status }}
           </span>
         </td>
-        <td class="font-semibold">₨{{ order.total_amount }}</td>
+        <td class="font-semibold">₨{{ order.total_price || 0 }}</td>
         <td>
           <span [ngClass]="{'text-red-600': getBalance(order) > 0, 'text-green-600': getBalance(order) <= 0}"
                 class="font-semibold">

@@ -80,16 +80,27 @@ export class CustomerPaymentComponent implements OnInit {
   loadOrders() {
     this.tailorApi.getTailorOrders().subscribe({
       next: (orders) => {
-        this.orders = orders.map((o: any) => ({
-          label: `${o.order_number} - ${o.customer?.name} (Balance: ₨${(o.total_amount - (o.total_paid || 0))})`,
-          value: o,
-          disabled: (o.total_amount - (o.total_paid || 0)) <= 0
-        }));
+        this.orders = orders.map((o: any) => {
+          const balance = this.calculateOrderBalance(o);
+          return {
+            label: `${o.order_number} - ${o.customer?.name} (Balance: ₨${balance})`,
+            value: o,
+            disabled: balance <= 0
+          };
+        });
       },
       error: (error) => {
         console.error('Error loading orders:', error);
       }
     });
+  }
+
+  calculateOrderBalance(order: any): number {
+    const totalPrice = order.total_price || 0;
+    const advancePaid = order.advance_paid || 0;
+    // Calculate additional payments if available
+    const additionalPayments = order.payments?.reduce((sum: number, p: any) => sum + (p.amount || 0), 0) || 0;
+    return totalPrice - advancePaid - additionalPayments;
   }
 
   loadOrder() {
@@ -99,9 +110,10 @@ export class CustomerPaymentComponent implements OnInit {
     this.tailorApi.getTailorOrder(this.orderId).subscribe({
       next: (order) => {
         this.order = order;
+        const balance = this.calculateOrderBalance(order);
         this.paymentForm.patchValue({
           order: order,
-          amount: order.total_amount - (order.total_paid || 0)
+          amount: balance
         });
         this.loading = false;
       },
@@ -120,7 +132,15 @@ export class CustomerPaymentComponent implements OnInit {
   getOrderBalance(): number {
     const order = this.paymentForm.get('order')?.value;
     if (!order) return 0;
-    return (order.total_amount || 0) - (order.total_paid || 0);
+    return this.calculateOrderBalance(order);
+  }
+
+  getTotalPaid(): number {
+    const order = this.paymentForm.get('order')?.value;
+    if (!order) return 0;
+    const advancePaid = order.advance_paid || 0;
+    const additionalPayments = order.payments?.reduce((sum: number, p: any) => sum + (p.amount || 0), 0) || 0;
+    return advancePaid + additionalPayments;
   }
 
   onSubmit() {
@@ -182,9 +202,24 @@ export class CustomerPaymentComponent implements OnInit {
 
   cancel() {
     if (this.orderId) {
-      this.router.navigate(['/tailor-orders/view'], { queryParams: { id: this.orderId } });
+      this.router.navigate(['/admin/orders/details'], { queryParams: { id: this.orderId } });
     } else {
-      this.router.navigate(['/customer-payments']);
+      this.router.navigate(['/admin/payments']);
     }
+  }
+
+  getPaymentModeIcon(mode: string): string {
+    const icons: any = {
+      'CASH': 'pi pi-money-bill',
+      'BANK_TRANSFER': 'pi pi-building',
+      'CARD': 'pi pi-credit-card',
+      'MOBILE_PAYMENT': 'pi pi-mobile'
+    };
+    return icons[mode] || 'pi pi-wallet';
+  }
+
+  getPaymentModeLabel(mode: string): string {
+    const modeOption = this.paymentModes.find(m => m.value === mode);
+    return modeOption?.label || mode;
   }
 }

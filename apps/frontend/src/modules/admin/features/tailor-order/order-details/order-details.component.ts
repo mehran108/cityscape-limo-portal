@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CardModule } from 'primeng/card';
 import { TableModule } from 'primeng/table';
@@ -8,6 +9,9 @@ import { ToastModule } from 'primeng/toast';
 import { TagModule } from 'primeng/tag';
 import { TabViewModule } from 'primeng/tabview';
 import { TimelineModule } from 'primeng/timeline';
+import { DialogModule } from 'primeng/dialog';
+import { DropdownModule } from 'primeng/dropdown';
+import { Textarea } from 'primeng/inputtextarea';
 import { MessageService } from 'primeng/api';
 import { TailorApiService } from 'apps/frontend/src/services/tailor-api.service';
 
@@ -16,13 +20,17 @@ import { TailorApiService } from 'apps/frontend/src/services/tailor-api.service'
   standalone: true,
   imports: [
     CommonModule,
+    ReactiveFormsModule,
     CardModule,
     TableModule,
     ButtonModule,
     ToastModule,
     TagModule,
     TabViewModule,
-    TimelineModule
+    TimelineModule,
+    DialogModule,
+    DropdownModule,
+    Textarea
   ],
   providers: [MessageService],
   templateUrl: './order-details.component.html',
@@ -36,13 +44,27 @@ export class OrderDetailsComponent implements OnInit {
   payments: any[] = [];
   loading = false;
 
+  // Task Assignment Dialog
+  showAssignDialog = false;
+  selectedItem: any = null;
+  taskForm!: FormGroup;
+  workerOptions: any[] = [];
+  taskTypeOptions: any[] = [
+    { label: 'CUTTING', value: 'CUTTING' },
+    { label: 'STITCHING', value: 'STITCHING' },
+    { label: 'FINISHING', value: 'FINISHING' },
+    { label: 'PRESSING', value: 'PRESSING' },
+    { label: 'BUTTON_FIXING', value: 'BUTTON_FIXING' },
+    { label: 'EMBROIDERY', value: 'EMBROIDERY' }
+  ];
+
   orderStatusMap: any = {
-    BOOKED: { severity: 'info', label: 'Booked', icon: 'pi-check-circle' },
-    CUTTING: { severity: 'warning', label: 'Cutting', icon: 'pi-scissors' },
-    STITCHING: { severity: 'warning', label: 'Stitching', icon: 'pi-sitemap' },
-    FINISHING: { severity: 'warning', label: 'Finishing', icon: 'pi-sparkles' },
-    READY: { severity: 'success', label: 'Ready', icon: 'pi-thumbs-up' },
-    DELIVERED: { severity: 'success', label: 'Delivered', icon: 'pi-check' }
+    BOOKED: { severity: 'info', label: 'Booked', icon: 'pi pi-check-circle' },
+    CUTTING: { severity: 'warning', label: 'Cutting', icon: 'pi pi-scissors' },
+    STITCHING: { severity: 'warning', label: 'Stitching', icon: 'pi pi-sitemap' },
+    FINISHING: { severity: 'warning', label: 'Finishing', icon: 'pi pi-sparkles' },
+    READY: { severity: 'success', label: 'Ready', icon: 'pi pi-thumbs-up' },
+    DELIVERED: { severity: 'success', label: 'Delivered', icon: 'pi pi-check' }
   };
 
   taskStatusMap: any = {
@@ -54,17 +76,58 @@ export class OrderDetailsComponent implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private router: Router,
+    private fb: FormBuilder,
     private tailorApi: TailorApiService,
     private messageService: MessageService
-  ) {}
+  ) {
+    this.initTaskForm();
+  }
 
   ngOnInit() {
     this.route.queryParams.subscribe(params => {
       if (params['id']) {
         this.orderId = +params['id'];
         this.loadOrderDetails();
+        this.loadWorkers();
       }
     });
+  }
+
+  initTaskForm() {
+    this.taskForm = this.fb.group({
+      task_type: ['', Validators.required],
+      worker: [null, Validators.required],
+      notes: ['']
+    });
+
+    // Listen to form changes to update rate
+    this.taskForm.valueChanges.subscribe(() => {
+      this.updateWorkerRate();
+    });
+  }
+
+  updateWorkerRate() {
+    const worker = this.taskForm.get('worker')?.value;
+    const taskType = this.taskForm.get('task_type')?.value;
+    
+    if (worker && taskType && this.selectedItem) {
+      // Find the rate for this worker, task type, and garment type
+      if (worker.rates && worker.rates.length > 0) {
+        const matchingRate = worker.rates.find((rate: any) => 
+          rate.task_type === taskType && 
+          rate.garment_type === this.selectedItem.garment_type
+        );
+        
+        if (matchingRate) {
+          // Update worker object with the matched rate
+          worker.rate = matchingRate.rate_amount;
+        } else {
+          worker.rate = 0;
+        }
+        // Trigger change detection
+        this.taskForm.patchValue({ worker: worker }, { emitEvent: false });
+      }
+    }
   }
 
   loadOrderDetails() {
@@ -138,7 +201,10 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   getBalance(): number {
-    return (this.order?.total_amount || 0) - this.getTotalPaid();
+    const totalPrice = this.order?.total_price || 0;
+    const advancePaid = this.order?.advance_paid || 0;
+    const additionalPayments = this.getTotalPaid();
+    return totalPrice - advancePaid - additionalPayments;
   }
 
   getProgress(): number {
@@ -153,6 +219,95 @@ export class OrderDetailsComponent implements OnInit {
 
   updateStatus() {
     this.router.navigate(['/admin/orders/status'], { queryParams: { id: this.orderId } });
+  }
+
+  loadWorkers() {
+    this.tailorApi.getWorkers(true).subscribe({
+      next: (workers: any) => {
+        // Filter active workers and include their rates
+        this.workerOptions = workers
+          .filter((w: any) => w.is_active)
+          .map((w: any) => ({
+            label: w.name,
+            value: {
+              ...w,
+              rate: 0 // Default rate, will be updated based on task type
+            }
+          }));
+      },
+      error: (error: any) => {
+        console.error('Error loading workers:', error);
+      }
+    });
+  }
+
+  openAssignTaskDialog(item: any) {
+    this.selectedItem = item;
+    this.taskForm.reset();
+    this.showAssignDialog = true;
+  }
+
+  closeAssignDialog() {
+    this.showAssignDialog = false;
+    this.selectedItem = null;
+    this.taskForm.reset();
+  }
+
+  submitTaskAssignment() {
+    if (this.taskForm.invalid) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Validation Error',
+        detail: 'Please fill all required fields'
+      });
+      return;
+    }
+
+    const formValue = this.taskForm.value;
+    const worker = formValue.worker;
+    
+    // Check if rate is configured
+    if (!worker.rate || worker.rate === 0) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Rate Not Configured',
+        detail: `Please configure rate for ${worker.name} for ${formValue.task_type} on ${this.selectedItem.garment_type} in Worker Rates module`
+      });
+      return;
+    }
+
+    this.loading = true;
+    
+    const assignmentData = {
+      order_item: { id: this.selectedItem.id },
+      task_type: formValue.task_type,
+      worker: { id: worker.id },
+      rate: worker.rate,
+      status: 'ASSIGNED',
+      notes: formValue.notes
+    };
+
+    this.tailorApi.createTaskAssignment(assignmentData).subscribe({
+      next: () => {
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: `Task assigned to ${worker.name} at ₨${worker.rate}/pc`
+        });
+        this.closeAssignDialog();
+        this.loadTaskAssignments();
+        this.loading = false;
+      },
+      error: (error) => {
+        console.error('Error assigning task:', error);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to assign task'
+        });
+        this.loading = false;
+      }
+    });
   }
 
   assignTasks() {

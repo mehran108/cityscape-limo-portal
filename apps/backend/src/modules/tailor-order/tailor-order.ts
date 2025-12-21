@@ -23,7 +23,10 @@ export class TailorOrder {
   @ManyToOne(() => TailorCustomer, (customer) => customer.orders, { nullable: false })
   customer: TailorCustomer;
 
-  @Column({ type: 'date', nullable: false })
+  @Column({ type: 'datetime', nullable: false })
+  order_date: Date;
+
+  @Column({ type: 'datetime', nullable: false })
   delivery_date: Date;
 
   @Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })

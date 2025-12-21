@@ -3,232 +3,341 @@
 
 <div class="page-header">
   <div class="header-content">
-    <div class="header-title">
-      <h1>Expenses Management</h1>
-      <p class="subtitle">Track and manage business expenses</p>
+    <div class="header-left">
+      <h1>
+        <i class="pi pi-wallet mr-2"></i>
+        Expense Management
+      </h1>
     </div>
     <p-button 
-      label="Add New Expense" 
+      label="Add Expense" 
       icon="pi pi-plus" 
       (onClick)="openAddDialog()">
     </p-button>
   </div>
 </div>
 
-<p-card styleClass="mb-4">
+<div class="expense-container">
 
-  <!-- Filters -->
-  <div class="grid mb-4">
-    <div class="col-12 md:col-4">
-      <label class="block mb-2 font-semibold">
-        <i class="pi pi-tag mr-1"></i>
-        Filter by Category
-      </label>
-      <p-dropdown 
-        [options]="categories"
-        [(ngModel)]="selectedCategory"
-        (onChange)="onCategoryChange()"
-        placeholder="All Categories"
-        styleClass="w-full">
-      </p-dropdown>
+  <!-- Filters Card -->
+  <div class="filter-card">
+    <div class="card-header">
+      <i class="pi pi-filter"></i>
+      <span>Filter Expenses</span>
     </div>
-    
-    <div class="col-12 md:col-3">
-      <label class="block mb-2 font-semibold">
-        <i class="pi pi-calendar mr-1"></i>
-        Start Date
-      </label>
-      <p-calendar 
-        [(ngModel)]="startDate"
-        dateFormat="dd/mm/yy"
-        [showIcon]="true"
-        placeholder="From Date"
-        styleClass="w-full">
-      </p-calendar>
-    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-4">
+          <div class="field">
+            <label class="field-label">
+              <i class="pi pi-tag"></i>
+              Category
+            </label>
+            <p-dropdown 
+              [options]="categories"
+              [(ngModel)]="selectedCategory"
+              (onChange)="onCategoryChange()"
+              placeholder="All Categories"
+              [style]="{'width': '100%'}">
+            </p-dropdown>
+          </div>
+        </div>
+        
+        <div class="col-md-3">
+          <div class="field">
+            <label class="field-label">
+              <i class="pi pi-calendar"></i>
+              Start Date
+            </label>
+            <p-calendar 
+              [(ngModel)]="startDate"
+              dateFormat="dd/mm/yy"
+              [showIcon]="true"
+              placeholder="From Date"
+              [style]="{'width': '100%'}">
+            </p-calendar>
+          </div>
+        </div>
 
-    <div class="col-12 md:col-3">
-      <label class="block mb-2 font-semibold">
-        <i class="pi pi-calendar mr-1"></i>
-        End Date
-      </label>
-      <p-calendar 
-        [(ngModel)]="endDate"
-        dateFormat="dd/mm/yy"
-        [showIcon]="true"
-        placeholder="To Date"
-        styleClass="w-full">
-      </p-calendar>
-    </div>
+        <div class="col-md-3">
+          <div class="field">
+            <label class="field-label">
+              <i class="pi pi-calendar"></i>
+              End Date
+            </label>
+            <p-calendar 
+              [(ngModel)]="endDate"
+              dateFormat="dd/mm/yy"
+              [showIcon]="true"
+              placeholder="To Date"
+              [style]="{'width': '100%'}">
+            </p-calendar>
+          </div>
+        </div>
 
-    <div class="col-12 md:col-2 flex align-items-end">
-      <p-button 
-        label="Apply Filter" 
-        icon="pi pi-filter"
-        (onClick)="onDateFilter()"
-        styleClass="w-full">
-      </p-button>
+        <div class="col-md-2">
+          <div class="field">
+            <label class="field-label" style="opacity: 0;">Action</label>
+            <p-button 
+              label="Apply" 
+              icon="pi pi-check"
+              (onClick)="onDateFilter()"
+              [style]="{'width': '100%'}">
+            </p-button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- Summary Card -->
-  <p-card styleClass="mb-4">
-    <div class="flex justify-content-between align-items-center">
-      <div>
-        <span class="block text-500 font-semibold mb-2">
-          <i class="pi pi-chart-line mr-2"></i>
-          Total Expenses (Filtered Period)
-        </span>
-        <div class="text-900 font-bold" style="font-size: 2rem;">
-          ₨{{ getTotalExpenses() }}
+  <!-- Summary Cards -->
+  <div class="row p-2">
+    <div class="col-md-3">
+      <div class="summary-card">
+        <div class="summary-card-icon bg-red-100">
+          <i class="pi pi-wallet text-red-600"></i>
+        </div>
+        <div class="summary-card-content">
+          <div class="summary-card-label">Total Expenses</div>
+          <div class="summary-card-value text-red-600">₨{{ getTotalExpenses() }}</div>
+          <div class="summary-card-detail">{{ expenses.length }} transactions</div>
         </div>
       </div>
-      <div class="flex align-items-center justify-content-center border-round" 
-           style="width: 4rem; height: 4rem; background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);">
-        <i class="pi pi-money-bill text-5xl" style="color: #dc2626;"></i>
+    </div>
+
+    <div class="col-md-3">
+      <div class="summary-card">
+        <div class="summary-card-icon bg-purple-100">
+          <i class="pi pi-chart-bar text-purple-600"></i>
+        </div>
+        <div class="summary-card-content">
+          <div class="summary-card-label">Average Expense</div>
+          <div class="summary-card-value text-purple-600">₨{{ getAverageExpense() }}</div>
+          <div class="summary-card-detail">Per transaction</div>
+        </div>
       </div>
     </div>
-  </p-card>
 
-  <p-table 
-    [value]="expenses" 
-    [loading]="loading"
-    [paginator]="true" 
-    [rows]="10"
-    [showCurrentPageReport]="true"
-    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} expenses"
-    [rowsPerPageOptions]="[10, 25, 50]"
-    styleClass="p-datatable-striped">
-    
-    <ng-template pTemplate="header">
-      <tr>
-        <th>Date</th>
-        <th>Category</th>
-        <th>Amount</th>
-        <th>Notes</th>
-        <th>Actions</th>
-      </tr>
-    </ng-template>
-    
-    <ng-template pTemplate="body" let-expense>
-      <tr>
-        <td>{{ expense.expense_date | date: 'mediumDate' }}</td>
-        <td>{{ expense.category }}</td>
-        <td class="text-red-600 font-semibold">₨{{ expense.amount }}</td>
-        <td>{{ expense.notes }}</td>
-        <td>
-          <div class="flex gap-2">
-            <p-button 
-              icon="pi pi-pencil" 
-              [outlined]="true"
-              [rounded]="true"
-              styleClass="action-btn-edit"
-              (onClick)="editExpense(expense)"
-              pTooltip="Edit Expense">
-            </p-button>
-            <p-button 
-              icon="pi pi-trash" 
-              severity="danger"
-              [outlined]="true"
-              [rounded]="true"
-              (onClick)="deleteExpense(expense)"
-              pTooltip="Delete Expense">
-            </p-button>
-          </div>
-        </td>
-      </tr>
-    </ng-template>
-    
-    <ng-template pTemplate="emptymessage">
-      <tr>
-        <td colspan="5" class="text-center">No expenses found</td>
-      </tr>
-    </ng-template>
-  </p-table>
-</p-card>
+    <div class="col-md-3">
+      <div class="summary-card">
+        <div class="summary-card-icon bg-orange-100">
+          <i class="pi pi-tag text-orange-600"></i>
+        </div>
+        <div class="summary-card-content">
+          <div class="summary-card-label">Top Category</div>
+          <div class="summary-card-value text-orange-600">{{ getTopCategory() }}</div>
+          <div class="summary-card-detail">Highest spending</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="summary-card">
+        <div class="summary-card-icon bg-blue-100">
+          <i class="pi pi-calendar text-blue-600"></i>
+        </div>
+        <div class="summary-card-content">
+          <div class="summary-card-label">Date Range</div>
+          <div class="summary-card-value text-blue-600" style="font-size: 1rem;">{{ getDateRangeText() }}</div>
+          <div class="summary-card-detail">Filtered period</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Expenses Table Card -->
+  <div class="table-card">
+    <div class="card-header">
+      <div>
+        <i class="pi pi-list"></i>
+        <span>Expense Transactions</span>
+      </div>
+      <span class="badge">{{ expenses.length }} records</span>
+    </div>
+    <div class="card-body p-0">
+      <p-table 
+        [value]="expenses" 
+        [loading]="loading"
+        [paginator]="true" 
+        [rows]="10"
+        [showCurrentPageReport]="true"
+        currentPageReportTemplate="Showing {first} to {last} of {totalRecords} expenses"
+        [rowsPerPageOptions]="[10, 25, 50]"
+        styleClass="expense-table">
+        
+        <ng-template pTemplate="header">
+          <tr>
+            <th style="width: 140px;">Date</th>
+            <th style="width: 150px;">Category</th>
+            <th style="width: 150px;">Amount</th>
+            <th>Description</th>
+            <th style="width: 120px;">Actions</th>
+          </tr>
+        </ng-template>
+        
+        <ng-template pTemplate="body" let-expense>
+          <tr>
+            <td>
+              <div class="expense-date">
+                <i class="pi pi-calendar"></i>
+                <span>{{ expense.expense_date | date: 'dd/MM/yyyy' }}</span>
+              </div>
+            </td>
+            <td>
+              <div class="expense-category" [attr.data-category]="expense.category">
+                <i class="pi" [ngClass]="getCategoryIcon(expense.category)"></i>
+                <span>{{ formatCategory(expense.category) }}</span>
+              </div>
+            </td>
+            <td>
+              <div class="expense-amount">
+                ₨{{ expense.amount | number:'1.0-2' }}
+              </div>
+            </td>
+            <td>
+              <div class="expense-notes">{{ expense.notes }}</div>
+            </td>
+            <td>
+              <div class="action-buttons">
+                <p-button 
+                  icon="pi pi-pencil" 
+                  [outlined]="true"
+                  [rounded]="true"
+                  size="small"
+                  (onClick)="editExpense(expense)"
+                  pTooltip="Edit"
+                  tooltipPosition="top">
+                </p-button>
+                <p-button 
+                  icon="pi pi-trash" 
+                  severity="danger"
+                  [outlined]="true"
+                  [rounded]="true"
+                  size="small"
+                  (onClick)="deleteExpense(expense)"
+                  pTooltip="Delete"
+                  tooltipPosition="top">
+                </p-button>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+        
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="5">
+              <div class="empty-state">
+                <i class="pi pi-inbox"></i>
+                <p>No expenses found</p>
+                <small>Try adjusting your filters or add a new expense</small>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+</div>
 
 <!-- Expense Form Dialog -->
 <p-dialog 
   [(visible)]="showDialog"
-  [header]="editingExpenseId ? 'Edit Expense' : 'Add New Expense'"
   [modal]="true"
-  [style]="{ width: '600px' }"
+  [style]="{ width: '650px' }"
   [draggable]="false"
-  [resizable]="false">
+  [resizable]="false"
+  styleClass="expense-dialog">
   
-  <form [formGroup]="expenseForm" style="padding: 1.5rem;">
-    <div class="field mb-4">
-      <label class="block mb-2 font-semibold" style="font-size: 0.9375rem; color: #374151;">
-        <i class="pi pi-tag mr-2" style="color: #6366f1;"></i>
-        Category *
-      </label>
-      <p-dropdown 
-        [options]="categories.slice(1)"
-        formControlName="category"
-        placeholder="Select Expense Category"
-        styleClass="w-full"
-        [style]="{'width': '100%'}"
-        inputStyleClass="p-inputtext-lg">
-      </p-dropdown>
+  <ng-template pTemplate="header">
+    <div class="dialog-header">
+      <i class="pi" [ngClass]="editingExpenseId ? 'pi-pencil' : 'pi-plus'"></i>
+      <span>{{ editingExpenseId ? 'Edit Expense' : 'Add New Expense' }}</span>
     </div>
+  </ng-template>
 
-    <div class="field mb-4">
-      <label class="block mb-2 font-semibold" style="font-size: 0.9375rem; color: #374151;">
-        <i class="pi pi-money-bill mr-2" style="color: #6366f1;"></i>
-        Amount (₨) *
-      </label>
-      <p-inputNumber 
-        formControlName="amount"
-        mode="currency"
-        currency="PKR"
-        locale="en-PK"
-        [min]="0"
-        [style]="{'width': '100%'}"
-        inputStyleClass="p-inputtext-lg"
-        placeholder="Enter amount">
-      </p-inputNumber>
-    </div>
+  <form [formGroup]="expenseForm" class="dialog-form">
+    <div class="grid">
+      <div class="col-12 md:col-6">
+        <div class="field">
+          <label class="field-label">
+            <i class="pi pi-tag"></i>
+            Category *
+          </label>
+          <p-dropdown 
+            [options]="categories.slice(1)"
+            formControlName="category"
+            placeholder="Select category"
+            [style]="{'width': '100%'}">
+          </p-dropdown>
+        </div>
+      </div>
 
-    <div class="field mb-4">
-      <label class="block mb-2 font-semibold" style="font-size: 0.9375rem; color: #374151;">
-        <i class="pi pi-calendar mr-2" style="color: #6366f1;"></i>
-        Expense Date *
-      </label>
-      <p-calendar 
-        formControlName="expense_date"
-        dateFormat="dd/mm/yy"
-        [showIcon]="true"
-        [style]="{'width': '100%'}"
-        inputStyleClass="p-inputtext-lg">
-      </p-calendar>
-    </div>
+      <div class="col-12 md:col-6">
+        <div class="field">
+          <label class="field-label">
+            <i class="pi pi-money-bill"></i>
+            Amount *
+          </label>
+          <p-inputNumber 
+            formControlName="amount"
+            mode="currency"
+            currency="PKR"
+            locale="en-PK"
+            [min]="0"
+            [style]="{'width': '100%'}"
+            placeholder="Enter amount">
+          </p-inputNumber>
+        </div>
+      </div>
 
-    <div class="field mb-3">
-      <label class="block mb-2 font-semibold" style="font-size: 0.9375rem; color: #374151;">
-        <i class="pi pi-comment mr-2" style="color: #6366f1;"></i>
-        Description *
-      </label>
-      <textarea 
-        pInputTextarea 
-        formControlName="notes"
-        rows="4"
-        class="w-full"
-        style="font-size: 0.9375rem; padding: 0.75rem; width: 100%;"
-        placeholder="Enter detailed description of the expense...">
-      </textarea>
+      <div class="col-12">
+        <div class="field">
+          <label class="field-label">
+            <i class="pi pi-calendar"></i>
+            Expense Date *
+          </label>
+          <p-calendar 
+            formControlName="expense_date"
+            dateFormat="dd/mm/yy"
+            [showIcon]="true"
+            [style]="{'width': '100%'}">
+          </p-calendar>
+        </div>
+      </div>
+
+      <div class="col-12">
+        <div class="field">
+          <label class="field-label">
+            <i class="pi pi-align-left"></i>
+            Description *
+          </label>
+          <textarea 
+            pInputTextarea 
+            formControlName="notes"
+            rows="4"
+            class="w-full"
+            placeholder="Enter detailed description of the expense...">
+          </textarea>
+          <small class="field-hint">
+            <i class="pi pi-info-circle"></i>
+            Provide clear details about this expense for better tracking
+          </small>
+        </div>
+      </div>
     </div>
   </form>
 
   <ng-template pTemplate="footer">
-    <div class="flex justify-content-end gap-2">
+    <div class="dialog-footer">
       <p-button 
         label="Cancel" 
         [outlined]="true"
         (onClick)="showDialog = false">
       </p-button>
       <p-button 
-        label="Save" 
+        label="Save Expense" 
         icon="pi pi-check"
+        [disabled]="expenseForm.invalid"
         (onClick)="saveExpense()">
       </p-button>
     </div>

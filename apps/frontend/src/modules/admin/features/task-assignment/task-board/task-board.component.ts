@@ -11,7 +11,7 @@ import { TagModule } from 'primeng/tag';
 import { DropdownModule } from 'primeng/dropdown';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { FilterPipe } from '../../../../../shared/pipes/filter.pipe';
+import { TooltipModule } from 'primeng/tooltip';
 
 @Component({
   selector: 'app-task-board',
@@ -26,7 +26,7 @@ import { FilterPipe } from '../../../../../shared/pipes/filter.pipe';
     TagModule,
     DropdownModule,
     ConfirmDialogModule,
-    FilterPipe
+    TooltipModule
   ],
   providers: [MessageService, ConfirmationService],
   templateUrl: './task-board.component.html',
@@ -183,15 +183,37 @@ export class TaskBoardComponent implements OnInit {
   }
 
   getTaskAge(assignedDate: string): number {
-    const today = new Date();
-    const assigned = new Date(assignedDate);
-    const diffTime = today.getTime() - assigned.getTime();
-    return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    if (!assignedDate) return 0;
+    try {
+      const today = new Date();
+      const assigned = new Date(assignedDate);
+      if (isNaN(assigned.getTime())) return 0;
+      const diffTime = today.getTime() - assigned.getTime();
+      return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    } catch (error) {
+      return 0;
+    }
   }
 
   getTaskAgeSeverity(days: number): 'success' | 'warn' | 'danger' {
     if (days > 7) return 'danger';
     if (days > 3) return 'warn';
     return 'success';
+  }
+
+  getTotalTasks(): number {
+    return this.tasks.length;
+  }
+
+  getAssignedCount(): number {
+    return this.tasks.filter(t => t.status === 'ASSIGNED').length;
+  }
+
+  getInProgressCount(): number {
+    return this.tasks.filter(t => t.status === 'IN_PROGRESS').length;
+  }
+
+  getCompletedCount(): number {
+    return this.tasks.filter(t => t.status === 'COMPLETED').length;
   }
 }

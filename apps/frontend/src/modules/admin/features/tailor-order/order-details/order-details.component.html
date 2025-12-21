@@ -255,18 +255,16 @@
         </ng-template>
         
         <ng-template pTemplate="summary">
-          <div class="flex justify-content-end">
-            <div class="p-3">
-              <div class="mb-2">
-                <span class="font-semibold">Total Paid:</span>
-                <span class="ml-2 text-green-600 font-bold">₨{{ getTotalPaid() }}</span>
-              </div>
-              <div>
-                <span class="font-semibold">Remaining Balance:</span>
-                <span class="ml-2 font-bold" [ngClass]="{'text-red-600': getBalance() > 0}">
-                  ₨{{ getBalance() }}
-                </span>
-              </div>
+          <div class="payment-summary">
+            <div class="payment-summary-row">
+              <span class="payment-summary-label">Total Paid:</span>
+              <span class="payment-summary-value text-green">₨{{ getTotalPaid() }}</span>
+            </div>
+            <div class="payment-summary-row">
+              <span class="payment-summary-label">Remaining Balance:</span>
+              <span class="payment-summary-value" [ngClass]="{'text-red': getBalance() > 0, 'text-gray': getBalance() === 0}">
+                ₨{{ getBalance() }}
+              </span>
             </div>
           </div>
         </ng-template>

@@ -142,7 +142,34 @@ export class TailorCustomerFormComponent implements OnInit {
       group[field.name] = [''];
     });
     
-    return this.fb.group(group);
+    const form = this.fb.group(group);
+    
+    // Listen for garment type changes and rebuild form controls
+    form.get('garment_type')?.valueChanges.subscribe((newGarmentType) => {
+      if (newGarmentType) {
+        this.updateFormFieldsForGarmentType(form, newGarmentType);
+      }
+    });
+    
+    return form;
+  }
+
+  updateFormFieldsForGarmentType(form: FormGroup, garmentType: any) {
+    const fields = this.measurementFields[garmentType] || [];
+    const currentValues = form.value;
+    
+    // Remove all measurement fields except garment_type and notes
+    Object.keys(form.controls).forEach(key => {
+      if (key !== 'garment_type' && key !== 'notes') {
+        form.removeControl(key);
+      }
+    });
+    
+    // Add new fields for the selected garment type
+    fields.forEach((field: any) => {
+      const value = currentValues[field.name] || '';
+      form.addControl(field.name, this.fb.control(value));
+    });
   }
 
   addMeasurement(garmentType?: string) {

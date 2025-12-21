@@ -49,10 +49,10 @@ export class SalesReportComponent implements OnInit {
   }
 
   ngOnInit() {
-    // Set default date range (last 30 days)
-    this.endDate = new Date();
+    // Set default date range (current to current + 7 days)
     this.startDate = new Date();
-    this.startDate.setDate(this.startDate.getDate() - 30);
+    this.endDate = new Date();
+    this.endDate.setDate(this.endDate.getDate() + 7);
     this.loadReport();
   }
 
@@ -60,30 +60,90 @@ export class SalesReportComponent implements OnInit {
     this.chartOptions = {
       responsive: true,
       maintainAspectRatio: false,
+      interaction: {
+        mode: 'index',
+        intersect: false
+      },
       plugins: {
         legend: {
-          position: 'top'
+          position: 'top',
+          labels: {
+            usePointStyle: true,
+            padding: 15,
+            font: {
+              size: 12,
+              weight: '500'
+            }
+          }
         },
         tooltip: {
           mode: 'index',
-          intersect: false
+          intersect: false,
+          backgroundColor: 'rgba(0, 0, 0, 0.8)',
+          padding: 12,
+          titleFont: {
+            size: 14,
+            weight: 'bold'
+          },
+          bodyFont: {
+            size: 13
+          },
+          callbacks: {
+            label: function(context: any) {
+              let label = context.dataset.label || '';
+              if (label) {
+                label += ': ';
+              }
+              if (context.parsed.y !== null) {
+                label += '₨' + context.parsed.y.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+              }
+              return label;
+            }
+          }
         }
       },
       scales: {
         x: {
           display: true,
+          grid: {
+            display: false
+          },
           title: {
             display: true,
-            text: 'Date'
+            text: 'Date',
+            font: {
+              size: 12,
+              weight: 'bold'
+            }
+          },
+          ticks: {
+            font: {
+              size: 11
+            }
           }
         },
         y: {
           display: true,
+          grid: {
+            color: 'rgba(0, 0, 0, 0.05)'
+          },
           title: {
             display: true,
-            text: 'Amount (₨)'
+            text: 'Amount (₨)',
+            font: {
+              size: 12,
+              weight: 'bold'
+            }
           },
-          beginAtZero: true
+          beginAtZero: true,
+          ticks: {
+            font: {
+              size: 11
+            },
+            callback: function(value: any) {
+              return '₨' + value.toLocaleString();
+            }
+          }
         }
       }
     };
@@ -130,25 +190,43 @@ export class SalesReportComponent implements OnInit {
           label: 'Total Sales',
           data: this.salesData.map(item => Number(item.total_sales)),
           borderColor: '#4F46E5',
-          backgroundColor: 'rgba(79, 70, 229, 0.1)',
+          backgroundColor: 'rgba(79, 70, 229, 0.05)',
+          borderWidth: 3,
           tension: 0.4,
-          fill: true
+          fill: true,
+          pointRadius: 4,
+          pointHoverRadius: 6,
+          pointBackgroundColor: '#4F46E5',
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2
         },
         {
           label: 'Advance Paid',
           data: this.salesData.map(item => Number(item.total_advance)),
           borderColor: '#10B981',
-          backgroundColor: 'rgba(16, 185, 129, 0.1)',
+          backgroundColor: 'rgba(16, 185, 129, 0.05)',
+          borderWidth: 3,
           tension: 0.4,
-          fill: true
+          fill: true,
+          pointRadius: 4,
+          pointHoverRadius: 6,
+          pointBackgroundColor: '#10B981',
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2
         },
         {
           label: 'Balance Due',
           data: this.salesData.map(item => Number(item.total_balance)),
           borderColor: '#F59E0B',
-          backgroundColor: 'rgba(245, 158, 11, 0.1)',
+          backgroundColor: 'rgba(245, 158, 11, 0.05)',
+          borderWidth: 3,
           tension: 0.4,
-          fill: true
+          fill: true,
+          pointRadius: 4,
+          pointHoverRadius: 6,
+          pointBackgroundColor: '#F59E0B',
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2
         }
       ]
     };
@@ -164,6 +242,14 @@ export class SalesReportComponent implements OnInit {
   formatDisplayDate(dateStr: string): string {
     const date = new Date(dateStr);
     return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  }
+
+  formatWeekRange(startDateStr: string, endDateStr: string): string {
+    const startDate = new Date(startDateStr);
+    const endDate = new Date(endDateStr);
+    const startFormatted = startDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const endFormatted = endDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    return `${startFormatted} - ${endFormatted}`;
   }
 
   clearFilters() {

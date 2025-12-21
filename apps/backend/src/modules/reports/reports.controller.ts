@@ -7,7 +7,7 @@ export class ReportsController {
 
   /**
    * GET /reports/sales
-   * Daily sales report with optional date range filter
+   * Weekly sales report with optional date range filter
    * @param startDate - YYYY-MM-DD format
    * @param endDate - YYYY-MM-DD format
    */

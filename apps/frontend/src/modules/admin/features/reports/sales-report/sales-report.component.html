@@ -1,20 +1,18 @@
 <div class="sales-report-container">
   <p-toast></p-toast>
   
-  <p-card>
-    <ng-template pTemplate="header">
-      <div class="card-header">
-        <div class="header-title">
-          <i class="pi pi-chart-line"></i>
-          <h2>Daily Sales Report</h2>
-        </div>
-        <div class="header-actions">
-          <button pButton icon="pi pi-download" label="Export" 
-                  class="p-button-outlined" (click)="exportData()"></button>
-        </div>
-      </div>
-    </ng-template>
+  <div class="card-header">
+    <div class="header-title">
+      <i class="pi pi-chart-line"></i>
+      <h2>Weekly Sales Report</h2>
+    </div>
+    <div class="header-actions">
+      <button pButton icon="pi pi-download" label="Export" 
+              class="p-button-outlined" (click)="exportData()"></button>
+    </div>
+  </div>
 
+  <p-card>
     <!-- Filters -->
     <div class="filters-section">
       <div class="filter-group">
@@ -84,7 +82,7 @@
     <div class="chart-section">
       <h3>Sales Trend</h3>
       <p-chart type="line" [data]="chartData" [options]="chartOptions" 
-               [style]="{'height': '400px'}"></p-chart>
+               [style]="{'height': '450px', 'width': '100%'}"></p-chart>
     </div>
 
     <!-- Data Table -->
@@ -94,7 +92,7 @@
                [paginator]="true" [rows]="10" responsiveLayout="scroll">
         <ng-template pTemplate="header">
           <tr>
-            <th>Date</th>
+            <th>Week</th>
             <th class="text-right">Total Orders</th>
             <th class="text-right">Total Sales</th>
             <th class="text-right">Advance Paid</th>
@@ -103,7 +101,7 @@
         </ng-template>
         <ng-template pTemplate="body" let-item>
           <tr>
-            <td>{{ item.date | date:'mediumDate' }}</td>
+            <td>{{ formatWeekRange(item.week_start, item.week_end) }}</td>
             <td class="text-right">{{ item.total_orders }}</td>
             <td class="text-right">₨{{ item.total_sales | number:'1.2-2' }}</td>
             <td class="text-right">₨{{ item.total_advance | number:'1.2-2' }}</td>

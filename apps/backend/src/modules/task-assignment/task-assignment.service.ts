@@ -96,7 +96,7 @@ export class TaskAssignmentService {
   async findByOrderItem(orderItemId: number): Promise<TaskAssignment[]> {
     return await this.assignmentRepository.find({
       where: { order_item: { id: orderItemId } },
-      relations: ['worker'],
+      relations: ['worker', 'order_item'],
       order: { assigned_at: 'DESC' }
     });
   }

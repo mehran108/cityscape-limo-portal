@@ -18,16 +18,15 @@ import { ReportsApiService } from '../../../../../services/reports-api.service';
   template: `
     <div class="report-container">
       <p-toast></p-toast>
-      <p-card>
-        <ng-template pTemplate="header">
-          <div class="card-header">
-            <div class="header-title">
-              <i class="pi pi-chart-bar"></i>
-              <h2>Profit & Loss Report</h2>
-            </div>
-          </div>
-        </ng-template>
+      
+      <div class="card-header">
+        <div class="header-title">
+          <i class="pi pi-chart-bar"></i>
+          <h2>Profit & Loss Report</h2>
+        </div>
+      </div>
 
+      <p-card>
         <div class="filters-section">
           <div class="filter-group">
             <label>Start Date</label>
@@ -107,13 +106,31 @@ import { ReportsApiService } from '../../../../../services/reports-api.service';
     :host { display: block; padding: 1rem; }
     .report-container { max-width: 1400px; margin: 0 auto; }
     .card-header {
-      display: flex; justify-content: space-between; align-items: center; padding: 1.5rem;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;
-      border-radius: 6px 6px 0 0; margin: -1rem -1rem 0 -1rem;
+      display: flex; justify-content: space-between; align-items: center; padding: 2rem 2rem;
+      background: linear-gradient(135deg, #1e293b 0%, #334155 100%); color: white;
+      border-radius: 0; margin-bottom: 1.5rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      border-bottom: 3px solid #3b82f6;
     }
-    .header-title { display: flex; align-items: center; gap: 0.75rem; }
-    .header-title i { font-size: 1.75rem; }
-    .header-title h2 { margin: 0; font-size: 1.5rem; font-weight: 600; }
+    .header-title { display: flex; align-items: center; gap: 1rem; }
+    .header-title i { 
+      font-size: 2rem;
+      background: rgba(59, 130, 246, 0.2);
+      padding: 0.75rem;
+      border-radius: 8px;
+      color: #3b82f6;
+    }
+    .header-title h2 { margin: 0; font-size: 1.75rem; font-weight: 600; letter-spacing: -0.02em; }
+    .card-header button {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.3);
+      transition: all 0.3s ease;
+    }
+    .card-header button:hover {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.5);
+      transform: translateY(-2px);
+    }
     .filters-section {
       display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; align-items: flex-end;
     }

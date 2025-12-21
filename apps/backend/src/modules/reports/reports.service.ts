@@ -11,23 +11,26 @@ export class ReportsService {
   ) {}
 
   /**
-   * 📊 REPORT 1: DAILY/MONTHLY SALES REPORT
-   * Shows total orders, sales, advance, and balance grouped by date
+   * 📊 REPORT 1: WEEKLY SALES REPORT
+   * Shows total orders, sales, advance, and balance grouped by week
    */
   async getSalesReport(startDate?: string, endDate?: string): Promise<any[]> {
     const query = `
       SELECT 
-        DATE(order_date) as date,
-        COUNT(*) as total_orders,
-        SUM(total_price) as total_sales,
-        SUM(advance_paid) as total_advance,
-        SUM(total_price - advance_paid) as total_balance
-      FROM tailor_order
+        YEARWEEK(tor.order_date, 1) as week_number,
+        DATE(DATE_SUB(tor.order_date, INTERVAL WEEKDAY(tor.order_date) DAY)) as week_start,
+        DATE(DATE_ADD(DATE_SUB(tor.order_date, INTERVAL WEEKDAY(tor.order_date) DAY), INTERVAL 6 DAY)) as week_end,
+        COUNT(tor.id) as total_orders,
+        SUM(tor.total_price) as total_sales,
+        SUM(tor.advance_paid) + COALESCE(SUM(cp.amount), 0) as total_advance,
+        SUM(tor.total_price) - (SUM(tor.advance_paid) + COALESCE(SUM(cp.amount), 0)) as total_balance
+      FROM tailor_order tor
+      LEFT JOIN customer_payment cp ON tor.id = cp.orderId
       WHERE 1=1
-        ${startDate ? `AND order_date >= '${startDate}'` : ''}
-        ${endDate ? `AND order_date <= '${endDate}'` : ''}
-      GROUP BY DATE(order_date)
-      ORDER BY date DESC
+        ${startDate ? `AND tor.order_date >= '${startDate}'` : ''}
+        ${endDate ? `AND tor.order_date <= '${endDate}'` : ''}
+      GROUP BY YEARWEEK(tor.order_date, 1), week_start, week_end
+      ORDER BY week_number DESC
     `;
 
     return await this.orderRepository.query(query);
@@ -81,7 +84,7 @@ export class ReportsService {
         GROUP BY tor2.customerId
       ) payments ON tc.id = payments.customerId
       GROUP BY tc.id, tc.name, tc.phone, payments.total_paid
-      HAVING balance_due > 0
+      HAVING balance_due > 0.01
       ORDER BY balance_due DESC
     `;
 
@@ -101,18 +104,18 @@ export class ReportsService {
       SELECT 
         w.id as worker_id,
         w.name as worker_name,
-        w.phone as worker_phone,
-        COUNT(ta.id) as total_tasks_completed,
-        SUM(ta.rate * oi.quantity) as total_earning
+        w.phone as phone,
+        COUNT(ta.id) as tasks_completed,
+        SUM(ta.rate * oi.quantity) as total_earnings
       FROM worker w
       INNER JOIN task_assignment ta ON w.id = ta.workerId
-      INNER JOIN order_item oi ON ta.order_itemId = oi.id
+      INNER JOIN order_item oi ON ta.orderItemId = oi.id
       WHERE ta.status = 'COMPLETED'
         ${startDate ? `AND ta.completed_at >= '${startDate}'` : ''}
         ${endDate ? `AND ta.completed_at <= '${endDate}'` : ''}
         ${workerId ? `AND w.id = ${workerId}` : ''}
       GROUP BY w.id, w.name, w.phone
-      ORDER BY total_earning DESC
+      ORDER BY total_earnings DESC
     `;
 
     return await this.orderRepository.query(query);
@@ -127,7 +130,7 @@ export class ReportsService {
       SELECT 
         w.id as worker_id,
         w.name as worker_name,
-        w.phone as worker_phone,
+        w.phone as phone,
         COALESCE(earnings.total_earned, 0) as total_earned,
         COALESCE(payments.total_paid, 0) as total_paid,
         COALESCE(earnings.total_earned, 0) - COALESCE(payments.total_paid, 0) as balance_due
@@ -137,7 +140,7 @@ export class ReportsService {
           ta.workerId,
           SUM(ta.rate * oi.quantity) as total_earned
         FROM task_assignment ta
-        INNER JOIN order_item oi ON ta.order_itemId = oi.id
+        INNER JOIN order_item oi ON ta.orderItemId = oi.id
         WHERE ta.status = 'COMPLETED'
         GROUP BY ta.workerId
       ) earnings ON w.id = earnings.workerId
@@ -149,7 +152,7 @@ export class ReportsService {
         GROUP BY workerId
       ) payments ON w.id = payments.workerId
       WHERE w.is_active = 1
-      HAVING balance_due != 0
+      HAVING balance_due > 0
       ORDER BY balance_due DESC
     `;
 
@@ -174,7 +177,7 @@ export class ReportsService {
         ta.assigned_at,
         tor.delivery_date
       FROM task_assignment ta
-      INNER JOIN order_item oi ON ta.order_itemId = oi.id
+      INNER JOIN order_item oi ON ta.orderItemId = oi.id
       INNER JOIN tailor_order tor ON oi.orderId = tor.id
       INNER JOIN tailor_customer tc ON tor.customerId = tc.id
       INNER JOIN worker w ON ta.workerId = w.id
@@ -355,7 +358,7 @@ export class ReportsService {
           oi.orderId,
           SUM(ta.rate * oi.quantity) as total_cost
         FROM task_assignment ta
-        INNER JOIN order_item oi ON ta.order_itemId = oi.id
+        INNER JOIN order_item oi ON ta.orderItemId = oi.id
         WHERE ta.status = 'COMPLETED'
         GROUP BY oi.orderId
       ) worker_costs ON tor.id = worker_costs.orderId
@@ -384,13 +387,13 @@ export class ReportsService {
       FROM order_item oi
       LEFT JOIN (
         SELECT 
-          ta.order_itemId,
-          SUM(ta.rate * oi2.quantity) as total_cost
+          ta.orderItemId,
+          SUM(ta.rate * oi2.quantity) as total_task_cost
         FROM task_assignment ta
-        INNER JOIN order_item oi2 ON ta.order_itemId = oi2.id
+        INNER JOIN order_item oi2 ON ta.orderItemId = oi2.id
         WHERE ta.status = 'COMPLETED'
-        GROUP BY ta.order_itemId
-      ) task_costs ON oi.id = task_costs.order_itemId
+        GROUP BY ta.orderItemId
+      ) task_costs ON oi.id = task_costs.orderItemId
       WHERE oi.orderId = ${orderId}
     `;
 

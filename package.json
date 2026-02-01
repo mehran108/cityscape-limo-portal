@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
+    "start": "node index.js",
     "backend": "nx serve backend",
     "frontend": "nx serve frontend --ssl",
     "build:frontend": "nx build frontend",

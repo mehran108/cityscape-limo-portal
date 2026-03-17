@@ -34,25 +34,25 @@ export class TailorApiService {
       .pipe(catchError(this.handleError));
   }
 
-  getTailorCustomer(id: number): Observable<any> {
+  getTailorCustomer(id: string): Observable<any> {
     return this.http
       .get(`${this.BASE_URL}/tailor-customers/${id}`)
       .pipe(catchError(this.handleError));
   }
 
-  getCustomerHistory(id: number): Observable<any> {
+  getCustomerHistory(id: string): Observable<any> {
     return this.http
       .get(`${this.BASE_URL}/tailor-customers/${id}/history`)
       .pipe(catchError(this.handleError));
   }
 
-  updateTailorCustomer(id: number, customerData: any): Observable<any> {
+  updateTailorCustomer(id: string, customerData: any): Observable<any> {
     return this.http
       .put(`${this.BASE_URL}/tailor-customers/${id}`, customerData)
       .pipe(catchError(this.handleError));
   }
 
-  deleteTailorCustomer(id: number): Observable<any> {
+  deleteTailorCustomer(id: string): Observable<any> {
     return this.http
       .delete(`${this.BASE_URL}/tailor-customers/${id}`)
       .pipe(catchError(this.handleError));
@@ -73,31 +73,31 @@ export class TailorApiService {
       .pipe(catchError(this.handleError));
   }
 
-  getMeasurement(id: number): Observable<any> {
+  getMeasurement(id: string): Observable<any> {
     return this.http
       .get(`${this.BASE_URL}/measurements/${id}`)
       .pipe(catchError(this.handleError));
   }
 
-  getCustomerMeasurements(customerId: number): Observable<any> {
+  getCustomerMeasurements(customerId: string): Observable<any> {
     return this.http
       .get(`${this.BASE_URL}/measurements/customer/${customerId}`)
       .pipe(catchError(this.handleError));
   }
 
-  getCustomerMeasurementsByGarment(customerId: number, garmentType: string): Observable<any> {
+  getCustomerMeasurementsByGarment(customerId: string, garmentType: string): Observable<any> {
     return this.http
       .get(`${this.BASE_URL}/measurements/customer/${customerId}/garment/${garmentType}`)
       .pipe(catchError(this.handleError));
   }
 
-  updateMeasurement(id: number, measurementData: any): Observable<any> {
+  updateMeasurement(id: string, measurementData: any): Observable<any> {
     return this.http
       .put(`${this.BASE_URL}/measurements/${id}`, measurementData)
       .pipe(catchError(this.handleError));
   }
 
-  deleteMeasurement(id: number): Observable<any> {
+  deleteMeasurement(id: string): Observable<any> {
     return this.http
       .delete(`${this.BASE_URL}/measurements/${id}`)
       .pipe(catchError(this.handleError));
@@ -120,37 +120,37 @@ export class TailorApiService {
       .pipe(catchError(this.handleError));
   }
 
-  getWorker(id: number): Observable<any> {
+  getWorker(id: string): Observable<any> {
     return this.http
       .get(`${this.BASE_URL}/workers/${id}`)
       .pipe(catchError(this.handleError));
   }
 
-  getWorkerEarnings(id: number): Observable<any> {
+  getWorkerEarnings(id: string): Observable<any> {
     return this.http
       .get(`${this.BASE_URL}/workers/${id}/earnings`)
       .pipe(catchError(this.handleError));
   }
 
-  updateWorker(id: number, workerData: any): Observable<any> {
+  updateWorker(id: string, workerData: any): Observable<any> {
     return this.http
       .put(`${this.BASE_URL}/workers/${id}`, workerData)
       .pipe(catchError(this.handleError));
   }
 
-  deactivateWorker(id: number): Observable<any> {
+  deactivateWorker(id: string): Observable<any> {
     return this.http
       .patch(`${this.BASE_URL}/workers/${id}/deactivate`, {})
       .pipe(catchError(this.handleError));
   }
 
-  activateWorker(id: number): Observable<any> {
+  activateWorker(id: string): Observable<any> {
     return this.http
       .patch(`${this.BASE_URL}/workers/${id}/activate`, {})
       .pipe(catchError(this.handleError));
   }
 
-  deleteWorker(id: number): Observable<any> {
+  deleteWorker(id: string): Observable<any> {
     return this.http
       .delete(`${this.BASE_URL}/workers/${id}`)
       .pipe(catchError(this.handleError));
@@ -171,15 +171,15 @@ export class TailorApiService {
       .pipe(catchError(this.handleError));
   }
 
-  getWorkerRatesByWorker(workerId: number): Observable<any> {
+  getWorkerRatesByWorker(workerId: string): Observable<any> {
     return this.http
       .get(`${this.BASE_URL}/worker-rates/worker/${workerId}`)
       .pipe(catchError(this.handleError));
   }
 
-  findWorkerRate(workerId: number, garmentType: string, taskType: string): Observable<any> {
+  findWorkerRate(workerId: string, garmentType: string, taskType: string): Observable<any> {
     let params = new HttpParams()
-      .set('workerId', workerId.toString())
+      .set('workerId', workerId)
       .set('garmentType', garmentType)
       .set('taskType', taskType);
     return this.http
@@ -187,13 +187,13 @@ export class TailorApiService {
       .pipe(catchError(this.handleError));
   }
 
-  updateWorkerRate(id: number, rateData: any): Observable<any> {
+  updateWorkerRate(id: string, rateData: any): Observable<any> {
     return this.http
       .put(`${this.BASE_URL}/worker-rates/${id}`, rateData)
       .pipe(catchError(this.handleError));
   }
 
-  deleteWorkerRate(id: number): Observable<any> {
+  deleteWorkerRate(id: string): Observable<any> {
     return this.http
       .delete(`${this.BASE_URL}/worker-rates/${id}`)
       .pipe(catchError(this.handleError));
@@ -220,13 +220,13 @@ export class TailorApiService {
       .pipe(catchError(this.handleError));
   }
 
-  updateTaskType(id: number, taskTypeData: any): Observable<any> {
+  updateTaskType(id: string, taskTypeData: any): Observable<any> {
     return this.http
       .put(`${this.BASE_URL}/task-types/${id}`, taskTypeData)
       .pipe(catchError(this.handleError));
   }
 
-  deleteTaskType(id: number): Observable<any> {
+  deleteTaskType(id: string): Observable<any> {
     return this.http
       .delete(`${this.BASE_URL}/task-types/${id}`)
       .pipe(catchError(this.handleError));
@@ -247,13 +247,13 @@ export class TailorApiService {
       .pipe(catchError(this.handleError));
   }
 
-  getTailorOrder(id: number): Observable<any> {
+  getTailorOrder(id: string): Observable<any> {
     return this.http
       .get(`${this.BASE_URL}/tailor-orders/${id}`)
       .pipe(catchError(this.handleError));
   }
 
-  getTailorOrderSummary(id: number): Observable<any> {
+  getTailorOrderSummary(id: string): Observable<any> {
     return this.http
       .get(`${this.BASE_URL}/tailor-orders/${id}/summary`)
       .pipe(catchError(this.handleError));
@@ -265,7 +265,7 @@ export class TailorApiService {
       .pipe(catchError(this.handleError));
   }
 
-  getOrdersByCustomer(customerId: number): Observable<any> {
+  getOrdersByCustomer(customerId: string): Observable<any> {
     return this.http
       .get(`${this.BASE_URL}/tailor-orders/customer/${customerId}`)
       .pipe(catchError(this.handleError));
@@ -292,19 +292,19 @@ export class TailorApiService {
       .pipe(catchError(this.handleError));
   }
 
-  updateTailorOrder(id: number, orderData: any): Observable<any> {
+  updateTailorOrder(id: string, orderData: any): Observable<any> {
     return this.http
       .put(`${this.BASE_URL}/tailor-orders/${id}`, orderData)
       .pipe(catchError(this.handleError));
   }
 
-  updateOrderStatus(id: number, status: string): Observable<any> {
+  updateOrderStatus(id: string, status: string): Observable<any> {
     return this.http
       .patch(`${this.BASE_URL}/tailor-orders/${id}/status`, { status })
       .pipe(catchError(this.handleError));
   }
 
-  deleteTailorOrder(id: number): Observable<any> {
+  deleteTailorOrder(id: string): Observable<any> {
     return this.http
       .delete(`${this.BASE_URL}/tailor-orders/${id}`)
       .pipe(catchError(this.handleError));
@@ -325,19 +325,19 @@ export class TailorApiService {
       .pipe(catchError(this.handleError));
   }
 
-  getOrderItemsByOrder(orderId: number): Observable<any> {
+  getOrderItemsByOrder(orderId: string): Observable<any> {
     return this.http
       .get(`${this.BASE_URL}/order-items/order/${orderId}`)
       .pipe(catchError(this.handleError));
   }
 
-  updateOrderItem(id: number, itemData: any): Observable<any> {
+  updateOrderItem(id: string, itemData: any): Observable<any> {
     return this.http
       .put(`${this.BASE_URL}/order-items/${id}`, itemData)
       .pipe(catchError(this.handleError));
   }
 
-  deleteOrderItem(id: number): Observable<any> {
+  deleteOrderItem(id: string): Observable<any> {
     return this.http
       .delete(`${this.BASE_URL}/order-items/${id}`)
       .pipe(catchError(this.handleError));
@@ -358,19 +358,19 @@ export class TailorApiService {
       .pipe(catchError(this.handleError));
   }
 
-  getTaskAssignmentsByWorker(workerId: number): Observable<any> {
+  getTaskAssignmentsByWorker(workerId: string): Observable<any> {
     return this.http
       .get(`${this.BASE_URL}/task-assignments/worker/${workerId}`)
       .pipe(catchError(this.handleError));
   }
 
-  getWorkerPendingTasks(workerId: number): Observable<any> {
+  getWorkerPendingTasks(workerId: string): Observable<any> {
     return this.http
       .get(`${this.BASE_URL}/task-assignments/worker/${workerId}/pending`)
       .pipe(catchError(this.handleError));
   }
 
-  getTaskAssignmentsByOrderItem(orderItemId: number): Observable<any> {
+  getTaskAssignmentsByOrderItem(orderItemId: string): Observable<any> {
     return this.http
       .get(`${this.BASE_URL}/task-assignments/order-item/${orderItemId}`)
       .pipe(catchError(this.handleError));
@@ -382,31 +382,31 @@ export class TailorApiService {
       .pipe(catchError(this.handleError));
   }
 
-  updateTaskAssignment(id: number, assignmentData: any): Observable<any> {
+  updateTaskAssignment(id: string, assignmentData: any): Observable<any> {
     return this.http
       .put(`${this.BASE_URL}/task-assignments/${id}`, assignmentData)
       .pipe(catchError(this.handleError));
   }
 
-  updateTaskStatus(id: number, status: string): Observable<any> {
+  updateTaskStatus(id: string, status: string): Observable<any> {
     return this.http
       .patch(`${this.BASE_URL}/task-assignments/${id}/status`, { status })
       .pipe(catchError(this.handleError));
   }
 
-  markTaskCompleted(id: number): Observable<any> {
+  markTaskCompleted(id: string): Observable<any> {
     return this.http
       .patch(`${this.BASE_URL}/task-assignments/${id}/complete`, {})
       .pipe(catchError(this.handleError));
   }
 
-  markTaskInProgress(id: number): Observable<any> {
+  markTaskInProgress(id: string): Observable<any> {
     return this.http
       .patch(`${this.BASE_URL}/task-assignments/${id}/in-progress`, {})
       .pipe(catchError(this.handleError));
   }
 
-  deleteTaskAssignment(id: number): Observable<any> {
+  deleteTaskAssignment(id: string): Observable<any> {
     return this.http
       .delete(`${this.BASE_URL}/task-assignments/${id}`)
       .pipe(catchError(this.handleError));
@@ -427,13 +427,13 @@ export class TailorApiService {
       .pipe(catchError(this.handleError));
   }
 
-  getWorkerPaymentsByWorker(workerId: number): Observable<any> {
+  getWorkerPaymentsByWorker(workerId: string): Observable<any> {
     return this.http
       .get(`${this.BASE_URL}/worker-payments/worker/${workerId}`)
       .pipe(catchError(this.handleError));
   }
 
-  getTotalPaidToWorker(workerId: number): Observable<any> {
+  getTotalPaidToWorker(workerId: string): Observable<any> {
     return this.http
       .get(`${this.BASE_URL}/worker-payments/worker/${workerId}/total`)
       .pipe(catchError(this.handleError));
@@ -448,13 +448,13 @@ export class TailorApiService {
       .pipe(catchError(this.handleError));
   }
 
-  updateWorkerPayment(id: number, paymentData: any): Observable<any> {
+  updateWorkerPayment(id: string, paymentData: any): Observable<any> {
     return this.http
       .put(`${this.BASE_URL}/worker-payments/${id}`, paymentData)
       .pipe(catchError(this.handleError));
   }
 
-  deleteWorkerPayment(id: number): Observable<any> {
+  deleteWorkerPayment(id: string): Observable<any> {
     return this.http
       .delete(`${this.BASE_URL}/worker-payments/${id}`)
       .pipe(catchError(this.handleError));
@@ -475,13 +475,13 @@ export class TailorApiService {
       .pipe(catchError(this.handleError));
   }
 
-  getCustomerPaymentsByOrder(orderId: number): Observable<any> {
+  getCustomerPaymentsByOrder(orderId: string): Observable<any> {
     return this.http
       .get(`${this.BASE_URL}/customer-payments/order/${orderId}`)
       .pipe(catchError(this.handleError));
   }
 
-  getTotalPaidForOrder(orderId: number): Observable<any> {
+  getTotalPaidForOrder(orderId: string): Observable<any> {
     return this.http
       .get(`${this.BASE_URL}/customer-payments/order/${orderId}/total`)
       .pipe(catchError(this.handleError));
@@ -496,13 +496,13 @@ export class TailorApiService {
       .pipe(catchError(this.handleError));
   }
 
-  updateCustomerPayment(id: number, paymentData: any): Observable<any> {
+  updateCustomerPayment(id: string, paymentData: any): Observable<any> {
     return this.http
       .put(`${this.BASE_URL}/customer-payments/${id}`, paymentData)
       .pipe(catchError(this.handleError));
   }
 
-  deleteCustomerPayment(id: number): Observable<any> {
+  deleteCustomerPayment(id: string): Observable<any> {
     return this.http
       .delete(`${this.BASE_URL}/customer-payments/${id}`)
       .pipe(catchError(this.handleError));
@@ -559,13 +559,13 @@ export class TailorApiService {
       .pipe(catchError(this.handleError));
   }
 
-  updateExpense(id: number, expenseData: any): Observable<any> {
+  updateExpense(id: string, expenseData: any): Observable<any> {
     return this.http
       .put(`${this.BASE_URL}/expenses/${id}`, expenseData)
       .pipe(catchError(this.handleError));
   }
 
-  deleteExpense(id: number): Observable<any> {
+  deleteExpense(id: string): Observable<any> {
     return this.http
       .delete(`${this.BASE_URL}/expenses/${id}`)
       .pipe(catchError(this.handleError));

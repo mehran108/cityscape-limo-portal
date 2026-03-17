@@ -34,7 +34,7 @@ import { TailorApiService } from 'apps/frontend/src/services/tailor-api.service'
 })
 export class CustomerPaymentComponent implements OnInit {
   paymentForm!: FormGroup;
-  orderId: number | null = null;
+  orderId: string | null = null;
   order: any = null;
   loading = false;
 
@@ -61,7 +61,7 @@ export class CustomerPaymentComponent implements OnInit {
     
     this.route.queryParams.subscribe(params => {
       if (params['orderId']) {
-        this.orderId = +params['orderId'];
+        this.orderId = params['orderId'];
         this.loadOrder();
       }
     });

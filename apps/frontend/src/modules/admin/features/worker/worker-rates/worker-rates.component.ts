@@ -33,13 +33,13 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
   styleUrl: './worker-rates.component.css'
 })
 export class WorkerRatesComponent implements OnInit {
-  workerId!: number;
+  workerId!: string;
   worker: any = null;
   rates: any[] = [];
   loading = false;
   showDialog = false;
   rateForm!: FormGroup;
-  editingRateId: number | null = null;
+  editingRateId: string | null = null;
 
   garmentTypes = [
     { label: 'Shirt', value: 'SHIRT' },
@@ -73,7 +73,7 @@ export class WorkerRatesComponent implements OnInit {
     
     this.route.queryParams.subscribe(params => {
       if (params['workerId']) {
-        this.workerId = +params['workerId'];
+        this.workerId = params['workerId'];
         this.loadWorker();
         this.loadRates();
       }

@@ -26,7 +26,7 @@ import { MessageService } from 'primeng/api';
 })
 export class OrderStatusUpdateComponent implements OnInit {
   statusForm!: FormGroup;
-  orderId!: number;
+  orderId!: string;
   order: any = null;
   loading = false;
 
@@ -52,7 +52,7 @@ export class OrderStatusUpdateComponent implements OnInit {
     
     this.route.queryParams.subscribe(params => {
       if (params['id']) {
-        this.orderId = +params['id'];
+        this.orderId = params['id'];
         this.loadOrder();
       }
     });

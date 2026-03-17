@@ -1,62 +1,53 @@
 import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { FirebaseService } from '../firebase/firebase.service';
 import { TaskType } from './task-type';
 
 @Injectable()
 export class TaskTypeService {
-  constructor(
-    @InjectRepository(TaskType)
-    private readonly taskTypeRepository: Repository<TaskType>
-  ) {}
+  private readonly COLLECTION = 'task_types';
+
+  constructor(private readonly firebase: FirebaseService) {}
+
+  private toEntity(id: string, data: any): TaskType {
+    return { id, ...data } as any;
+  }
 
   async create(taskTypeData: Partial<TaskType>): Promise<TaskType> {
-    // Check for duplicate
-    const existing = await this.taskTypeRepository.findOne({
-      where: { name: taskTypeData.name }
-    });
+    const snap = await this.firebase.collection(this.COLLECTION)
+      .where('name', '==', taskTypeData.name).limit(1).get();
+    if (!snap.empty) throw new ConflictException(`Task type '${taskTypeData.name}' already exists`);
 
-    if (existing) {
-      throw new ConflictException(`Task type '${taskTypeData.name}' already exists`);
-    }
-
-    const taskType = this.taskTypeRepository.create(taskTypeData);
-    return await this.taskTypeRepository.save(taskType);
+    const ref = await this.firebase.collection(this.COLLECTION).add(taskTypeData);
+    return this.toEntity(ref.id, taskTypeData);
   }
 
   async findAll(): Promise<TaskType[]> {
-    return await this.taskTypeRepository.find({
-      order: { garment_type: 'ASC', name: 'ASC' }
-    });
+    const snap = await this.firebase.collection(this.COLLECTION)
+      .orderBy('garment_type').get();
+    return snap.docs.map(d => this.toEntity(d.id, d.data()));
   }
 
-  async findOne(id: number): Promise<TaskType> {
-    const taskType = await this.taskTypeRepository.findOne({
-      where: { id }
-    });
-    
-    if (!taskType) {
-      throw new NotFoundException(`Task type with ID ${id} not found`);
-    }
-    
-    return taskType;
+  async findOne(id: string): Promise<TaskType> {
+    const doc = await this.firebase.collection(this.COLLECTION).doc(id).get();
+    if (!doc.exists) throw new NotFoundException(`Task type with ID ${id} not found`);
+    return this.toEntity(doc.id, doc.data());
   }
 
   async findByGarmentType(garmentType: string): Promise<TaskType[]> {
-    return await this.taskTypeRepository.find({
-      where: { garment_type: garmentType },
-      order: { name: 'ASC' }
-    });
+    const snap = await this.firebase.collection(this.COLLECTION)
+      .where('garment_type', '==', garmentType).orderBy('name').get();
+    return snap.docs.map(d => this.toEntity(d.id, d.data()));
   }
 
-  async update(id: number, taskTypeData: Partial<TaskType>): Promise<TaskType> {
-    const taskType = await this.findOne(id);
-    Object.assign(taskType, taskTypeData);
-    return await this.taskTypeRepository.save(taskType);
+  async update(id: string, taskTypeData: Partial<TaskType>): Promise<TaskType> {
+    await this.findOne(id);
+    const { id: _id, ...payload } = taskTypeData as any;
+    await this.firebase.collection(this.COLLECTION).doc(id).update(payload);
+    return this.findOne(id);
   }
 
-  async remove(id: number): Promise<void> {
-    const taskType = await this.findOne(id);
-    await this.taskTypeRepository.remove(taskType);
+  async remove(id: string): Promise<void> {
+    await this.findOne(id);
+    await this.firebase.collection(this.COLLECTION).doc(id).delete();
   }
 }

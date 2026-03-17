@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { forkJoin } from 'rxjs';
 import { CardModule } from 'primeng/card';
 import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
@@ -39,7 +40,7 @@ import { TailorApiService } from 'apps/frontend/src/services/tailor-api.service'
   styleUrl: './order-details.component.css'
 })
 export class OrderDetailsComponent implements OnInit {
-  orderId!: number;
+  orderId!: string;
   order: any = null;
   orderItems: any[] = [];
   taskAssignments: any[] = [];
@@ -88,7 +89,7 @@ export class OrderDetailsComponent implements OnInit {
   ngOnInit() {
     this.route.queryParams.subscribe(params => {
       if (params['id']) {
-        this.orderId = +params['id'];
+        this.orderId = params['id'];
         this.loadOrderDetails();
         this.loadWorkers();
       }
@@ -224,16 +225,19 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   loadWorkers() {
-    this.tailorApi.getWorkers(true).subscribe({
-      next: (workers: any) => {
-        // Filter active workers and include their rates
+    forkJoin([
+      this.tailorApi.getWorkers(true),
+      this.tailorApi.getWorkerRates()
+    ]).subscribe({
+      next: ([workers, allRates]: [any, any]) => {
         this.workerOptions = workers
           .filter((w: any) => w.is_active)
           .map((w: any) => ({
             label: w.name,
             value: {
               ...w,
-              rate: 0 // Default rate, will be updated based on task type
+              rates: allRates.filter((r: any) => r.worker_id === w.id),
+              rate: 0
             }
           }));
       },

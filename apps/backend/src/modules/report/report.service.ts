@@ -1,251 +1,163 @@
 import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Between, In } from 'typeorm';
-import { TailorOrder, OrderStatus } from '../tailor-order/tailor-order';
-import { TaskAssignment, TaskStatus } from '../task-assignment/task-assignment';
-import { WorkerPayment } from '../worker-payment/worker-payment';
-import { CustomerPayment } from '../customer-payment/customer-payment';
-import { Expense } from '../expense/expense';
-import { Worker } from '../worker/worker';
+import { FirebaseService } from '../firebase/firebase.service';
+import { OrderStatus } from '../tailor-order/tailor-order';
+import { TaskStatus } from '../task-assignment/task-assignment';
 
 @Injectable()
 export class ReportService {
-  constructor(
-    @InjectRepository(TailorOrder)
-    private readonly orderRepository: Repository<TailorOrder>,
-    @InjectRepository(TaskAssignment)
-    private readonly assignmentRepository: Repository<TaskAssignment>,
-    @InjectRepository(WorkerPayment)
-    private readonly workerPaymentRepository: Repository<WorkerPayment>,
-    @InjectRepository(CustomerPayment)
-    private readonly customerPaymentRepository: Repository<CustomerPayment>,
-    @InjectRepository(Expense)
-    private readonly expenseRepository: Repository<Expense>,
-    @InjectRepository(Worker)
-    private readonly workerRepository: Repository<Worker>
-  ) {}
+  constructor(private readonly firebase: FirebaseService) {}
 
   async getWorkerEarningsReport(startDate: Date, endDate: Date): Promise<any[]> {
-    const workers = await this.workerRepository.find({
-      relations: ['assignments', 'payments']
-    });
+    const workersSnap = await this.firebase.collection('workers').where('is_active', '==', true).get();
+    const workers = workersSnap.docs.map(d => ({ id: d.id, ...d.data() })) as any[];
 
-    const report = await Promise.all(
-      workers.map(async (worker) => {
-        // Get completed tasks in date range
-        const completedTasks = await this.assignmentRepository.find({
-          where: {
-            worker: { id: worker.id },
-            status: TaskStatus.COMPLETED,
-            completed_at: Between(startDate, endDate)
-          }
-        });
+    const report = await Promise.all(workers.map(async (worker) => {
+      const assignSnap = await this.firebase.collection('task_assignments')
+        .where('worker_id', '==', worker.id)
+        .where('status', '==', TaskStatus.COMPLETED)
+        .where('completed_at', '>=', startDate)
+        .where('completed_at', '<=', endDate).get();
+      const completedTasks = assignSnap.docs.map(d => d.data());
+      const totalEarned = completedTasks.reduce((sum, t: any) => sum + Number(t.rate), 0);
 
-        const totalEarned = completedTasks.reduce(
-          (sum, task) => sum + Number(task.rate),
-          0
-        );
+      const paySnap = await this.firebase.collection('worker_payments')
+        .where('worker_id', '==', worker.id)
+        .where('payment_date', '>=', startDate)
+        .where('payment_date', '<=', endDate).get();
+      const totalPaid = paySnap.docs.reduce((sum, d) => sum + Number(d.data().amount), 0);
 
-        // Get payments in date range
-        const payments = await this.workerPaymentRepository.find({
-          where: {
-            worker: { id: worker.id },
-            payment_date: Between(startDate, endDate)
-          }
-        });
-
-        const totalPaid = payments.reduce(
-          (sum, payment) => sum + Number(payment.amount),
-          0
-        );
-
-        return {
-          workerId: worker.id,
-          workerName: worker.name,
-          tasksCompleted: completedTasks.length,
-          totalEarned,
-          totalPaid,
-          pending: totalEarned - totalPaid
-        };
-      })
-    );
+      return { workerId: worker.id, workerName: worker.name,
+        tasksCompleted: completedTasks.length, totalEarned, totalPaid, pending: totalEarned - totalPaid };
+    }));
 
     return report.filter(r => r.tasksCompleted > 0 || r.totalPaid > 0);
   }
 
   async getOrderProfitReport(startDate: Date, endDate: Date): Promise<any[]> {
-    const orders = await this.orderRepository.find({
-      where: {
-        created_at: Between(startDate, endDate)
-      },
-      relations: ['customer', 'items', 'items.task_assignments', 'payments']
-    });
+    const ordersSnap = await this.firebase.collection('tailor_orders')
+      .where('created_at', '>=', startDate).where('created_at', '<=', endDate).get();
 
-    return orders.map(order => {
-      // Calculate total labor cost
-      const laborCost = order.items.reduce((sum, item) => {
-        const taskCost = item.task_assignments
-          .filter(t => t.status === TaskStatus.COMPLETED)
-          .reduce((tSum, task) => tSum + Number(task.rate), 0);
-        return sum + taskCost;
-      }, 0);
+    return Promise.all(ordersSnap.docs.map(async (d) => {
+      const order = { id: d.id, ...d.data() } as any;
 
-      // Calculate total payments received
-      const totalReceived = order.payments.reduce(
-        (sum, payment) => sum + Number(payment.amount),
-        0
-      );
+      const custDoc = order.customer_id
+        ? await this.firebase.collection('tailor_customers').doc(order.customer_id).get() : null;
+      const customer = custDoc?.exists ? custDoc.data() : { name: 'Unknown' };
+
+      const itemsSnap = await this.firebase.collection('order_items')
+        .where('order_id', '==', order.id).get();
+      const items = itemsSnap.docs.map(i => ({ id: i.id, ...i.data() })) as any[];
+
+      const allTaskIds = items.map(i => i.id);
+      let laborCost = 0;
+      for (const itemId of allTaskIds) {
+        const taskSnap = await this.firebase.collection('task_assignments')
+          .where('order_item_id', '==', itemId)
+          .where('status', '==', TaskStatus.COMPLETED).get();
+        laborCost += taskSnap.docs.reduce((sum, t) => sum + Number(t.data().rate), 0);
+      }
+
+      const paySnap = await this.firebase.collection('customer_payments')
+        .where('order_id', '==', order.id).get();
+      const totalReceived = paySnap.docs.reduce((sum, p) => sum + Number(p.data().amount), 0);
 
       const profit = Number(order.total_price) - laborCost;
       const balance = Number(order.total_price) - totalReceived;
 
-      return {
-        orderId: order.id,
-        orderNumber: order.order_number,
-        customerName: order.customer.name,
-        orderDate: order.created_at,
-        deliveryDate: order.delivery_date,
-        totalPrice: Number(order.total_price),
-        laborCost,
-        profit,
+      return { orderId: order.id, orderNumber: order.order_number, customerName: (customer as any).name,
+        orderDate: order.created_at?.toDate?.() ?? order.created_at,
+        deliveryDate: order.delivery_date?.toDate?.() ?? order.delivery_date,
+        totalPrice: Number(order.total_price), laborCost, profit,
         profitMargin: order.total_price > 0 ? (profit / Number(order.total_price)) * 100 : 0,
-        totalReceived,
-        balance,
-        status: order.status
-      };
-    });
+        totalReceived, balance, status: order.status };
+    }));
   }
 
   async getRevenueReport(startDate: Date, endDate: Date): Promise<any> {
-    // Customer payments (revenue)
-    const customerPayments = await this.customerPaymentRepository.find({
-      where: {
-        payment_date: Between(startDate, endDate)
-      }
-    });
+    const cpSnap = await this.firebase.collection('customer_payments')
+      .where('payment_date', '>=', startDate).where('payment_date', '<=', endDate).get();
+    const totalRevenue = cpSnap.docs.reduce((sum, d) => sum + Number(d.data().amount), 0);
 
-    const totalRevenue = customerPayments.reduce(
-      (sum, payment) => sum + Number(payment.amount),
-      0
-    );
+    const wpSnap = await this.firebase.collection('worker_payments')
+      .where('payment_date', '>=', startDate).where('payment_date', '<=', endDate).get();
+    const totalLaborCost = wpSnap.docs.reduce((sum, d) => sum + Number(d.data().amount), 0);
 
-    // Worker payments (labor expense)
-    const workerPayments = await this.workerPaymentRepository.find({
-      where: {
-        payment_date: Between(startDate, endDate)
-      }
-    });
-
-    const totalLaborCost = workerPayments.reduce(
-      (sum, payment) => sum + Number(payment.amount),
-      0
-    );
-
-    // Other expenses
-    const expenses = await this.expenseRepository.find({
-      where: {
-        expense_date: Between(startDate, endDate)
-      }
-    });
-
-    const totalExpenses = expenses.reduce(
-      (sum, expense) => sum + Number(expense.amount),
-      0
-    );
+    const expSnap = await this.firebase.collection('expenses')
+      .where('expense_date', '>=', startDate).where('expense_date', '<=', endDate).get();
+    const totalExpenses = expSnap.docs.reduce((sum, d) => sum + Number(d.data().amount), 0);
 
     const netProfit = totalRevenue - totalLaborCost - totalExpenses;
-
-    return {
-      startDate,
-      endDate,
-      totalRevenue,
-      totalLaborCost,
-      totalExpenses,
-      totalCosts: totalLaborCost + totalExpenses,
-      netProfit,
-      profitMargin: totalRevenue > 0 ? (netProfit / totalRevenue) * 100 : 0
-    };
+    return { startDate, endDate, totalRevenue, totalLaborCost, totalExpenses,
+      totalCosts: totalLaborCost + totalExpenses, netProfit,
+      profitMargin: totalRevenue > 0 ? (netProfit / totalRevenue) * 100 : 0 };
   }
 
   async getPendingOrdersReport(): Promise<any[]> {
-    const orders = await this.orderRepository.find({
-      where: {
-        status: In([OrderStatus.BOOKED, OrderStatus.CUTTING, OrderStatus.STITCHING, OrderStatus.FINISHING, OrderStatus.READY])
-      },
-      relations: ['customer', 'items', 'items.task_assignments', 'payments'],
-      order: { delivery_date: 'ASC' }
+    const pendingStatuses = [OrderStatus.BOOKED, OrderStatus.CUTTING, OrderStatus.STITCHING,
+      OrderStatus.FINISHING, OrderStatus.READY];
+    const snaps = await Promise.all(
+      pendingStatuses.map(s => this.firebase.collection('tailor_orders').where('status', '==', s).get()));
+    const orderDocs = snaps.flatMap(snap => snap.docs.map(d => ({ id: d.id, ...d.data() }))) as any[];
+    orderDocs.sort((a, b) => {
+      const aDate = a.delivery_date?.toDate?.() ?? new Date(a.delivery_date);
+      const bDate = b.delivery_date?.toDate?.() ?? new Date(b.delivery_date);
+      return aDate.getTime() - bDate.getTime();
     });
 
-    return orders.map(order => {
-      const totalPaid = order.payments.reduce(
-        (sum, payment) => sum + Number(payment.amount),
-        0
-      );
+    return Promise.all(orderDocs.map(async (order) => {
+      const custDoc = order.customer_id
+        ? await this.firebase.collection('tailor_customers').doc(order.customer_id).get() : null;
+      const customer = custDoc?.exists ? custDoc.data() : { name: 'Unknown', phone: '' };
 
-      const completedTasks = order.items.reduce((sum, item) => {
-        return sum + item.task_assignments.filter(t => t.status === TaskStatus.COMPLETED).length;
-      }, 0);
+      const paySnap = await this.firebase.collection('customer_payments')
+        .where('order_id', '==', order.id).get();
+      const totalPaid = paySnap.docs.reduce((sum, p) => sum + Number(p.data().amount), 0);
 
-      const totalTasks = order.items.reduce((sum, item) => {
-        return sum + item.task_assignments.length;
-      }, 0);
+      const itemsSnap = await this.firebase.collection('order_items')
+        .where('order_id', '==', order.id).get();
+      const itemIds = itemsSnap.docs.map(i => i.id);
+      let completedTasks = 0, totalTasks = 0;
+      for (const itemId of itemIds) {
+        const taskSnap = await this.firebase.collection('task_assignments')
+          .where('order_item_id', '==', itemId).get();
+        totalTasks += taskSnap.size;
+        completedTasks += taskSnap.docs.filter(t => t.data().status === TaskStatus.COMPLETED).length;
+      }
 
-      const daysUntilDelivery = Math.ceil(
-        (new Date(order.delivery_date).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)
-      );
+      const deliveryDate = order.delivery_date?.toDate?.() ?? new Date(order.delivery_date);
+      const daysUntilDelivery = Math.ceil((deliveryDate.getTime() - Date.now()) / 86400000);
 
-      return {
-        orderId: order.id,
-        orderNumber: order.order_number,
-        customerName: order.customer.name,
-        customerPhone: order.customer.phone,
-        deliveryDate: order.delivery_date,
-        daysUntilDelivery,
-        status: order.status,
-        totalPrice: Number(order.total_price),
-        totalPaid,
-        balance: Number(order.total_price) - totalPaid,
-        completedTasks,
-        totalTasks,
-        progress: totalTasks > 0 ? (completedTasks / totalTasks) * 100 : 0
-      };
-    });
+      return { orderId: order.id, orderNumber: order.order_number,
+        customerName: (customer as any).name, customerPhone: (customer as any).phone,
+        deliveryDate, daysUntilDelivery, status: order.status,
+        totalPrice: Number(order.total_price), totalPaid,
+        balance: Number(order.total_price) - totalPaid, completedTasks, totalTasks,
+        progress: totalTasks > 0 ? (completedTasks / totalTasks) * 100 : 0 };
+    }));
   }
 
   async getDashboardSummary(): Promise<any> {
     const today = new Date();
     const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
-    const endOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+    const endOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0, 23, 59, 59);
 
-    // Current month revenue
     const monthRevenue = await this.getRevenueReport(startOfMonth, endOfMonth);
 
-    // Pending orders count
-    const pendingOrders = await this.orderRepository.count({
-      where: {
-        status: In([OrderStatus.BOOKED, OrderStatus.CUTTING, OrderStatus.STITCHING, OrderStatus.FINISHING, OrderStatus.READY])
-      }
-    });
+    const pendingStatuses = [OrderStatus.BOOKED, OrderStatus.CUTTING, OrderStatus.STITCHING,
+      OrderStatus.FINISHING, OrderStatus.READY];
+    const pendingSnaps = await Promise.all(
+      pendingStatuses.map(s => this.firebase.collection('tailor_orders').where('status', '==', s).get()));
+    const pendingOrders = pendingSnaps.reduce((sum, snap) => sum + snap.size, 0);
 
-    // Active workers
-    const activeWorkers = await this.workerRepository.count({
-      where: { is_active: true }
-    });
+    const workersSnap = await this.firebase.collection('workers').where('is_active', '==', true).get();
+    const activeWorkers = workersSnap.size;
 
-    // Orders this month
-    const ordersThisMonth = await this.orderRepository.count({
-      where: {
-        created_at: Between(startOfMonth, endOfMonth)
-      }
-    });
+    const ordersSnap = await this.firebase.collection('tailor_orders')
+      .where('created_at', '>=', startOfMonth).where('created_at', '<=', endOfMonth).get();
+    const ordersThisMonth = ordersSnap.size;
 
-    return {
-      monthRevenue: monthRevenue.totalRevenue,
-      monthProfit: monthRevenue.netProfit,
-      pendingOrders,
-      activeWorkers,
-      ordersThisMonth,
-      month: today.toLocaleString('default', { month: 'long', year: 'numeric' })
-    };
+    return { monthRevenue: monthRevenue.totalRevenue, monthProfit: monthRevenue.netProfit,
+      pendingOrders, activeWorkers, ordersThisMonth,
+      month: today.toLocaleString('default', { month: 'long', year: 'numeric' }) };
   }
 }

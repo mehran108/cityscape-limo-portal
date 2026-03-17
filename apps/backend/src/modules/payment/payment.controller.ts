@@ -3,7 +3,7 @@ import { PaymentService } from './payment.service';
 interface PaymentModel {
     amount: number;
     customerEmail: string;
-    bookingId: number
+    bookingId: string
 }
 @Controller('payments')
 export class PaymentController {
@@ -17,7 +17,9 @@ export class PaymentController {
   }
     // ✅ Confirm Payment After Redirect
     @Get('/verify-payment')
-    async verifyPayment(@Query('session_id') sessionId: string, @Query('booking_id') bookingId: number) {
+    async verifyPayment(@Query('session_id') sessionId: string, @Query('booking_id') bookingId: string) {
       return this.paymentService.verifyPayment(sessionId, bookingId);
     }
 }
+
+

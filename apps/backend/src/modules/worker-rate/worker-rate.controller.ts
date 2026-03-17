@@ -17,13 +17,13 @@ export class WorkerRateController {
   }
 
   @Get('worker/:workerId')
-  findByWorker(@Param('workerId') workerId: number): Promise<WorkerRate[]> {
+  findByWorker(@Param('workerId') workerId: string): Promise<WorkerRate[]> {
     return this.rateService.findByWorker(workerId);
   }
 
   @Get('find')
   findRate(
-    @Query('workerId') workerId: number,
+    @Query('workerId') workerId: string,
     @Query('garmentType') garmentType: string,
     @Query('taskType') taskType: string
   ): Promise<WorkerRate | null> {
@@ -31,20 +31,22 @@ export class WorkerRateController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: number): Promise<WorkerRate> {
+  findOne(@Param('id') id: string): Promise<WorkerRate> {
     return this.rateService.findOne(id);
   }
 
   @Put(':id')
   update(
-    @Param('id') id: number,
+    @Param('id') id: string,
     @Body() rateData: Partial<WorkerRate>
   ): Promise<WorkerRate> {
     return this.rateService.update(id, rateData);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: number): Promise<void> {
+  remove(@Param('id') id: string): Promise<void> {
     return this.rateService.remove(id);
   }
 }
+
+

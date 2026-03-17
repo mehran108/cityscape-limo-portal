@@ -98,7 +98,7 @@ export class WorkerPaymentComponent implements OnInit {
     }
   }
 
-  loadWorkerEarnings(workerId: number) {
+  loadWorkerEarnings(workerId: string) {
     this.loading = true;
     this.tailorApi.getWorkerEarnings(workerId).subscribe({
       next: (data) => {

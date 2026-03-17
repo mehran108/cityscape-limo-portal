@@ -89,7 +89,7 @@ export class TaskBoardComponent implements OnInit {
     this.loading = true;
 
     if (this.selectedWorker) {
-      this.tailorApi.getTaskAssignmentsByWorker(+this.selectedWorker).subscribe({
+      this.tailorApi.getTaskAssignmentsByWorker(this.selectedWorker).subscribe({
         next: (data: any) => {
           this.tasks = this.filterByStatus(data);
           this.loading = false;
@@ -168,7 +168,7 @@ export class TaskBoardComponent implements OnInit {
     });
   }
 
-  viewOrder(orderId: number) {
+  viewOrder(orderId: string) {
     this.router.navigate(['/admin/orders/details'], { queryParams: { id: orderId } });
   }
 

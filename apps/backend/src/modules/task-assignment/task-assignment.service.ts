@@ -1,156 +1,160 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { FirebaseService } from '../firebase/firebase.service';
 import { TaskAssignment, TaskStatus } from './task-assignment';
-import { OrderItem } from '../order-item/order-item';
-import { Worker } from '../worker/worker';
-import { WorkerRate } from '../worker-rate/worker-rate';
 
 @Injectable()
 export class TaskAssignmentService {
-  constructor(
-    @InjectRepository(TaskAssignment)
-    private readonly assignmentRepository: Repository<TaskAssignment>,
-    @InjectRepository(OrderItem)
-    private readonly orderItemRepository: Repository<OrderItem>,
-    @InjectRepository(Worker)
-    private readonly workerRepository: Repository<Worker>,
-    @InjectRepository(WorkerRate)
-    private readonly rateRepository: Repository<WorkerRate>
-  ) {}
+  private readonly COLLECTION = 'task_assignments';
+
+  constructor(private readonly firebase: FirebaseService) {}
+
+  private toEntity(id: string, data: any): TaskAssignment {
+    return { id, ...data,
+      assigned_at: data.assigned_at?.toDate?.() ?? data.assigned_at,
+      completed_at: data.completed_at?.toDate?.() ?? data.completed_at,
+    } as any;
+  }
+
+  private async populateMany(assignments: TaskAssignment[]): Promise<any[]> {
+    if (assignments.length === 0) return [];
+
+    const workerIds = [...new Set(assignments.map((a: any) => a.worker_id).filter(Boolean))];
+    const orderItemIds = [...new Set(assignments.map((a: any) => a.order_item_id).filter(Boolean))];
+
+    const [workerDocs, orderItemDocs] = await Promise.all([
+      Promise.all(workerIds.map(id => this.firebase.collection('workers').doc(id as string).get())),
+      Promise.all(orderItemIds.map(id => this.firebase.collection('order_items').doc(id as string).get())),
+    ]);
+
+    const workerMap: Record<string, any> = {};
+    workerDocs.forEach(d => { if (d.exists) workerMap[d.id] = { id: d.id, ...d.data() }; });
+
+    const orderItemMap: Record<string, any> = {};
+    orderItemDocs.forEach(d => { if (d.exists) orderItemMap[d.id] = { id: d.id, ...d.data() }; });
+
+    const orderIds = [...new Set(Object.values(orderItemMap).map((i: any) => i.order_id).filter(Boolean))];
+    const orderDocs = await Promise.all(
+      orderIds.map(id => this.firebase.collection('tailor_orders').doc(id as string).get())
+    );
+    const orderMap: Record<string, any> = {};
+    orderDocs.forEach(d => { if (d.exists) orderMap[d.id] = { id: d.id, ...d.data() }; });
+
+    return assignments.map((a: any) => {
+      const orderItem = orderItemMap[a.order_item_id] ?? null;
+      return {
+        ...a,
+        worker: workerMap[a.worker_id] ?? null,
+        order_item: orderItem ? { ...orderItem, order: orderMap[orderItem.order_id] ?? null } : null,
+      };
+    });
+  }
 
   async create(assignmentData: Partial<TaskAssignment>): Promise<TaskAssignment> {
     const { order_item, worker, task_type, ...data } = assignmentData as any;
-    
-    const orderItemEntity = await this.orderItemRepository.findOne({
-      where: { id: order_item?.id || order_item }
-    });
+    const orderItemId = order_item?.id ?? order_item;
+    const workerId = worker?.id ?? worker;
 
-    if (!orderItemEntity) {
-      throw new NotFoundException('Order item not found');
-    }
+    const itemDoc = await this.firebase.collection('order_items').doc(orderItemId).get();
+    if (!itemDoc.exists) throw new NotFoundException('Order item not found');
+    const itemData = itemDoc.data() as any;
 
-    const workerEntity = await this.workerRepository.findOne({
-      where: { id: worker?.id || worker }
-    });
+    const workerDoc = await this.firebase.collection('workers').doc(workerId).get();
+    if (!workerDoc.exists) throw new NotFoundException('Worker not found');
+    const workerData = workerDoc.data() as any;
 
-    if (!workerEntity) {
-      throw new NotFoundException('Worker not found');
-    }
+    const rateSnap = await this.firebase.collection('worker_rates')
+      .where('worker_id', '==', workerId)
+      .where('garment_type', '==', itemData.garment_type)
+      .where('task_type', '==', task_type)
+      .limit(1).get();
 
-    // Find the rate for this worker, garment type, and task type
-    const rate = await this.rateRepository.findOne({
-      where: {
-        worker: { id: workerEntity.id },
-        garment_type: orderItemEntity.garment_type,
-        task_type: task_type
-      }
-    });
-
-    if (!rate) {
+    if (rateSnap.empty) {
       throw new BadRequestException(
-        `No rate found for worker ${workerEntity.name} for ${task_type} on ${orderItemEntity.garment_type}`
-      );
+        `No rate found for worker ${workerData.name} for ${task_type} on ${itemData.garment_type}`);
     }
 
-    // Create assignment with rate snapshot
-    const newAssignment = {
-      ...data,
-      order_item: orderItemEntity,
-      worker: workerEntity,
-      task_type: task_type,
-      rate: rate.rate_amount // Snapshot the rate
+    const rateAmount = rateSnap.docs[0].data().rate_amount;
+    const payload = {
+      ...data, order_item_id: orderItemId, worker_id: workerId, task_type,
+      rate: rateAmount, status: TaskStatus.ASSIGNED, assigned_at: new Date(), completed_at: null,
     };
-    
-    return await this.assignmentRepository.save(newAssignment);
+    const ref = await this.firebase.collection(this.COLLECTION).add(payload);
+    return this.toEntity(ref.id, payload);
   }
 
-  async findAll(): Promise<TaskAssignment[]> {
-    return await this.assignmentRepository.find({
-      relations: ['order_item', 'order_item.order', 'order_item.order.customer', 'worker'],
-      order: { assigned_at: 'DESC' }
-    });
+  async findAll(): Promise<any[]> {
+    const snap = await this.firebase.collection(this.COLLECTION)
+      .orderBy('assigned_at', 'desc').get();
+    const tasks = snap.docs.map(d => this.toEntity(d.id, d.data()));
+    return this.populateMany(tasks);
   }
 
-  async findOne(id: number): Promise<TaskAssignment> {
-    const assignment = await this.assignmentRepository.findOne({
-      where: { id },
-      relations: ['order_item', 'order_item.order', 'order_item.order.customer', 'worker']
-    });
-    
-    if (!assignment) {
-      throw new NotFoundException(`Task assignment with ID ${id} not found`);
-    }
-    
-    return assignment;
+  async findOne(id: string): Promise<TaskAssignment> {
+    const doc = await this.firebase.collection(this.COLLECTION).doc(id).get();
+    if (!doc.exists) throw new NotFoundException(`Task assignment with ID ${id} not found`);
+    return this.toEntity(doc.id, doc.data());
   }
 
-  async findByWorker(workerId: number): Promise<TaskAssignment[]> {
-    return await this.assignmentRepository.find({
-      where: { worker: { id: workerId } },
-      relations: ['order_item', 'order_item.order', 'order_item.order.customer'],
-      order: { assigned_at: 'DESC' }
-    });
+  async findByWorker(workerId: string): Promise<any[]> {
+    const snap = await this.firebase.collection(this.COLLECTION)
+      .where('worker_id', '==', workerId).orderBy('assigned_at', 'desc').get();
+    const tasks = snap.docs.map(d => this.toEntity(d.id, d.data()));
+    return this.populateMany(tasks);
   }
 
-  async findByOrderItem(orderItemId: number): Promise<TaskAssignment[]> {
-    return await this.assignmentRepository.find({
-      where: { order_item: { id: orderItemId } },
-      relations: ['worker', 'order_item'],
-      order: { assigned_at: 'DESC' }
-    });
+  async findByOrderItem(orderItemId: string): Promise<any[]> {
+    const snap = await this.firebase.collection(this.COLLECTION)
+      .where('order_item_id', '==', orderItemId).orderBy('assigned_at', 'desc').get();
+    const tasks = snap.docs.map(d => this.toEntity(d.id, d.data()));
+    return this.populateMany(tasks);
   }
 
-  async findByStatus(status: TaskStatus): Promise<TaskAssignment[]> {
-    return await this.assignmentRepository.find({
-      where: { status },
-      relations: ['order_item', 'order_item.order', 'order_item.order.customer', 'worker'],
-      order: { assigned_at: 'DESC' }
-    });
+  async findByStatus(status: TaskStatus): Promise<any[]> {
+    const snap = await this.firebase.collection(this.COLLECTION)
+      .where('status', '==', status).orderBy('assigned_at', 'desc').get();
+    const tasks = snap.docs.map(d => this.toEntity(d.id, d.data()));
+    return this.populateMany(tasks);
   }
 
-  async update(id: number, assignmentData: Partial<TaskAssignment>): Promise<TaskAssignment> {
-    const assignment = await this.findOne(id);
-    
-    // Don't allow rate updates
-    delete assignmentData['rate'];
-    
-    Object.assign(assignment, assignmentData);
-    return await this.assignmentRepository.save(assignment);
+  async update(id: string, assignmentData: Partial<TaskAssignment>): Promise<TaskAssignment> {
+    await this.findOne(id);
+    const { id: _id, rate: _r, ...payload } = assignmentData as any;
+    await this.firebase.collection(this.COLLECTION).doc(id).update(payload);
+    return this.findOne(id);
   }
 
-  async updateStatus(id: number, status: TaskStatus): Promise<TaskAssignment> {
-    const assignment = await this.findOne(id);
-    assignment.status = status;
-    
-    if (status === TaskStatus.COMPLETED) {
-      assignment.completed_at = new Date();
-    }
-    
-    return await this.assignmentRepository.save(assignment);
+  async updateStatus(id: string, status: TaskStatus): Promise<TaskAssignment> {
+    await this.findOne(id);
+    const update: any = { status };
+    if (status === TaskStatus.COMPLETED) update.completed_at = new Date();
+    await this.firebase.collection(this.COLLECTION).doc(id).update(update);
+    return this.findOne(id);
   }
 
-  async markCompleted(id: number): Promise<TaskAssignment> {
-    return await this.updateStatus(id, TaskStatus.COMPLETED);
+  async markCompleted(id: string): Promise<TaskAssignment> {
+    return this.updateStatus(id, TaskStatus.COMPLETED);
   }
 
-  async markInProgress(id: number): Promise<TaskAssignment> {
-    return await this.updateStatus(id, TaskStatus.IN_PROGRESS);
+  async markInProgress(id: string): Promise<TaskAssignment> {
+    return this.updateStatus(id, TaskStatus.IN_PROGRESS);
   }
 
-  async remove(id: number): Promise<void> {
-    const assignment = await this.findOne(id);
-    await this.assignmentRepository.remove(assignment);
+  async remove(id: string): Promise<void> {
+    await this.findOne(id);
+    await this.firebase.collection(this.COLLECTION).doc(id).delete();
   }
 
-  async getWorkerPendingTasks(workerId: number): Promise<TaskAssignment[]> {
-    return await this.assignmentRepository.find({
-      where: [
-        { worker: { id: workerId }, status: TaskStatus.ASSIGNED },
-        { worker: { id: workerId }, status: TaskStatus.IN_PROGRESS }
-      ],
-      relations: ['order_item', 'order_item.order', 'order_item.order.customer'],
-      order: { assigned_at: 'ASC' }
-    });
+  async getWorkerPendingTasks(workerId: string): Promise<any[]> {
+    const [assignedSnap, inProgressSnap] = await Promise.all([
+      this.firebase.collection(this.COLLECTION)
+        .where('worker_id', '==', workerId).where('status', '==', TaskStatus.ASSIGNED).get(),
+      this.firebase.collection(this.COLLECTION)
+        .where('worker_id', '==', workerId).where('status', '==', TaskStatus.IN_PROGRESS).get(),
+    ]);
+    const tasks = [
+      ...assignedSnap.docs.map(d => this.toEntity(d.id, d.data())),
+      ...inProgressSnap.docs.map(d => this.toEntity(d.id, d.data())),
+    ];
+    return this.populateMany(tasks);
   }
 }

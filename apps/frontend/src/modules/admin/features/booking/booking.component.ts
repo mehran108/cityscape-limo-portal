@@ -7,7 +7,7 @@ import { ConfirmationService, MessageService } from 'primeng/api';
 import { Router } from '@angular/router';
 
 interface Booking {
-  id: number;
+  id: string;
   customerName: string;
   vehicleType: string;
   features: string[];
@@ -21,7 +21,7 @@ interface Booking {
   destinationLatLng?: { lat: number; lng: number };
   scheduledDateTime: Date;
   customer?: {
-    id: number;
+    id: string;
     name: string;
     email: string;
     phone: string;

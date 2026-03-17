@@ -1,84 +1,67 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { FirebaseService } from '../firebase/firebase.service';
 import { WorkerRate } from './worker-rate';
-import { Worker } from '../worker/worker';
 
 @Injectable()
 export class WorkerRateService {
-  constructor(
-    @InjectRepository(WorkerRate)
-    private readonly rateRepository: Repository<WorkerRate>,
-    @InjectRepository(Worker)
-    private readonly workerRepository: Repository<Worker>
-  ) {}
+  private readonly COLLECTION = 'worker_rates';
+
+  constructor(private readonly firebase: FirebaseService) {}
+
+  private toEntity(id: string, data: any): WorkerRate {
+    return { id, ...data, created_at: data.created_at?.toDate?.() ?? data.created_at } as any;
+  }
 
   async create(rateData: Partial<WorkerRate>): Promise<WorkerRate> {
-    const { worker, ...data } = rateData;
-    
-    const workerEntity = await this.workerRepository.findOne({
-      where: { id: (worker as any).id || worker }
-    });
+    const { worker, ...data } = rateData as any;
+    const workerId = worker?.id ?? worker;
+    const workerDoc = await this.firebase.collection('workers').doc(workerId).get();
+    if (!workerDoc.exists) throw new NotFoundException('Worker not found');
 
-    if (!workerEntity) {
-      throw new NotFoundException('Worker not found');
-    }
-
-    const rate = this.rateRepository.create({
-      ...data,
-      worker: workerEntity
-    });
-    
-    return await this.rateRepository.save(rate);
+    const payload = { ...data, worker_id: workerId, created_at: new Date() };
+    const ref = await this.firebase.collection(this.COLLECTION).add(payload);
+    return this.toEntity(ref.id, payload);
   }
 
   async findAll(): Promise<WorkerRate[]> {
-    return await this.rateRepository.find({
-      relations: ['worker'],
-      order: { created_at: 'DESC' }
-    });
+    const snap = await this.firebase.collection(this.COLLECTION)
+      .orderBy('created_at', 'desc').get();
+    return snap.docs.map(d => this.toEntity(d.id, d.data()));
   }
 
-  async findOne(id: number): Promise<WorkerRate> {
-    const rate = await this.rateRepository.findOne({
-      where: { id },
-      relations: ['worker']
-    });
-    
-    if (!rate) {
-      throw new NotFoundException(`Rate with ID ${id} not found`);
-    }
-    
-    return rate;
+  async findOne(id: string): Promise<WorkerRate> {
+    const doc = await this.firebase.collection(this.COLLECTION).doc(id).get();
+    if (!doc.exists) throw new NotFoundException(`Rate with ID ${id} not found`);
+    return this.toEntity(doc.id, doc.data());
   }
 
-  async findByWorker(workerId: number): Promise<WorkerRate[]> {
-    return await this.rateRepository.find({
-      where: { worker: { id: workerId } },
-      relations: ['worker'],
-      order: { created_at: 'DESC' }
-    });
+  async findByWorker(workerId: string): Promise<WorkerRate[]> {
+    const snap = await this.firebase.collection(this.COLLECTION)
+      .where('worker_id', '==', workerId)
+      .orderBy('created_at', 'desc').get();
+    return snap.docs.map(d => this.toEntity(d.id, d.data()));
   }
 
-  async findRate(workerId: number, garmentType: string, taskType: string): Promise<WorkerRate | null> {
-    return await this.rateRepository.findOne({
-      where: {
-        worker: { id: workerId },
-        garment_type: garmentType,
-        task_type: taskType
-      },
-      relations: ['worker']
-    });
+  async findRate(workerId: string, garmentType: string, taskType: string): Promise<WorkerRate | null> {
+    const snap = await this.firebase.collection(this.COLLECTION)
+      .where('worker_id', '==', workerId)
+      .where('garment_type', '==', garmentType)
+      .where('task_type', '==', taskType)
+      .limit(1).get();
+    if (snap.empty) return null;
+    const doc = snap.docs[0];
+    return this.toEntity(doc.id, doc.data());
   }
 
-  async update(id: number, rateData: Partial<WorkerRate>): Promise<WorkerRate> {
-    const rate = await this.findOne(id);
-    Object.assign(rate, rateData);
-    return await this.rateRepository.save(rate);
+  async update(id: string, rateData: Partial<WorkerRate>): Promise<WorkerRate> {
+    await this.findOne(id);
+    const { id: _id, ...payload } = rateData as any;
+    await this.firebase.collection(this.COLLECTION).doc(id).update(payload);
+    return this.findOne(id);
   }
 
-  async remove(id: number): Promise<void> {
-    const rate = await this.findOne(id);
-    await this.rateRepository.remove(rate);
+  async remove(id: string): Promise<void> {
+    await this.findOne(id);
+    await this.firebase.collection(this.COLLECTION).doc(id).delete();
   }
 }

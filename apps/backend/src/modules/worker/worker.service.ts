@@ -1,88 +1,71 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { FirebaseService } from '../firebase/firebase.service';
 import { Worker } from './worker';
 
 @Injectable()
 export class WorkerService {
-  constructor(
-    @InjectRepository(Worker)
-    private readonly workerRepository: Repository<Worker>
-  ) {}
+  private readonly COLLECTION = 'workers';
+
+  constructor(private readonly firebase: FirebaseService) {}
+
+  private toEntity(id: string, data: any): Worker {
+    return { id, ...data, created_at: data.created_at?.toDate?.() ?? data.created_at } as any;
+  }
 
   async create(workerData: Partial<Worker>): Promise<Worker> {
-    const worker = this.workerRepository.create(workerData);
-    return await this.workerRepository.save(worker);
+    const payload = { ...workerData, is_active: workerData.is_active ?? true, created_at: new Date() };
+    const ref = await this.firebase.collection(this.COLLECTION).add(payload);
+    return this.toEntity(ref.id, payload);
   }
 
   async findAll(includeInactive = false): Promise<Worker[]> {
-    const where = includeInactive ? {} : { is_active: true };
-    return await this.workerRepository.find({
-      where,
-      relations: ['rates', 'assignments'],
-      order: { created_at: 'DESC' }
-    });
+    let query: any = this.firebase.collection(this.COLLECTION).orderBy('created_at', 'desc');
+    if (!includeInactive) query = this.firebase.collection(this.COLLECTION).where('is_active', '==', true);
+    const snap = await query.get();
+    return snap.docs.map((d: any) => this.toEntity(d.id, d.data()));
   }
 
-  async findOne(id: number): Promise<Worker> {
-    const worker = await this.workerRepository.findOne({
-      where: { id },
-      relations: ['rates', 'assignments', 'payments']
-    });
-    
-    if (!worker) {
-      throw new NotFoundException(`Worker with ID ${id} not found`);
-    }
-    
-    return worker;
+  async findOne(id: string): Promise<Worker> {
+    const doc = await this.firebase.collection(this.COLLECTION).doc(id).get();
+    if (!doc.exists) throw new NotFoundException(`Worker with ID ${id} not found`);
+    return this.toEntity(doc.id, doc.data());
   }
 
-  async update(id: number, workerData: Partial<Worker>): Promise<Worker> {
+  async update(id: string, workerData: Partial<Worker>): Promise<Worker> {
+    await this.findOne(id);
+    const { id: _id, ...payload } = workerData as any;
+    await this.firebase.collection(this.COLLECTION).doc(id).update(payload);
+    return this.findOne(id);
+  }
+
+  async deactivate(id: string): Promise<Worker> {
+    return this.update(id, { is_active: false });
+  }
+
+  async activate(id: string): Promise<Worker> {
+    return this.update(id, { is_active: true });
+  }
+
+  async remove(id: string): Promise<void> {
+    await this.findOne(id);
+    await this.firebase.collection(this.COLLECTION).doc(id).delete();
+  }
+
+  async getWorkerEarnings(id: string): Promise<any> {
     const worker = await this.findOne(id);
-    Object.assign(worker, workerData);
-    return await this.workerRepository.save(worker);
-  }
+    const assignSnap = await this.firebase.collection('task_assignments')
+      .where('worker_id', '==', id).get();
+    const assignments = assignSnap.docs.map(d => d.data());
+    const paySnap = await this.firebase.collection('worker_payments')
+      .where('worker_id', '==', id).get();
+    const payments = paySnap.docs.map(d => d.data());
 
-  async deactivate(id: number): Promise<Worker> {
-    return await this.update(id, { is_active: false });
-  }
+    const totalEarned = assignments
+      .filter((a: any) => a.status === 'COMPLETED')
+      .reduce((sum: number, a: any) => sum + Number(a.rate), 0);
+    const totalPaid = payments.reduce((sum: number, p: any) => sum + Number(p.amount), 0);
 
-  async activate(id: number): Promise<Worker> {
-    return await this.update(id, { is_active: true });
-  }
-
-  async remove(id: number): Promise<void> {
-    const worker = await this.findOne(id);
-    await this.workerRepository.remove(worker);
-  }
-
-  async getWorkerEarnings(id: number): Promise<any> {
-    const worker = await this.workerRepository
-      .createQueryBuilder('worker')
-      .leftJoinAndSelect('worker.assignments', 'assignment')
-      .leftJoinAndSelect('worker.payments', 'payment')
-      .where('worker.id = :id', { id })
-      .getOne();
-
-    if (!worker) {
-      throw new NotFoundException(`Worker with ID ${id} not found`);
-    }
-
-    const totalEarned = worker.assignments
-      .filter(a => a.status === 'COMPLETED')
-      .reduce((sum, assignment) => sum + Number(assignment.rate), 0);
-
-    const totalPaid = worker.payments
-      .reduce((sum, payment) => sum + Number(payment.amount), 0);
-
-    const pending = totalEarned - totalPaid;
-
-    return {
-      worker,
-      totalEarned,
-      totalPaid,
-      pending,
-      completedTasks: worker.assignments.filter(a => a.status === 'COMPLETED').length
-    };
+    return { worker, totalEarned, totalPaid, pending: totalEarned - totalPaid,
+      completedTasks: assignments.filter((a: any) => a.status === 'COMPLETED').length };
   }
 }

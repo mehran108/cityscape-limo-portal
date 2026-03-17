@@ -20,25 +20,27 @@ export class TailorCustomerController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: number): Promise<TailorCustomer> {
+  findOne(@Param('id') id: string): Promise<TailorCustomer> {
     return this.customerService.findOne(id);
   }
 
   @Get(':id/history')
-  getHistory(@Param('id') id: number): Promise<any> {
+  getHistory(@Param('id') id: string): Promise<any> {
     return this.customerService.getCustomerHistory(id);
   }
 
   @Put(':id')
   update(
-    @Param('id') id: number,
+    @Param('id') id: string,
     @Body() customerData: Partial<TailorCustomer>
   ): Promise<TailorCustomer> {
     return this.customerService.update(id, customerData);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: number): Promise<void> {
+  remove(@Param('id') id: string): Promise<void> {
     return this.customerService.remove(id);
   }
 }
+
+

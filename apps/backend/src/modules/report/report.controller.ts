@@ -48,3 +48,5 @@ export class ReportController {
     return this.reportService.getDashboardSummary();
   }
 }
+
+

@@ -17,12 +17,12 @@ export class CustomerPaymentController {
   }
 
   @Get('order/:orderId')
-  findByOrder(@Param('orderId') orderId: number): Promise<CustomerPayment[]> {
+  findByOrder(@Param('orderId') orderId: string): Promise<CustomerPayment[]> {
     return this.paymentService.findByOrder(orderId);
   }
 
   @Get('order/:orderId/total')
-  getTotalPaid(@Param('orderId') orderId: number): Promise<number> {
+  getTotalPaid(@Param('orderId') orderId: string): Promise<number> {
     return this.paymentService.getTotalPaidForOrder(orderId);
   }
 
@@ -35,20 +35,22 @@ export class CustomerPaymentController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: number): Promise<CustomerPayment> {
+  findOne(@Param('id') id: string): Promise<CustomerPayment> {
     return this.paymentService.findOne(id);
   }
 
   @Put(':id')
   update(
-    @Param('id') id: number,
+    @Param('id') id: string,
     @Body() paymentData: Partial<CustomerPayment>
   ): Promise<CustomerPayment> {
     return this.paymentService.update(id, paymentData);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: number): Promise<void> {
+  remove(@Param('id') id: string): Promise<void> {
     return this.paymentService.remove(id);
   }
 }
+
+

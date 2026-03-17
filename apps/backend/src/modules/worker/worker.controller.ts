@@ -17,35 +17,37 @@ export class WorkerController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: number): Promise<Worker> {
+  findOne(@Param('id') id: string): Promise<Worker> {
     return this.workerService.findOne(id);
   }
 
   @Get(':id/earnings')
-  getEarnings(@Param('id') id: number): Promise<any> {
+  getEarnings(@Param('id') id: string): Promise<any> {
     return this.workerService.getWorkerEarnings(id);
   }
 
   @Put(':id')
   update(
-    @Param('id') id: number,
+    @Param('id') id: string,
     @Body() workerData: Partial<Worker>
   ): Promise<Worker> {
     return this.workerService.update(id, workerData);
   }
 
   @Patch(':id/deactivate')
-  deactivate(@Param('id') id: number): Promise<Worker> {
+  deactivate(@Param('id') id: string): Promise<Worker> {
     return this.workerService.deactivate(id);
   }
 
   @Patch(':id/activate')
-  activate(@Param('id') id: number): Promise<Worker> {
+  activate(@Param('id') id: string): Promise<Worker> {
     return this.workerService.activate(id);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: number): Promise<void> {
+  remove(@Param('id') id: string): Promise<void> {
     return this.workerService.remove(id);
   }
 }
+
+

@@ -27,7 +27,7 @@ import { TailorApiService } from 'apps/frontend/src/services/tailor-api.service'
   styleUrl: './customer-history.component.css'
 })
 export class CustomerHistoryComponent implements OnInit {
-  customerId!: number;
+  customerId!: string;
   customer: any = null;
   orders: any[] = [];
   payments: any[] = [];
@@ -53,7 +53,7 @@ export class CustomerHistoryComponent implements OnInit {
   ngOnInit() {
     this.route.queryParams.subscribe(params => {
       if (params['id']) {
-        this.customerId = +params['id'];
+        this.customerId = params['id'];
         this.loadCustomerData();
       }
     });
@@ -122,7 +122,7 @@ export class CustomerHistoryComponent implements OnInit {
     });
   }
 
-  viewOrder(orderId: number) {
+  viewOrder(orderId: string) {
     this.router.navigate(['/admin/orders/details'], { queryParams: { id: orderId } });
   }
 

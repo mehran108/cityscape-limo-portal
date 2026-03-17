@@ -17,17 +17,17 @@ export class TaskAssignmentController {
   }
 
   @Get('worker/:workerId')
-  findByWorker(@Param('workerId') workerId: number): Promise<TaskAssignment[]> {
+  findByWorker(@Param('workerId') workerId: string): Promise<TaskAssignment[]> {
     return this.assignmentService.findByWorker(workerId);
   }
 
   @Get('worker/:workerId/pending')
-  getWorkerPendingTasks(@Param('workerId') workerId: number): Promise<TaskAssignment[]> {
+  getWorkerPendingTasks(@Param('workerId') workerId: string): Promise<TaskAssignment[]> {
     return this.assignmentService.getWorkerPendingTasks(workerId);
   }
 
   @Get('order-item/:orderItemId')
-  findByOrderItem(@Param('orderItemId') orderItemId: number): Promise<TaskAssignment[]> {
+  findByOrderItem(@Param('orderItemId') orderItemId: string): Promise<TaskAssignment[]> {
     return this.assignmentService.findByOrderItem(orderItemId);
   }
 
@@ -37,13 +37,13 @@ export class TaskAssignmentController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: number): Promise<TaskAssignment> {
+  findOne(@Param('id') id: string): Promise<TaskAssignment> {
     return this.assignmentService.findOne(id);
   }
 
   @Put(':id')
   update(
-    @Param('id') id: number,
+    @Param('id') id: string,
     @Body() assignmentData: Partial<TaskAssignment>
   ): Promise<TaskAssignment> {
     return this.assignmentService.update(id, assignmentData);
@@ -51,24 +51,26 @@ export class TaskAssignmentController {
 
   @Patch(':id/status')
   updateStatus(
-    @Param('id') id: number,
+    @Param('id') id: string,
     @Body('status') status: TaskStatus
   ): Promise<TaskAssignment> {
     return this.assignmentService.updateStatus(id, status);
   }
 
   @Patch(':id/complete')
-  markCompleted(@Param('id') id: number): Promise<TaskAssignment> {
+  markCompleted(@Param('id') id: string): Promise<TaskAssignment> {
     return this.assignmentService.markCompleted(id);
   }
 
   @Patch(':id/in-progress')
-  markInProgress(@Param('id') id: number): Promise<TaskAssignment> {
+  markInProgress(@Param('id') id: string): Promise<TaskAssignment> {
     return this.assignmentService.markInProgress(id);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: number): Promise<void> {
+  remove(@Param('id') id: string): Promise<void> {
     return this.assignmentService.remove(id);
   }
 }
+
+

@@ -128,19 +128,19 @@
           </p-tag>
         </td>
         <td>
-          <span *ngIf="task.assigned_date">{{ task.assigned_date | date: 'mediumDate' }}</span>
-          <span *ngIf="!task.assigned_date" class="text-surface-400">Not set</span>
+          <span *ngIf="task.assigned_at">{{ task.assigned_at | date: 'mediumDate' }}</span>
+          <span *ngIf="!task.assigned_at" class="text-surface-400">Not set</span>
         </td>
         <td>
           <p-tag 
-            *ngIf="task.status !== 'COMPLETED' && task.assigned_date && getTaskAge(task.assigned_date) > 0"
-            [value]="getTaskAge(task.assigned_date) + ' days'"
-            [severity]="getTaskAgeSeverity(getTaskAge(task.assigned_date))">
+            *ngIf="task.status !== 'COMPLETED' && task.assigned_at && getTaskAge(task.assigned_at) > 0"
+            [value]="getTaskAge(task.assigned_at) + ' days'"
+            [severity]="getTaskAgeSeverity(getTaskAge(task.assigned_at))">
           </p-tag>
-          <span *ngIf="task.status === 'COMPLETED' && task.completed_date">
-            {{ task.completed_date | date: 'mediumDate' }}
+          <span *ngIf="task.status === 'COMPLETED' && task.completed_at">
+            {{ task.completed_at | date: 'mediumDate' }}
           </span>
-          <span *ngIf="task.status !== 'COMPLETED' && (!task.assigned_date || getTaskAge(task.assigned_date) === 0)" class="text-surface-400">-</span>
+          <span *ngIf="task.status !== 'COMPLETED' && (!task.assigned_at || getTaskAge(task.assigned_at) === 0)" class="text-surface-400">-</span>
         </td>
         <td class="font-semibold text-green-600">₨{{ task.rate || 0 }}</td>
         <td>

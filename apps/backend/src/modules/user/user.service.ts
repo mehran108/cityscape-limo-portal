@@ -1,45 +1,49 @@
-/*
-https://docs.nestjs.com/providers#services
-*/
-
 import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { FirebaseService } from '../firebase/firebase.service';
 import { User } from './user';
 
 @Injectable()
 export class UserService {
-    constructor(
-        @InjectRepository(User)
-        private readonly UserRepository: Repository<User>
-    ) {}
-    
-    async create(User: User): Promise<User> {
-        const savedUser = await this.UserRepository.save(User);
-        return savedUser;
-    }
-    
-    async findAll(): Promise<User[]> {
-        return this.UserRepository.find();
-    }
-    
-    async findOne(id: number): Promise<User> {
-        const User = await this.UserRepository.findOne({ where: { id } });
-        return User;
-    }
-    async findByEmail(email: string): Promise<User> {
-        const User = await this.UserRepository.findOne({ where: { email } });
-        return User;
-    }
-    
-    async update(id: number, UserData: User): Promise<User> {
-        await this.UserRepository.update(id, UserData);
-        const updatedUser = await this.findOne(id);
-        return updatedUser;
-    }
-    
-    async remove(id: number): Promise<void> {
-        // Then delete the User
-        await this.UserRepository.delete(id);
-    }
+  private readonly COLLECTION = 'users';
+
+  constructor(private readonly firebase: FirebaseService) {}
+
+  private toEntity(id: string, data: any): User {
+    return { id, ...data } as any;
+  }
+
+  async create(userData: User): Promise<User> {
+    const payload = { ...userData };
+    delete (payload as any).id;
+    const ref = await this.firebase.collection(this.COLLECTION).add(payload);
+    return this.toEntity(ref.id, payload);
+  }
+
+  async findAll(): Promise<User[]> {
+    const snap = await this.firebase.collection(this.COLLECTION).get();
+    return snap.docs.map(d => this.toEntity(d.id, d.data()));
+  }
+
+  async findOne(id: string): Promise<User> {
+    const doc = await this.firebase.collection(this.COLLECTION).doc(id).get();
+    if (!doc.exists) return null;
+    return this.toEntity(doc.id, doc.data());
+  }
+
+  async findByEmail(email: string): Promise<User> {
+    const snap = await this.firebase.collection(this.COLLECTION)
+      .where('email', '==', email).limit(1).get();
+    if (snap.empty) return null;
+    return this.toEntity(snap.docs[0].id, snap.docs[0].data());
+  }
+
+  async update(id: string, userData: User): Promise<User> {
+    const { id: _id, ...payload } = userData as any;
+    await this.firebase.collection(this.COLLECTION).doc(id).update(payload);
+    return this.findOne(id);
+  }
+
+  async remove(id: string): Promise<void> {
+    await this.firebase.collection(this.COLLECTION).doc(id).delete();
+  }
 }

@@ -45,7 +45,7 @@ export class ExpenseComponent implements OnInit {
   loading = false;
   showDialog = false;
   expenseForm!: FormGroup;
-  editingExpenseId: number | null = null;
+  editingExpenseId: string | null = null;
   
   selectedCategory = '';
   startDate: Date | null = null;

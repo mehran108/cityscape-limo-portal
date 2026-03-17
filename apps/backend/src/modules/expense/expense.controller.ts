@@ -48,20 +48,22 @@ export class ExpenseController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: number): Promise<Expense> {
+  findOne(@Param('id') id: string): Promise<Expense> {
     return this.expenseService.findOne(id);
   }
 
   @Put(':id')
   update(
-    @Param('id') id: number,
+    @Param('id') id: string,
     @Body() expenseData: Partial<Expense>
   ): Promise<Expense> {
     return this.expenseService.update(id, expenseData);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: number): Promise<void> {
+  remove(@Param('id') id: string): Promise<void> {
     return this.expenseService.remove(id);
   }
 }
+
+

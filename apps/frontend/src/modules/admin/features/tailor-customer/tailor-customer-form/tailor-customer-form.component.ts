@@ -35,7 +35,7 @@ import { TailorApiService } from 'apps/frontend/src/services/tailor-api.service'
 export class TailorCustomerFormComponent implements OnInit {
   customerForm!: FormGroup;
   measurementForms: FormGroup[] = [];
-  customerId: number | null = null;
+  customerId: string | null = null;
   loading = false;
   
   garmentTypes = [
@@ -117,7 +117,7 @@ export class TailorCustomerFormComponent implements OnInit {
     
     this.route.queryParams.subscribe(params => {
       if (params['id']) {
-        this.customerId = +params['id'];
+        this.customerId = params['id'];
         this.loadCustomer();
       }
     });
@@ -254,7 +254,7 @@ export class TailorCustomerFormComponent implements OnInit {
     });
   }
 
-  saveMeasurements(customerId: number) {
+  saveMeasurements(customerId: string) {
     if (this.measurementForms.length === 0) {
       this.messageService.add({
         severity: 'success',

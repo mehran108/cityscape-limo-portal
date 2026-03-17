@@ -15,7 +15,8 @@ export class CustomerFormComponent implements OnInit {
   customerForm!: FormGroup;
   editMode = false;
   isSubmitting = false;
-  customerId: number | null = null;
+  customerId: string | null = null;
+  private navState: any;
 
   constructor(
     private fb: FormBuilder,
@@ -23,16 +24,18 @@ export class CustomerFormComponent implements OnInit {
     private router: Router,
     private route: ActivatedRoute,
     private apiService: ApiService
-  ) { }
+  ) {
+    // Must be read in constructor — getCurrentNavigation() is null by ngOnInit
+    const nav = this.router.getCurrentNavigation();
+    this.navState = nav?.extras?.state ?? history.state;
+  }
 
   ngOnInit() {
     this.customerForm = this.createForm();
     
-    // Get the navigation state from history
-    const state = history.state;
+    const state = this.navState;
     
     if (state && state.isEdit && state.customer) {
-      console.log('Edit mode detected:', state.customer); // Debug log
       this.editMode = true;
       this.customerId = state.customer.id;
       this.populateForm(state.customer);
@@ -54,8 +57,6 @@ export class CustomerFormComponent implements OnInit {
   }
 
   private populateForm(customer: any) {
-    console.log('Populating form with:', customer); // Debug log
-    
     // If we already have firstName and lastName, use them directly
     if (customer.firstName && customer.lastName) {
       this.customerForm.patchValue({

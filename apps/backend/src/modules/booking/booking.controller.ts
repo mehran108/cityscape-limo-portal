@@ -20,17 +20,19 @@ export class BookingController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: number): Promise<Booking> {
+  findOne(@Param('id') id: string): Promise<Booking> {
     return this.bookingService.findOne(id);
   }
 
   @Put(':id')
-  update(@Param('id') id: number, @Body() bookingData: Booking): Promise<Booking> {
+  update(@Param('id') id: string, @Body() bookingData: Booking): Promise<Booking> {
     return this.bookingService.update(id, bookingData);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: number): Promise<void> {
+  remove(@Param('id') id: string): Promise<void> {
     return this.bookingService.remove(id);
   }
 }
+
+

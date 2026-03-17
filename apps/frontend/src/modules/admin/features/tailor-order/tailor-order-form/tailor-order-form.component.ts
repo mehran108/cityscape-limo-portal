@@ -39,10 +39,10 @@ import { FileUploadModule } from 'primeng/fileupload';
 })
 export class TailorOrderFormComponent implements OnInit {
   orderForm!: FormGroup;
-  orderId: number | null = null;
+  orderId: string | null = null;
   loading = false;
   activeStep = 0;
-  deletedItemIds: number[] = [];
+  deletedItemIds: string[] = [];
   
   customers: any[] = [];
   measurements: any[] = [];
@@ -76,7 +76,7 @@ export class TailorOrderFormComponent implements OnInit {
     
     this.route.queryParams.subscribe(params => {
       if (params['id']) {
-        this.orderId = +params['id'];
+        this.orderId = params['id'];
         this.loadOrder();
       }
     });
@@ -154,7 +154,7 @@ export class TailorOrderFormComponent implements OnInit {
     }
   }
 
-  loadMeasurements(customerId: number) {
+  loadMeasurements(customerId: string) {
     this.tailorApi.getCustomerMeasurements(customerId).subscribe({
       next: (measurements: any) => {
         this.measurements = measurements.map((m: any) => ({
@@ -329,7 +329,7 @@ export class TailorOrderFormComponent implements OnInit {
     });
   }
 
-  saveOrderItems(orderId: number) {
+  saveOrderItems(orderId: string) {
     const promises: Promise<any>[] = [];
 
     // Delete removed items

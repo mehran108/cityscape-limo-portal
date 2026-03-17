@@ -17,25 +17,27 @@ export class OrderItemController {
   }
 
   @Get('order/:orderId')
-  findByOrder(@Param('orderId') orderId: number): Promise<OrderItem[]> {
+  findByOrder(@Param('orderId') orderId: string): Promise<OrderItem[]> {
     return this.itemService.findByOrder(orderId);
   }
 
   @Get(':id')
-  findOne(@Param('id') id: number): Promise<OrderItem> {
+  findOne(@Param('id') id: string): Promise<OrderItem> {
     return this.itemService.findOne(id);
   }
 
   @Put(':id')
   update(
-    @Param('id') id: number,
+    @Param('id') id: string,
     @Body() itemData: Partial<OrderItem>
   ): Promise<OrderItem> {
     return this.itemService.update(id, itemData);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: number): Promise<void> {
+  remove(@Param('id') id: string): Promise<void> {
     return this.itemService.remove(id);
   }
 }
+
+

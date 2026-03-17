@@ -1,59 +1,48 @@
-/*
-https://docs.nestjs.com/providers#services
-*/
-
 import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { FirebaseService } from '../firebase/firebase.service';
 import { Customer } from './customer';
-import { Booking } from '../booking/booking';
 
 @Injectable()
 export class CustomerService {
-    constructor(
-        @InjectRepository(Customer)
-        private readonly customerRepository: Repository<Customer>,
-        @InjectRepository(Booking)
-        private readonly bookingRepository: Repository<Booking>
-    ) {}
-    
-    async create(customer: Customer): Promise<Customer> {
-        console.log('Saving customer to database:', customer);
-        const savedCustomer = await this.customerRepository.save(customer);
-        console.log('Customer saved successfully:', savedCustomer);
-        return savedCustomer;
-    }
-    
-    async findAll(): Promise<Customer[]> {
-        return this.customerRepository.find();
-    }
-    
-    async findOne(id: number): Promise<Customer> {
-        const customer = await this.customerRepository.findOne({ where: { id } });
-        console.log('Found customer:', customer);
-        return customer;
-    }
-    
-    async update(id: number, customerData: Customer): Promise<Customer> {
-        console.log('Updating customer in database:', { id, customerData });
-        await this.customerRepository.update(id, customerData);
-        const updatedCustomer = await this.findOne(id);
-        console.log('Customer updated successfully:', updatedCustomer);
-        return updatedCustomer;
-    }
-    
-    async remove(id: number): Promise<void> {
-        // First, find all bookings for this customer
-        const bookings = await this.bookingRepository.find({
-            where: { customer: { id } }
-        });
+  private readonly COLLECTION = 'customers';
 
-        // Delete all related bookings first
-        if (bookings.length > 0) {
-            await this.bookingRepository.remove(bookings);
-        }
+  constructor(private readonly firebase: FirebaseService) {}
 
-        // Then delete the customer
-        await this.customerRepository.delete(id);
-    }
+  private toEntity(id: string, data: any): Customer {
+    return { id, ...data } as any;
+  }
+
+  async create(customerData: Customer): Promise<Customer> {
+    const payload = { ...customerData };
+    delete (payload as any).id;
+    const ref = await this.firebase.collection(this.COLLECTION).add(payload);
+    return this.toEntity(ref.id, payload);
+  }
+
+  async findAll(): Promise<Customer[]> {
+    const snap = await this.firebase.collection(this.COLLECTION).get();
+    return snap.docs.map(d => this.toEntity(d.id, d.data()));
+  }
+
+  async findOne(id: string): Promise<Customer> {
+    const doc = await this.firebase.collection(this.COLLECTION).doc(id).get();
+    if (!doc.exists) return null;
+    return this.toEntity(doc.id, doc.data());
+  }
+
+  async update(id: string, customerData: Customer): Promise<Customer> {
+    const { id: _id, ...payload } = customerData as any;
+    await this.firebase.collection(this.COLLECTION).doc(id).update(payload);
+    return this.findOne(id);
+  }
+
+  async remove(id: string): Promise<void> {
+    // Delete related bookings first
+    const bookingsSnap = await this.firebase.collection('bookings')
+      .where('customer_id', '==', id).get();
+    const batch = this.firebase.getFirestore().batch();
+    bookingsSnap.docs.forEach(d => batch.delete(d.ref));
+    batch.delete(this.firebase.collection(this.COLLECTION).doc(id));
+    await batch.commit();
+  }
 }

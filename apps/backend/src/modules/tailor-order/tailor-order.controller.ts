@@ -27,7 +27,7 @@ export class TailorOrderController {
   }
 
   @Get('customer/:customerId')
-  findByCustomer(@Param('customerId') customerId: number): Promise<TailorOrder[]> {
+  findByCustomer(@Param('customerId') customerId: string): Promise<TailorOrder[]> {
     return this.orderService.findByCustomer(customerId);
   }
 
@@ -45,18 +45,18 @@ export class TailorOrderController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: number): Promise<TailorOrder> {
+  findOne(@Param('id') id: string): Promise<TailorOrder> {
     return this.orderService.findOne(id);
   }
 
   @Get(':id/summary')
-  getSummary(@Param('id') id: number): Promise<any> {
+  getSummary(@Param('id') id: string): Promise<any> {
     return this.orderService.getOrderSummary(id);
   }
 
   @Put(':id')
   update(
-    @Param('id') id: number,
+    @Param('id') id: string,
     @Body() orderData: Partial<TailorOrder>
   ): Promise<TailorOrder> {
     return this.orderService.update(id, orderData);
@@ -64,14 +64,16 @@ export class TailorOrderController {
 
   @Patch(':id/status')
   updateStatus(
-    @Param('id') id: number,
+    @Param('id') id: string,
     @Body('status') status: OrderStatus
   ): Promise<TailorOrder> {
     return this.orderService.updateStatus(id, status);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: number): Promise<void> {
+  remove(@Param('id') id: string): Promise<void> {
     return this.orderService.remove(id);
   }
 }
+
+

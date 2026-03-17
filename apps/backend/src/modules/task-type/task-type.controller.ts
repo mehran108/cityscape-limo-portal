@@ -22,20 +22,22 @@ export class TaskTypeController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: number): Promise<TaskType> {
+  findOne(@Param('id') id: string): Promise<TaskType> {
     return this.taskTypeService.findOne(id);
   }
 
   @Put(':id')
   update(
-    @Param('id') id: number,
+    @Param('id') id: string,
     @Body() taskTypeData: Partial<TaskType>
   ): Promise<TaskType> {
     return this.taskTypeService.update(id, taskTypeData);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: number): Promise<void> {
+  remove(@Param('id') id: string): Promise<void> {
     return this.taskTypeService.remove(id);
   }
 }
+
+

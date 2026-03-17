@@ -21,18 +21,20 @@ export class CustomerController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: number): Promise<Customer> {
+  findOne(@Param('id') id: string): Promise<Customer> {
     return this.customerService.findOne(id);
   }
 
   @Put(':id')
-  update(@Param('id') id: number, @Body() customerData: Customer): Promise<Customer> {
+  update(@Param('id') id: string, @Body() customerData: Customer): Promise<Customer> {
     console.log('Updating customer with data:', customerData);
     return this.customerService.update(id, customerData);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: number): Promise<void> {
+  remove(@Param('id') id: string): Promise<void> {
     return this.customerService.remove(id);
   }
 }
+
+

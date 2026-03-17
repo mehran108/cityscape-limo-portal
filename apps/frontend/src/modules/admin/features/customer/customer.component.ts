@@ -8,7 +8,7 @@ import { Subscription } from 'rxjs';
 import { Router } from '@angular/router';
 
 interface Customer {
-  id: number;
+  id: string;
   name: string;
   firstName?: string;
   lastName?: string;
@@ -127,7 +127,7 @@ export class CustomerComponent implements OnInit, OnDestroy {
       address: customer.address
     };
     
-    this.router.navigate(['/customer-form'], { 
+    this.router.navigate(['/admin/customer-form'], { 
       state: { 
         customer: customerData, 
         isEdit: true 

@@ -30,7 +30,7 @@ import { MessageService } from 'primeng/api';
 })
 export class WorkerFormComponent implements OnInit {
   workerForm!: FormGroup;
-  workerId: number | null = null;
+  workerId: string | null = null;
   loading = false;
 
   constructor(
@@ -46,7 +46,7 @@ export class WorkerFormComponent implements OnInit {
     
     this.route.queryParams.subscribe(params => {
       if (params['id']) {
-        this.workerId = +params['id'];
+        this.workerId = params['id'];
         this.loadWorker();
       }
     });

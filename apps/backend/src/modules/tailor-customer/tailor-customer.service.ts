@@ -1,76 +1,79 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Like } from 'typeorm';
+import { FirebaseService } from '../firebase/firebase.service';
 import { TailorCustomer } from './tailor-customer';
 
 @Injectable()
 export class TailorCustomerService {
-  constructor(
-    @InjectRepository(TailorCustomer)
-    private readonly customerRepository: Repository<TailorCustomer>
-  ) {}
+  private readonly COLLECTION = 'tailor_customers';
+
+  constructor(private readonly firebase: FirebaseService) {}
+
+  private toEntity(id: string, data: any): TailorCustomer {
+    return { id, ...data, created_at: data.created_at?.toDate?.() ?? data.created_at } as any;
+  }
 
   async create(customerData: Partial<TailorCustomer>): Promise<TailorCustomer> {
-    const customer = this.customerRepository.create(customerData);
-    return await this.customerRepository.save(customer);
+    const payload = {
+      ...customerData,
+      created_at: new Date(),
+    };
+    const ref = await this.firebase.collection(this.COLLECTION).add(payload);
+    return this.toEntity(ref.id, payload);
   }
 
   async findAll(): Promise<TailorCustomer[]> {
-    return await this.customerRepository.find({
-      relations: ['measurements', 'orders'],
-      order: { created_at: 'DESC' }
-    });
+    const snap = await this.firebase.collection(this.COLLECTION)
+      .orderBy('created_at', 'desc').get();
+    const customers = snap.docs.map(d => this.toEntity(d.id, d.data()));
+
+    // Attach orders for each customer
+    for (const customer of customers) {
+      const orderSnap = await this.firebase.collection('tailor_orders')
+        .where('customer_id', '==', customer.id).get();
+      (customer as any).orders = orderSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      const measureSnap = await this.firebase.collection('measurements')
+        .where('customer_id', '==', customer.id).get();
+      (customer as any).measurements = measureSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    }
+    return customers;
   }
 
-  async findOne(id: number): Promise<TailorCustomer> {
-    const customer = await this.customerRepository.findOne({
-      where: { id },
-      relations: ['measurements', 'orders']
-    });
-    
-    if (!customer) {
-      throw new NotFoundException(`Customer with ID ${id} not found`);
-    }
-    
-    return customer;
+  async findOne(id: string): Promise<TailorCustomer> {
+    const doc = await this.firebase.collection(this.COLLECTION).doc(id).get();
+    if (!doc.exists) throw new NotFoundException(`Customer with ID ${id} not found`);
+    return this.toEntity(doc.id, doc.data());
   }
 
   async search(searchTerm: string): Promise<TailorCustomer[]> {
-    return await this.customerRepository.find({
-      where: [
-        { name: Like(`%${searchTerm}%`) },
-        { phone: Like(`%${searchTerm}%`) }
-      ],
-      relations: ['measurements', 'orders'],
-      order: { created_at: 'DESC' }
-    });
+    const snap = await this.firebase.collection(this.COLLECTION)
+      .orderBy('created_at', 'desc').get();
+    const term = searchTerm.toLowerCase();
+    return snap.docs
+      .map(d => this.toEntity(d.id, d.data()))
+      .filter(c => c.name?.toLowerCase().includes(term) || c.phone?.includes(term));
   }
 
-  async update(id: number, customerData: Partial<TailorCustomer>): Promise<TailorCustomer> {
+  async update(id: string, customerData: Partial<TailorCustomer>): Promise<TailorCustomer> {
+    await this.findOne(id);
+    const { id: _id, ...payload } = customerData as any;
+    await this.firebase.collection(this.COLLECTION).doc(id).update(payload);
+    return this.findOne(id);
+  }
+
+  async remove(id: string): Promise<void> {
+    await this.findOne(id);
+    await this.firebase.collection(this.COLLECTION).doc(id).delete();
+  }
+
+  async getCustomerHistory(id: string): Promise<any> {
     const customer = await this.findOne(id);
-    Object.assign(customer, customerData);
-    return await this.customerRepository.save(customer);
-  }
-
-  async remove(id: number): Promise<void> {
-    const customer = await this.findOne(id);
-    await this.customerRepository.remove(customer);
-  }
-
-  async getCustomerHistory(id: number): Promise<any> {
-    const customer = await this.customerRepository.findOne({
-      where: { id },
-      relations: ['orders', 'orders.items', 'orders.payments', 'measurements']
-    });
-
-    if (!customer) {
-      throw new NotFoundException(`Customer with ID ${id} not found`);
-    }
-
+    const orderSnap = await this.firebase.collection('tailor_orders')
+      .where('customer_id', '==', id).get();
+    const orders = orderSnap.docs.map(d => ({ id: d.id, ...d.data() }));
     return {
       customer,
-      totalOrders: customer.orders.length,
-      totalSpent: customer.orders.reduce((sum, order) => sum + Number(order.total_price), 0)
+      totalOrders: orders.length,
+      totalSpent: orders.reduce((sum: number, o: any) => sum + Number(o.total_price), 0),
     };
   }
 }

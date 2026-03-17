@@ -9,7 +9,7 @@ import { ApiService } from '../../../services/api.service';
 
 interface BookingData {
   customer: {
-    id: number;
+    id: string;
     name: string;
     email: string;
     phone: string;

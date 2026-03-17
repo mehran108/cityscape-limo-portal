@@ -20,7 +20,7 @@ export class UserController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: number): Promise<User> {
+  findOne(@Param('id') id: string): Promise<User> {
     return this.UserService.findOne(id);
   }
 
@@ -31,12 +31,14 @@ export class UserController {
   }
 
   @Put(':id')
-  update(@Param('id') id: number, @Body() UserData: User): Promise<User> {
+  update(@Param('id') id: string, @Body() UserData: User): Promise<User> {
     return this.UserService.update(id, UserData);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: number): Promise<void> {
+  remove(@Param('id') id: string): Promise<void> {
     return this.UserService.remove(id);
   }
 }
+
+

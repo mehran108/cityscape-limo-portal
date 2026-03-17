@@ -17,33 +17,35 @@ export class MeasurementController {
   }
 
   @Get('customer/:customerId')
-  findByCustomer(@Param('customerId') customerId: number): Promise<Measurement[]> {
+  findByCustomer(@Param('customerId') customerId: string): Promise<Measurement[]> {
     return this.measurementService.findByCustomer(customerId);
   }
 
   @Get('customer/:customerId/garment/:garmentType')
   findByCustomerAndGarment(
-    @Param('customerId') customerId: number,
+    @Param('customerId') customerId: string,
     @Param('garmentType') garmentType: string
   ): Promise<Measurement[]> {
     return this.measurementService.findByCustomerAndGarment(customerId, garmentType);
   }
 
   @Get(':id')
-  findOne(@Param('id') id: number): Promise<Measurement> {
+  findOne(@Param('id') id: string): Promise<Measurement> {
     return this.measurementService.findOne(id);
   }
 
   @Put(':id')
   update(
-    @Param('id') id: number,
+    @Param('id') id: string,
     @Body() measurementData: Partial<Measurement>
   ): Promise<Measurement> {
     return this.measurementService.update(id, measurementData);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: number): Promise<void> {
+  remove(@Param('id') id: string): Promise<void> {
     return this.measurementService.remove(id);
   }
 }
+
+

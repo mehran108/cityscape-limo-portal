@@ -1,11 +1,8 @@
 import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
 import Stripe from 'stripe';
 import { ConfigService } from '@nestjs/config';
-import { Repository } from 'typeorm';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Payment } from './payment';
 import { MailerService } from '@nestjs-modules/mailer';
-import { Booking } from '../booking/booking';
+import { FirebaseService } from '../firebase/firebase.service';
 
 @Injectable()
 export class PaymentService {
@@ -13,15 +10,14 @@ export class PaymentService {
 
   constructor(
     private configService: ConfigService,
-    @InjectRepository(Payment) private paymentRepository: Repository<Payment>,
-    @InjectRepository(Booking) private BookingRepository: Repository<Booking>,
-    private readonly mailerService: MailerService, // ✅ Inject MailerService
+    private readonly firebase: FirebaseService,
+    private readonly mailerService: MailerService,
   ) {
     this.stripe = new Stripe(this.configService.get<string>('STRIPE_SECRET_KEY'));
   }
 
   // ✅ Create Stripe Checkout Session
-  async createCheckoutSession(amount: number, customerEmail: string, bookingId: number) {
+  async createCheckoutSession(amount: number, customerEmail: string, bookingId: string) {
     try {
       const session = await this.stripe.checkout.sessions.create({
         payment_method_types: ['card'],
@@ -46,7 +42,7 @@ export class PaymentService {
       throw new HttpException(error.message, HttpStatus.INTERNAL_SERVER_ERROR);
     }
   }
-  async verifyPayment(sessionId: string, bookingId: number) {
+  async verifyPayment(sessionId: string, bookingId: string) {
     try {
       const session = await this.stripe.checkout.sessions.retrieve(sessionId);
   
@@ -61,24 +57,21 @@ export class PaymentService {
     }
   }
   // ✅ Store Payment in Database & Send Email
-  async processPayment(sessionId: string, amount: number, currency: string, email: string, bookingId: number) {
-    const payment = this.paymentRepository.create({
+  async processPayment(sessionId: string, amount: number, currency: string, email: string, bookingId: string) {
+    await this.firebase.collection('payments').add({
       stripeSessionId: sessionId,
       amount,
       currency,
       status: 'Completed',
       customerEmail: email,
-      bookingId
+      booking_id: String(bookingId),
+      createdAt: new Date(),
     });
 
-    await this.paymentRepository.save(payment);
-    let booking = await this.BookingRepository.findOne({where: {id: bookingId}});
-    booking  = {
-      ...booking,
-      status: 'Confirmed'
+    if (bookingId) {
+      await this.firebase.collection('bookings').doc(String(bookingId)).update({ status: 'Confirmed' });
     }
-    await this.BookingRepository.save(booking);
-    // ✅ Send Payment Confirmation Email
+
     await this.sendPaymentConfirmationEmail(email, amount, sessionId);
   }
 

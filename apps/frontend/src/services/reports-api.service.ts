@@ -71,13 +71,13 @@ export class ReportsApiService {
     return this.http.get(`${this.BASE_URL}/reports/overdue-orders`);
   }
 
-  getOrderFinancialReport(orderId?: number): Observable<any> {
+  getOrderFinancialReport(orderId?: string): Observable<any> {
     let url = `${this.BASE_URL}/reports/order-financial`;
     if (orderId) url += `?orderId=${orderId}`;
     return this.http.get(url);
   }
 
-  getOrderItemFinancialBreakdown(orderId: number): Observable<any> {
+  getOrderItemFinancialBreakdown(orderId: string): Observable<any> {
     return this.http.get(`${this.BASE_URL}/reports/order-financial/${orderId}/items`);
   }
 

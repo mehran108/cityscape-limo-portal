@@ -52,11 +52,10 @@ export class ReportsController {
     @Query('endDate') endDate?: string,
     @Query('workerId') workerId?: string
   ) {
-    const workerIdNum = workerId ? parseInt(workerId) : undefined;
     return await this.reportsService.getWorkerEarningsReport(
       startDate,
       endDate,
-      workerIdNum
+      workerId
     );
   }
 
@@ -145,8 +144,7 @@ export class ReportsController {
    */
   @Get('order-financial')
   async getOrderFinancialReport(@Query('orderId') orderId?: string) {
-    const orderIdNum = orderId ? parseInt(orderId) : undefined;
-    return await this.reportsService.getOrderFinancialReport(orderIdNum);
+    return await this.reportsService.getOrderFinancialReport(orderId);
   }
 
   /**
@@ -156,9 +154,7 @@ export class ReportsController {
    */
   @Get('order-financial/:orderId/items')
   async getOrderItemFinancialBreakdown(@Param('orderId') orderId: string) {
-    return await this.reportsService.getOrderItemFinancialBreakdown(
-      parseInt(orderId)
-    );
+    return await this.reportsService.getOrderItemFinancialBreakdown(orderId);
   }
 
   /**
@@ -207,3 +203,5 @@ export class ReportsController {
     return await this.reportsService.getDashboardSummary();
   }
 }
+
+

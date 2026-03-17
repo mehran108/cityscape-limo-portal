@@ -23,7 +23,7 @@ export class BookingFormComponent implements OnInit {
   activeIndex = 0;
   minDate: Date = new Date();
   editMode = false;
-  bookingId = 0;
+  bookingId = '';
   isLoading = false;
   
   // Form data
@@ -130,7 +130,7 @@ export class BookingFormComponent implements OnInit {
     // Check for booking ID and activeIndex in query params
     this.route.queryParams.subscribe(params => {
       if (params['id']) {
-        this.bookingId = parseInt(params['id']);
+        this.bookingId = params['id'];
         this.editMode = true;
         this.loadBookingData(this.bookingId);
       }
@@ -552,7 +552,7 @@ export class BookingFormComponent implements OnInit {
       });
   }
 
-  loadBookingData(id: number) {
+  loadBookingData(id: string) {
     this.isLoading = true;
     this.http.get(`${environment.AppBooking}/${id}`).subscribe({
       next: (booking: any) => {

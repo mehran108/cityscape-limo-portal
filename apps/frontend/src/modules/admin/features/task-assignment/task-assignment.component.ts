@@ -30,7 +30,7 @@ import { TableModule } from 'primeng/table';
 })
 export class TaskAssignmentComponent implements OnInit {
   assignmentForm!: FormGroup;
-  orderId!: number;
+  orderId!: string;
   order: any = null;
   orderItems: any[] = [];
   workers: any[] = [];
@@ -52,7 +52,7 @@ export class TaskAssignmentComponent implements OnInit {
     
     this.route.queryParams.subscribe(params => {
       if (params['orderId']) {
-        this.orderId = +params['orderId'];
+        this.orderId = params['orderId'];
         this.loadOrder();
       }
     });

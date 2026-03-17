@@ -1,82 +1,60 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { FirebaseService } from '../firebase/firebase.service';
 import { OrderItem } from './order-item';
-import { TailorOrder } from '../tailor-order/tailor-order';
-import { Measurement } from '../measurement/measurement';
 
 @Injectable()
 export class OrderItemService {
-  constructor(
-    @InjectRepository(OrderItem)
-    private readonly itemRepository: Repository<OrderItem>,
-    @InjectRepository(TailorOrder)
-    private readonly orderRepository: Repository<TailorOrder>,
-    @InjectRepository(Measurement)
-    private readonly measurementRepository: Repository<Measurement>
-  ) {}
+  private readonly COLLECTION = 'order_items';
+
+  constructor(private readonly firebase: FirebaseService) {}
+
+  private toEntity(id: string, data: any): OrderItem {
+    return { id, ...data } as any;
+  }
 
   async create(itemData: Partial<OrderItem>): Promise<OrderItem> {
     const { order, measurement, ...data } = itemData as any;
-    
-    const orderEntity = await this.orderRepository.findOne({
-      where: { id: order?.id || order }
-    });
+    const orderId = order?.id ?? order;
+    const orderDoc = await this.firebase.collection('tailor_orders').doc(orderId).get();
+    if (!orderDoc.exists) throw new NotFoundException('Order not found');
 
-    if (!orderEntity) {
-      throw new NotFoundException('Order not found');
+    const measurementId = measurement?.id ?? measurement ?? null;
+    if (measurementId) {
+      const mDoc = await this.firebase.collection('measurements').doc(measurementId).get();
+      if (!mDoc.exists) throw new NotFoundException('Measurement not found');
     }
 
-    let measurementEntity = null;
-    if (measurement) {
-      measurementEntity = await this.measurementRepository.findOne({
-        where: { id: measurement?.id || measurement }
-      });
-    }
-
-    const newItem = {
-      ...data,
-      order: orderEntity,
-      measurement: measurementEntity
-    };
-    
-    return await this.itemRepository.save(newItem);
+    const payload = { ...data, order_id: orderId, measurement_id: measurementId };
+    const ref = await this.firebase.collection(this.COLLECTION).add(payload);
+    return this.toEntity(ref.id, payload);
   }
 
   async findAll(): Promise<OrderItem[]> {
-    return await this.itemRepository.find({
-      relations: ['order', 'order.customer', 'measurement', 'task_assignments']
-    });
+    const snap = await this.firebase.collection(this.COLLECTION).get();
+    return snap.docs.map(d => this.toEntity(d.id, d.data()));
   }
 
-  async findOne(id: number): Promise<OrderItem> {
-    const item = await this.itemRepository.findOne({
-      where: { id },
-      relations: ['order', 'order.customer', 'measurement', 'task_assignments', 'task_assignments.worker']
-    });
-    
-    if (!item) {
-      throw new NotFoundException(`Order item with ID ${id} not found`);
-    }
-    
-    return item;
+  async findOne(id: string): Promise<OrderItem> {
+    const doc = await this.firebase.collection(this.COLLECTION).doc(id).get();
+    if (!doc.exists) throw new NotFoundException(`Order item with ID ${id} not found`);
+    return this.toEntity(doc.id, doc.data());
   }
 
-  async findByOrder(orderId: number): Promise<OrderItem[]> {
-    return await this.itemRepository.find({
-      where: { order: { id: orderId } },
-      relations: ['measurement', 'task_assignments', 'task_assignments.worker']
-    });
+  async findByOrder(orderId: string): Promise<OrderItem[]> {
+    const snap = await this.firebase.collection(this.COLLECTION)
+      .where('order_id', '==', orderId).get();
+    return snap.docs.map(d => this.toEntity(d.id, d.data()));
   }
 
-  async update(id: number, itemData: Partial<OrderItem>): Promise<OrderItem> {
-    const item = await this.findOne(id);
-    Object.assign(item, itemData);
-    return await this.itemRepository.save(item);
+  async update(id: string, itemData: Partial<OrderItem>): Promise<OrderItem> {
+    await this.findOne(id);
+    const { id: _id, ...payload } = itemData as any;
+    await this.firebase.collection(this.COLLECTION).doc(id).update(payload);
+    return this.findOne(id);
   }
 
-  async remove(id: number): Promise<void> {
-    const item = await this.findOne(id);
-    await this.itemRepository.remove(item);
+  async remove(id: string): Promise<void> {
+    await this.findOne(id);
+    await this.firebase.collection(this.COLLECTION).doc(id).delete();
   }
 }

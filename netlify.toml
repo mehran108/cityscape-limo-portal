@@ -1,0 +1,11 @@
+[build]
+  command = "node scripts/set-backend-url.js && npx nx build frontend --configuration=production"
+  publish = "dist/apps/frontend/browser"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

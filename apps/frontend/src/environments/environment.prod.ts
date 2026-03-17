@@ -1,4 +1,7 @@
-export const baseURL = `http://134.255.183.95:3100/api`;
+// BACKEND_URL is injected at Netlify build time via scripts/set-backend-url.js
+// Set BACKEND_URL environment variable in Netlify dashboard to your Render backend URL
+// e.g. https://tailor-app-backend.onrender.com
+export const baseURL = `https://YOUR_RENDER_BACKEND_URL/api`;
 export const environment = {
     GOOGLE: {
       CLIENT_ID: `933155221264-8onrdc0gm9psqksgvrg6maok7mml137q.apps.googleusercontent.com`,

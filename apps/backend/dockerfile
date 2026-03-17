@@ -1,25 +1,15 @@
-# Use Node.js base image
-FROM node:20
-
-# Set working directory inside the container
+# Stage 1: Build
+FROM node:20-alpine AS builder
 WORKDIR /app
-
-# Copy package.json and install dependencies (from root)
-COPY package.json package-lock.json ./
-COPY nx.json ./
-COPY tsconfig.base.json ./
-
-# Copy the whole monorepo workspace
+COPY package.json package-lock.json nx.json tsconfig.base.json ./
+RUN npm ci
 COPY . .
+RUN npx nx build backend
 
-# Install dependencies
-RUN npm install --only=production
-
-# Build the NestJS backend
-RUN npm run backend
-
-# Expose port 3100 for the backend
-EXPOSE 3100
-
-# Start the backend application
+# Stage 2: Run
+FROM node:20-alpine
+WORKDIR /app
+COPY --from=builder /app/dist/apps/backend ./dist/apps/backend
+RUN cd dist/apps/backend && npm install --omit=dev 2>/dev/null || true
+EXPOSE 3000
 CMD ["node", "dist/apps/backend/main.js"]

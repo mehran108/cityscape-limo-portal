@@ -174,10 +174,33 @@ export class SalesReportComponent implements OnInit {
   }
 
   calculateTotals() {
-    this.totalOrders = this.salesData.reduce((sum, item) => sum + Number(item.total_orders), 0);
-    this.totalSales = this.salesData.reduce((sum, item) => sum + Number(item.total_sales), 0);
-    this.totalAdvance = this.salesData.reduce((sum, item) => sum + Number(item.total_advance), 0);
-    this.totalBalance = this.salesData.reduce((sum, item) => sum + Number(item.total_balance), 0);
+    try {
+      this.totalOrders = (this.salesData || []).reduce((sum, item) => {
+        const val = Number(item?.total_orders);
+        return sum + (isNaN(val) ? 0 : val);
+      }, 0);
+      
+      this.totalSales = (this.salesData || []).reduce((sum, item) => {
+        const val = Number(item?.total_sales);
+        return sum + (isNaN(val) ? 0 : val);
+      }, 0);
+      
+      this.totalAdvance = (this.salesData || []).reduce((sum, item) => {
+        const val = Number(item?.total_advance);
+        return sum + (isNaN(val) ? 0 : val);
+      }, 0);
+      
+      this.totalBalance = (this.salesData || []).reduce((sum, item) => {
+        const val = Number(item?.total_balance);
+        return sum + (isNaN(val) ? 0 : val);
+      }, 0);
+    } catch (error) {
+      console.error('Error calculating totals:', error);
+      this.totalOrders = 0;
+      this.totalSales = 0;
+      this.totalAdvance = 0;
+      this.totalBalance = 0;
+    }
   }
 
   updateChart() {

@@ -208,9 +208,29 @@ export class WorkerPaymentDuesReportComponent implements OnInit {
   }
 
   calculateTotals() {
-    this.workersWithDues = this.duesData.length;
-    this.totalEarned = this.duesData.reduce((sum, item) => sum + (Number(item.total_earned) || 0), 0);
-    this.totalPaid = this.duesData.reduce((sum, item) => sum + (Number(item.total_paid) || 0), 0);
-    this.totalDue = this.duesData.reduce((sum, item) => sum + (Number(item.balance_due) || 0), 0);
+    try {
+      this.workersWithDues = (this.duesData || []).length;
+      
+      this.totalEarned = (this.duesData || []).reduce((sum, item) => {
+        const val = Number(item?.total_earned);
+        return sum + (isNaN(val) ? 0 : val);
+      }, 0);
+      
+      this.totalPaid = (this.duesData || []).reduce((sum, item) => {
+        const val = Number(item?.total_paid);
+        return sum + (isNaN(val) ? 0 : val);
+      }, 0);
+      
+      this.totalDue = (this.duesData || []).reduce((sum, item) => {
+        const val = Number(item?.balance_due);
+        return sum + (isNaN(val) ? 0 : val);
+      }, 0);
+    } catch (error) {
+      console.error('Error calculating totals:', error);
+      this.workersWithDues = 0;
+      this.totalEarned = 0;
+      this.totalPaid = 0;
+      this.totalDue = 0;
+    }
   }
 }

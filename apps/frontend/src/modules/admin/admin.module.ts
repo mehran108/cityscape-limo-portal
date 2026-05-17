@@ -3,14 +3,8 @@ import { CommonModule } from '@angular/common';
 import { AdminComponent } from './admin.component';
 import { CustomerComponent } from './features/customer/customer.component';
 import { CustomerFormComponent } from './features/customer/customer-form/customer-form.component';
-import { BookingComponent } from './features/booking/booking.component';
-import { BookingFormComponent } from './features/booking/booking-form/booking-form.component';
 import { Route, RouterModule } from '@angular/router';
 import { UIModule } from '../../shared/ui.module';
-import { MapLocationComponent } from '../../shared/components/map-location/map-location.component';
-import { PaymentSuccessComponent } from '../../shared/components/payment-success/payment-success.component';
-import { PaymentFailedComponent } from '../../shared/components/payment-failed/payment-failed.component';
-import { BookingSummaryComponent } from '../../shared/components/booking-summary/booking-summary.component';
 import { AppMasterGuard } from '../../guards/app-master.guard';
 import { SidebarComponent } from './features/sidebar/sidebar.component';
 const routes: Route[] = [
@@ -102,16 +96,6 @@ const routes: Route[] = [
         path: 'reports',
         loadChildren: () => import('./features/reports/reports.routes').then(m => m.REPORTS_ROUTES)
       },
-      
-      // Legacy routes for limo booking system
-      {
-        path: 'bookings',
-        component: BookingComponent,
-      },
-      {
-        path: 'booking-form',
-        component: BookingFormComponent,
-      },
       {
         path: 'customer-form',
         component: CustomerFormComponent,
@@ -125,35 +109,19 @@ const routes: Route[] = [
       }
     ],
   },
-  {
-    path: 'booking-summary',
-    component: BookingSummaryComponent,
-  },
-  {
-    path: 'payment-success',
-    component: PaymentSuccessComponent,
-  },
-  {
-    path: 'payment-failed',
-    component: PaymentFailedComponent,
-  },
 ];
 
 @NgModule({
   imports: [
     CommonModule, 
     RouterModule.forChild(routes), 
-    UIModule, 
-    MapLocationComponent,
-    BookingSummaryComponent,
+    UIModule,
     SidebarComponent
   ],
   declarations: [
     AdminComponent,
     CustomerComponent,
-    CustomerFormComponent,
-    BookingComponent,
-    BookingFormComponent
+    CustomerFormComponent
     
   ],
 })

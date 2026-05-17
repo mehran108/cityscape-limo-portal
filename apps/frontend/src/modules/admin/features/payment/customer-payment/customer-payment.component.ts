@@ -96,11 +96,21 @@ export class CustomerPaymentComponent implements OnInit {
   }
 
   calculateOrderBalance(order: any): number {
-    const totalPrice = order.total_price || 0;
-    const advancePaid = order.advance_paid || 0;
-    // Calculate additional payments if available
-    const additionalPayments = order.payments?.reduce((sum: number, p: any) => sum + (p.amount || 0), 0) || 0;
-    return totalPrice - advancePaid - additionalPayments;
+    try {
+      if (!order) return 0;
+      
+      const totalPrice = Number(order.total_price) || 0;
+      const advancePaid = Number(order.advance_paid) || 0;
+      const additionalPayments = Array.isArray(order.payments)
+        ? order.payments.reduce((sum: number, p: any) => sum + (Number(p?.amount) || 0), 0)
+        : 0;
+      
+      const balance = totalPrice - advancePaid - additionalPayments;
+      return Math.max(0, Math.round(balance * 100) / 100); // Ensure non-negative, round to 2 decimals
+    } catch (error) {
+      console.error('Error calculating balance:', error);
+      return 0;
+    }
   }
 
   loadOrder() {
@@ -136,11 +146,20 @@ export class CustomerPaymentComponent implements OnInit {
   }
 
   getTotalPaid(): number {
-    const order = this.paymentForm.get('order')?.value;
-    if (!order) return 0;
-    const advancePaid = order.advance_paid || 0;
-    const additionalPayments = order.payments?.reduce((sum: number, p: any) => sum + (p.amount || 0), 0) || 0;
-    return advancePaid + additionalPayments;
+    try {
+      const order = this.paymentForm.get('order')?.value;
+      if (!order) return 0;
+      
+      const advancePaid = Number(order.advance_paid) || 0;
+      const additionalPayments = Array.isArray(order.payments)
+        ? order.payments.reduce((sum: number, p: any) => sum + (Number(p?.amount) || 0), 0)
+        : 0;
+      
+      return Math.round((advancePaid + additionalPayments) * 100) / 100;
+    } catch (error) {
+      console.error('Error calculating total paid:', error);
+      return 0;
+    }
   }
 
   onSubmit() {

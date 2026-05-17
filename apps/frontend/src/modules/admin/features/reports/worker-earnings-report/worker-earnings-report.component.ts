@@ -236,8 +236,21 @@ export class WorkerEarningsReportComponent implements OnInit {
   }
 
   calculateTotals() {
-    this.totalTasks = this.earningsData.reduce((sum, item) => sum + (Number(item.tasksCompleted) || 0), 0);
-    this.totalEarnings = this.earningsData.reduce((sum, item) => sum + (Number(item.totalEarned) || 0), 0);
+    try {
+      this.totalTasks = (this.earningsData || []).reduce((sum, item) => {
+        const val = Number(item?.tasksCompleted);
+        return sum + (isNaN(val) ? 0 : val);
+      }, 0);
+      
+      this.totalEarnings = (this.earningsData || []).reduce((sum, item) => {
+        const val = Number(item?.totalEarned);
+        return sum + (isNaN(val) ? 0 : val);
+      }, 0);
+    } catch (error) {
+      console.error('Error calculating totals:', error);
+      this.totalTasks = 0;
+      this.totalEarnings = 0;
+    }
   }
 
   formatDate(date: Date): string {

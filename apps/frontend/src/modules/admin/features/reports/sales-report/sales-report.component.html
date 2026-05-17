@@ -101,11 +101,11 @@
         </ng-template>
         <ng-template pTemplate="body" let-item>
           <tr>
-            <td>{{ formatWeekRange(item.week_start, item.week_end) }}</td>
-            <td class="text-right">{{ item.total_orders }}</td>
-            <td class="text-right">₨{{ item.total_sales | number:'1.2-2' }}</td>
-            <td class="text-right">₨{{ item.total_advance | number:'1.2-2' }}</td>
-            <td class="text-right">₨{{ item.total_balance | number:'1.2-2' }}</td>
+            <td>{{ formatWeekRange(item?.week_start, item?.week_end) }}</td>
+            <td class="text-right">{{ item?.total_orders || 0 }}</td>
+            <td class="text-right">₨{{ (item?.total_sales || 0) | number:'1.2-2' }}</td>
+            <td class="text-right">₨{{ (item?.total_advance || 0) | number:'1.2-2' }}</td>
+            <td class="text-right">₨{{ (item?.total_balance || 0) | number:'1.2-2' }}</td>
           </tr>
         </ng-template>
         <ng-template pTemplate="emptymessage">

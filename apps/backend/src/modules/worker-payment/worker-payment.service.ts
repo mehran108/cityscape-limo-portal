@@ -28,22 +28,23 @@ export class WorkerPaymentService {
     // Calculate current pending earnings
     const totalEarned = workerEntity.assignments
       .filter(a => a.status === 'COMPLETED')
-      .reduce((sum, assignment) => sum + Number(assignment.rate), 0);
+      .reduce((sum, assignment) => sum + Number(assignment.rate || 0), 0);
 
     const totalPaid = workerEntity.payments
-      .reduce((sum, payment) => sum + Number(payment.amount), 0);
+      .reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
 
-    const pending = totalEarned - totalPaid;
+    const pending = Math.max(0, totalEarned - totalPaid);
 
     // Validate payment amount
-    if (Number(amount) > pending) {
-      throw new BadRequestException(
-        `Payment amount ₨${amount} exceeds unpaid earnings of ₨${pending}`
-      );
-    }
-
-    if (Number(amount) <= 0) {
+    const paymentAmount = Number(amount) || 0;
+    if (paymentAmount <= 0) {
       throw new BadRequestException('Payment amount must be greater than zero');
+    }
+    
+    if (paymentAmount > pending) {
+      throw new BadRequestException(
+        `Payment amount ₨${paymentAmount} exceeds unpaid earnings of ₨${pending}`
+      );
     }
 
     const newPayment = {

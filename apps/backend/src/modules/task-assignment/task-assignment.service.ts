@@ -120,7 +120,20 @@ export class TaskAssignmentService {
   }
 
   async updateStatus(id: number, status: TaskStatus): Promise<TaskAssignment> {
+    const validStatuses = Object.values(TaskStatus);
+    if (!validStatuses.includes(status)) {
+      throw new BadRequestException(
+        `Invalid status '${status}'. Must be one of: ${validStatuses.join(', ')}`
+      );
+    }
+
     const assignment = await this.findOne(id);
+    
+    // Validate status transitions
+    if (assignment.status === TaskStatus.COMPLETED) {
+      throw new BadRequestException('Cannot change status of a completed task');
+    }
+    
     assignment.status = status;
     
     if (status === TaskStatus.COMPLETED) {

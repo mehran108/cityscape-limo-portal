@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { baseURL } from '../environments/environment';
 
@@ -13,8 +13,34 @@ export class TailorApiService {
   constructor(private http: HttpClient) {}
 
   private handleError(error: any): Observable<never> {
-    console.error('API Error:', error);
-    throw error;
+    let errorMessage = 'An error occurred. Please try again later.';
+    
+    if (error.error instanceof ErrorEvent) {
+      errorMessage = `Error: ${error.error.message}`;
+    } else if (error.status) {
+      switch (error.status) {
+        case 400:
+          errorMessage = 'Invalid request. Please check your input.';
+          break;
+        case 401:
+          errorMessage = 'Unauthorized. Please login again.';
+          break;
+        case 403:
+          errorMessage = 'You do not have permission to perform this action.';
+          break;
+        case 404:
+          errorMessage = 'Resource not found.';
+          break;
+        case 500:
+          errorMessage = 'Server error. Please contact support.';
+          break;
+        default:
+          errorMessage = error.error?.message || `Error: ${error.status}`;
+      }
+    }
+    
+    console.error('API Error:', { status: error.status, message: errorMessage });
+    return throwError(() => new Error(errorMessage));
   }
 
   // ─────────────────────────────────────────────────────

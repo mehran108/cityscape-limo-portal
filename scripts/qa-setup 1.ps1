@@ -434,7 +434,7 @@ Ensure-NodeLts
 Ensure-Mysql
 
 $defaultRepoUrl = if ($env:TAILOR_APP_REPO) { $env:TAILOR_APP_REPO } else { 'https://github.com/mehran108/cityscape-limo-portal.git' }
-$defaultBranch = if ($env:TAILOR_APP_BRANCH) { $env:TAILOR_APP_BRANCH } else { 'tailor-app' }
+$defaultBranch = if ($env:TAILOR_APP_BRANCH) { $env:TAILOR_APP_BRANCH } else { 'tailor-app-revamp' }
 $defaultDir = Join-Path $env:USERPROFILE 'Tailor-App'
 
 $repoUrl = Read-Host ('    Repo URL [' + $defaultRepoUrl + ']')

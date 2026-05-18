@@ -137,35 +137,93 @@ function Install-IfLockChanged([string]$RepoDir, [string]$Lockfile, [string]$Bef
   }
 }
 
+function Test-PortListening([int]$Port) {
+  # Query the Windows TCP listening table directly. This is far more reliable
+  # than a TcpClient handshake because it doesn't care about IP binding,
+  # IPv4/IPv6 stack, firewall rules, or HTTP/HTTPS protocol.
+  try {
+    $conn = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction Stop
+    return ($null -ne $conn)
+  }
+  catch {
+    return $false
+  }
+}
+
+function Wait-ForPort([int]$Port, [string]$Label, [int]$MaxSeconds = 120) {
+  Write-Step "Waiting for $Label to start listening on port $Port"
+  $deadline = (Get-Date).AddSeconds($MaxSeconds)
+  while ((Get-Date) -lt $deadline) {
+    if (Test-PortListening $Port) {
+      Write-Ok "$Label is listening on port $Port"
+      return
+    }
+    Start-Sleep -Seconds 1
+  }
+  Exit-Friendly "$Label did not start listening on port $Port within $MaxSeconds seconds." 'Check the process window for errors and re-run.'
+}
+
+function Resolve-AppUrl([string]$HostName, [int]$Port, [string]$PathSuffix = '') {
+  # Port is already confirmed listening. Probe https first (most dev servers default to it),
+  # then http. Use a raw TCP/TLS handshake to avoid PS 5.1 SSL cert quirks.
+  $httpsUrl = "https://${HostName}:${Port}${PathSuffix}"
+  $httpUrl  = "http://${HostName}:${Port}${PathSuffix}"
+
+  # Try a quick TLS handshake to see if the port speaks SSL
+  $client = New-Object System.Net.Sockets.TcpClient
+  try {
+    if ($client.ConnectAsync($HostName, $Port).Wait(2000)) {
+      $stream = $client.GetStream()
+      $ssl = New-Object System.Net.Security.SslStream($stream, $false, ([System.Net.Security.RemoteCertificateValidationCallback]{ $true }))
+      try {
+        $ssl.AuthenticateAsClient($HostName)
+        return $httpsUrl
+      }
+      catch {
+        return $httpUrl
+      }
+      finally {
+        $ssl.Dispose()
+      }
+    }
+  }
+  catch { }
+  finally {
+    $client.Close()
+  }
+  return $httpsUrl
+}
+
 function Start-App([string]$RepoDir) {
   $apiPort = Detect-BackendPort $RepoDir
   $uiPort = 4200
 
-  $apiCmd = "cd `"$RepoDir`"; npm run backend"
-  $uiCmd = "cd `"$RepoDir`"; npm run frontend"
-
-  Write-Step 'Launching backend and frontend'
-  Start-Process powershell -ArgumentList '-NoExit', '-Command', $apiCmd | Out-Null
-  Start-Sleep -Seconds 4
-  Start-Process powershell -ArgumentList '-NoExit', '-Command', $uiCmd | Out-Null
-
-  Write-Step 'Waiting for frontend to become available'
-  for ($i = 0; $i -lt 60; $i++) {
-    try {
-      Invoke-WebRequest -UseBasicParsing -Uri "http://localhost:$uiPort" -TimeoutSec 2 | Out-Null
-      break
-    }
-    catch {
-      Start-Sleep -Seconds 2
-    }
+  # Prepend node_modules\.bin to PATH in this process so all child processes inherit it.
+  $binPath = Join-Path $RepoDir 'node_modules\.bin'
+  if ($env:PATH -notlike "*$binPath*") {
+    $env:PATH = "$binPath;" + $env:PATH
   }
 
-  Start-Process "http://localhost:$uiPort" | Out-Null
+  Write-Step 'Launching backend'
+  Start-Process powershell -WorkingDirectory $RepoDir -ArgumentList '-NoExit', '-Command', 'npm run backend' | Out-Null
+  Wait-ForPort $apiPort 'backend'
+  $apiUrl = Resolve-AppUrl 'localhost' $apiPort '/api'
+  Write-Host ''
+  Write-Host "    Backend is up and available at $apiUrl" -ForegroundColor Green
+  Write-Host '    Now starting the frontend. Please wait...' -ForegroundColor Cyan
+  Write-Host ''
+
+  Write-Step 'Launching frontend'
+  Start-Process powershell -WorkingDirectory $RepoDir -ArgumentList '-NoExit', '-Command', 'npm run frontend' | Out-Null
+  Wait-ForPort $uiPort 'frontend'
+  $uiUrl = Resolve-AppUrl 'localhost' $uiPort
+
+  Start-Process $uiUrl | Out-Null
 
   Write-Host ''
   Write-Host 'Tailor-App is running.' -ForegroundColor Green
-  Write-Host "Backend: http://localhost:$apiPort/api" -ForegroundColor Green
-  Write-Host "Frontend: http://localhost:$uiPort" -ForegroundColor Green
+  Write-Host "Backend:  $apiUrl" -ForegroundColor Green
+  Write-Host "Frontend: $uiUrl" -ForegroundColor Green
   Write-Host 'QA Test Account:' -ForegroundColor Cyan
   Write-Host '  Email: qa@tailor.app' -ForegroundColor Yellow
   Write-Host '  Password: QaTest@1234' -ForegroundColor Yellow

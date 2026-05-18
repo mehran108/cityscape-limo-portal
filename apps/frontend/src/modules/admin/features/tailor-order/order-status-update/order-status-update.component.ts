@@ -6,7 +6,7 @@ import { TailorApiService } from '../../../../../services/tailor-api.service';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { MessageService } from 'primeng/api';
 
 @Component({
@@ -18,7 +18,7 @@ import { MessageService } from 'primeng/api';
     CardModule,
     ButtonModule,
     ToastModule,
-    DropdownModule
+    SelectModule
   ],
   providers: [MessageService],
   templateUrl: './order-status-update.component.html',

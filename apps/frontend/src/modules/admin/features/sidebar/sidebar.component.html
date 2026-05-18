@@ -1,53 +1,60 @@
-<div class="sidebar" [class.collapsed]="isCollapsed">
-  <!-- Sidebar Header -->
+<!-- Mobile overlay -->
+<div class="sidebar-overlay"
+  [class.active]="mobileOpen"
+  (click)="closeMobile()">
+</div>
+
+<nav class="sidebar" [class.collapsed]="isCollapsed" [class.mobile-open]="mobileOpen">
+
+  <!-- Header -->
   <div class="sidebar-header">
-    <div class="logo-container">
-      <i class="pi pi-scissors logo-icon"></i>
+    <div class="sidebar-logo">
+      <span class="logo-icon">✂</span>
       <span class="logo-text" *ngIf="!isCollapsed">Tailor MS</span>
     </div>
-    <button class="toggle-btn" (click)="toggleSidebar()" *ngIf="!isCollapsed">
-      <i class="pi pi-angle-left"></i>
+    <button class="sidebar-toggle" (click)="toggleSidebar()"
+      [pTooltip]="isCollapsed ? 'Expand sidebar' : ''"
+      tooltipPosition="right">
+      <i [class]="isCollapsed ? 'pi pi-chevron-right' : 'pi pi-chevron-left'"></i>
     </button>
   </div>
 
-  <!-- Expand Button when collapsed -->
-  <button class="expand-btn" (click)="toggleSidebar()" *ngIf="isCollapsed">
-    <i class="pi pi-angle-right"></i>
-  </button>
+  <!-- Navigation -->
+  <div class="sidebar-body">
+    <div class="menu-group" *ngFor="let group of menuGroups">
+      <span class="menu-group-label" *ngIf="!isCollapsed">{{ group.label }}</span>
+      <div class="menu-group-divider" *ngIf="isCollapsed"></div>
 
-  <!-- Navigation Menu -->
-  <nav class="sidebar-nav">
-    <ul>
-      <li *ngFor="let item of menuItems" 
-          [class.active]="isActive(item.route)"
-          (click)="onItemClick(item.route)"
-          [pTooltip]="item.label"
-          [tooltipPosition]="'right'"
-          [tooltipDisabled]="!isCollapsed">
+      <a class="menu-item"
+        *ngFor="let item of group.items"
+        [class.active]="isActive(item.route)"
+        (click)="onItemClick(item.route)"
+        [pTooltip]="isCollapsed ? item.label : ''"
+        tooltipPosition="right">
         <i [class]="item.icon"></i>
-        <span class="menu-label" *ngIf="!isCollapsed">{{ item.label }}</span>
-        <span class="badge" *ngIf="item.badge && !isCollapsed">{{ item.badge }}</span>
-      </li>
-    </ul>
-  </nav>
+        <span class="menu-item-label" *ngIf="!isCollapsed">{{ item.label }}</span>
+        <span class="menu-badge" *ngIf="item.badge && !isCollapsed">{{ item.badge }}</span>
+      </a>
+    </div>
+  </div>
 
-  <!-- Sidebar Footer -->
+  <!-- Footer -->
   <div class="sidebar-footer">
-    <div class="user-info" *ngIf="!isCollapsed">
+    <div class="user-row" *ngIf="!isCollapsed">
       <div class="user-avatar">
         <i class="pi pi-user"></i>
       </div>
-      <div class="user-details">
+      <div class="user-info">
         <span class="user-name">Admin</span>
         <span class="user-role">Administrator</span>
       </div>
     </div>
-    <button class="logout-btn" (click)="logout()" 
-            [pTooltip]="'Logout'"
-            [tooltipPosition]="'right'"
-            [tooltipDisabled]="!isCollapsed">
+    <button class="logout-btn"
+      (click)="logout()"
+      [pTooltip]="isCollapsed ? 'Logout' : ''"
+      tooltipPosition="right">
       <i class="pi pi-sign-out"></i>
       <span *ngIf="!isCollapsed">Logout</span>
     </button>
   </div>
-</div> 
+</nav>

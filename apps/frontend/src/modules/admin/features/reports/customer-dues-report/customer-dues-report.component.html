@@ -1,0 +1,128 @@
+<p-toast></p-toast>
+
+<!-- Page Header -->
+<div class="page-header">
+  <div>
+    <h1><i class="pi pi-users"></i> Customer Due Report</h1>
+    <p class="page-subtitle">{{ duesData.length }} customer{{ duesData.length !== 1 ? 's' : '' }} with pending balances</p>
+  </div>
+  <div class="page-actions">
+    <p-button label="Refresh" icon="pi pi-refresh" size="small" [outlined]="true" [loading]="loading" (onClick)="loadReport()"></p-button>
+  </div>
+</div>
+
+<!-- Summary Strip -->
+<div class="summary-strip">
+  <div class="summary-stat">
+    <div class="stat-icon stat-red"><i class="pi pi-users"></i></div>
+    <div class="stat-body">
+      <span class="stat-label">Customers with Dues</span>
+      <span class="stat-value text-red">{{ duesData.length }}</span>
+      <span class="stat-sub">Pending payment</span>
+    </div>
+  </div>
+  <div class="summary-stat">
+    <div class="stat-icon stat-orange"><i class="pi pi-money-bill"></i></div>
+    <div class="stat-body">
+      <span class="stat-label">Total Outstanding</span>
+      <span class="stat-value text-orange">₨{{ totalDue | number:'1.0-0' }}</span>
+      <span class="stat-sub">Balance to collect</span>
+    </div>
+  </div>
+  <div class="summary-stat">
+    <div class="stat-icon stat-purple"><i class="pi pi-chart-bar"></i></div>
+    <div class="stat-body">
+      <span class="stat-label">Average Due</span>
+      <span class="stat-value text-purple">₨{{ (duesData.length ? totalDue / duesData.length : 0) | number:'1.0-0' }}</span>
+      <span class="stat-sub">Per customer</span>
+    </div>
+  </div>
+  <div class="summary-stat">
+    <div class="stat-icon stat-blue"><i class="pi pi-exclamation-triangle"></i></div>
+    <div class="stat-body">
+      <span class="stat-label">High Priority</span>
+      <span class="stat-value text-blue">{{ getHighPriorityCount() }}</span>
+      <span class="stat-sub">Above ₨10,000</span>
+    </div>
+  </div>
+</div>
+
+<!-- Table Card -->
+<div class="table-card">
+  <div class="table-card-header">
+    <div class="table-card-title">
+      <i class="pi pi-list"></i>
+      <span>Customer Balances</span>
+    </div>
+    <span class="record-badge">{{ duesData.length }} customers</span>
+  </div>
+
+  <p-table
+    [value]="duesData"
+    [loading]="loading"
+    [paginator]="true"
+    [rows]="15"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords}"
+    [globalFilterFields]="['customer_name', 'phone']"
+    styleClass="p-datatable-striped"
+    #dt>
+
+    <ng-template pTemplate="caption">
+      <div class="table-search">
+        <p-iconField iconPosition="left">
+          <p-inputIcon styleClass="pi pi-search"></p-inputIcon>
+          <input pInputText type="text"
+            (input)="dt.filterGlobal($any($event.target).value, 'contains')"
+            placeholder="Search by name or phone…" />
+        </p-iconField>
+      </div>
+    </ng-template>
+
+    <ng-template pTemplate="header">
+      <tr>
+        <th pSortableColumn="customer_name">Customer <p-sortIcon field="customer_name"></p-sortIcon></th>
+        <th style="width:160px;">Phone</th>
+        <th pSortableColumn="total_order_amount" style="text-align:right; width:160px;">Order Total <p-sortIcon field="total_order_amount"></p-sortIcon></th>
+        <th pSortableColumn="total_paid" style="text-align:right; width:150px;">Total Paid <p-sortIcon field="total_paid"></p-sortIcon></th>
+        <th pSortableColumn="balance_due" style="text-align:right; width:150px;">Balance Due <p-sortIcon field="balance_due"></p-sortIcon></th>
+        <th style="width:100px; text-align:center;">Priority</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-customer>
+      <tr>
+        <td>
+          <div class="customer-name">
+            <span class="customer-avatar">{{ (customer.customer_name || '?')[0].toUpperCase() }}</span>
+            <strong>{{ customer.customer_name || '—' }}</strong>
+          </div>
+        </td>
+        <td>{{ customer.phone || '—' }}</td>
+        <td style="text-align:right;">₨{{ (customer.total_order_amount || 0) | number:'1.0-0' }}</td>
+        <td style="text-align:right;" class="text-green">₨{{ (customer.total_paid || 0) | number:'1.0-0' }}</td>
+        <td style="text-align:right;">
+          <span class="due-amount">₨{{ (customer.balance_due || 0) | number:'1.0-0' }}</span>
+        </td>
+        <td style="text-align:center;">
+          <p-tag
+            [value]="customer.balance_due > 10000 ? 'High' : customer.balance_due > 5000 ? 'Medium' : 'Low'"
+            [severity]="customer.balance_due > 10000 ? 'danger' : customer.balance_due > 5000 ? 'warn' : 'info'">
+          </p-tag>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="6">
+          <div class="empty-state">
+            <i class="pi pi-check-circle"></i>
+            <h4>All Payments Cleared</h4>
+            <p>No customers with outstanding balances</p>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>

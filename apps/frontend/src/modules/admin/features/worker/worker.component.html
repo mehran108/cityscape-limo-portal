@@ -1,133 +1,158 @@
 <p-toast></p-toast>
 <p-confirmDialog></p-confirmDialog>
 
+<!-- Page Header -->
 <div class="page-header">
-  <div class="header-content">
-    <div class="header-title">
-      <h1>Workers Management</h1>
-      <p class="subtitle">Manage your tailoring workforce and their details</p>
-    </div>
-    <p-button 
-      label="Add New Worker" 
-      icon="pi pi-plus" 
-      (onClick)="addWorker()">
-    </p-button>
+  <div>
+    <h1><i class="pi pi-briefcase"></i> Workers Management</h1>
+    <p class="page-subtitle">Manage your tailoring workforce and their details</p>
+  </div>
+  <div class="page-actions">
+    <p-button label="Add New Worker" icon="pi pi-plus" (onClick)="addWorker()"></p-button>
   </div>
 </div>
 
-<p-card styleClass="mb-4">
-  <div class="flex gap-3 align-items-stretch flex-wrap">
-    <span class="p-input-icon-left flex-1" style="min-width: 300px;">
-      <i class="pi pi-search"></i>
-      <input 
-        pInputText 
-        type="text" 
-        [(ngModel)]="searchTerm"
-        (input)="onSearch()"
-        placeholder="Search by name or phone..." 
-        class="w-full"
-        style="padding: 0.75rem 1rem 0.75rem 2.5rem;" />
-    </span>
-    <p-button 
-      icon="pi pi-filter" 
-      label="Filters" 
-      [outlined]="true"
-      styleClass="flex-shrink-0">
-    </p-button>
-    <p-button 
-      icon="pi pi-download" 
-      label="Export" 
-      [outlined]="true"
-      styleClass="flex-shrink-0">
-    </p-button>
+<!-- KPI Stats -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon brand"><i class="pi pi-briefcase"></i></div>
+    <div class="stat-value">{{ totalWorkers }}</div>
+    <div class="stat-label">Total Workers</div>
   </div>
-</p-card>
+  <div class="stat-card">
+    <div class="stat-icon success"><i class="pi pi-check-circle"></i></div>
+    <div class="stat-value">{{ activeWorkers }}</div>
+    <div class="stat-label">Active</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon warning"><i class="pi pi-wallet"></i></div>
+    <div class="stat-value">₨{{ totalEarnings | number:'1.0-0' }}</div>
+    <div class="stat-label">Total Earnings Paid</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon info"><i class="pi pi-chart-bar"></i></div>
+    <div class="stat-value">₨{{ avgEarnings | number:'1.0-0' }}</div>
+    <div class="stat-label">Avg per Worker</div>
+  </div>
+</div>
 
-<p-card>
+<!-- Filters Bar -->
+<div class="filters-bar">
+  <span class="search-wrap">
+    <i class="pi pi-search search-icon"></i>
+    <input
+      pInputText
+      type="text"
+      [(ngModel)]="searchTerm"
+      (input)="filterWorkers()"
+      placeholder="Search by name or phone…"
+      class="search-input" />
+  </span>
+</div>
 
-  <p-table 
-    [value]="workers" 
+<!-- Workers Table -->
+<div class="content-card">
+  <div class="content-card-header">
+    <span class="card-title"><i class="pi pi-list"></i> All Workers</span>
+    <span class="count-badge">{{ filteredWorkers.length }} total</span>
+  </div>
+
+  <p-table
+    [value]="filteredWorkers"
     [loading]="loading"
-    [paginator]="true" 
+    [paginator]="true"
     [rows]="10"
+    [rowsPerPageOptions]="[10, 25, 50]"
     [showCurrentPageReport]="true"
     currentPageReportTemplate="Showing {first} to {last} of {totalRecords} workers"
-    [rowsPerPageOptions]="[10, 25, 50]"
+    [rowHover]="true"
     styleClass="p-datatable-striped">
-    
+
     <ng-template pTemplate="header">
       <tr>
-        <th>Name</th>
+        <th pSortableColumn="name">Name</th>
         <th>Phone</th>
         <th>Skill</th>
         <th>Status</th>
-        <th>Total Earnings</th>
-        <th>Actions</th>
+        <th pSortableColumn="total_earnings">Total Earnings <p-sortIcon field="total_earnings"></p-sortIcon></th>
+        <th class="col-actions">Actions</th>
       </tr>
     </ng-template>
-    
+
     <ng-template pTemplate="body" let-worker>
       <tr>
-        <td>{{ worker.name }}</td>
-        <td>{{ worker.phone }}</td>
-        <td>{{ worker.skill || '-' }}</td>
         <td>
-          <span class="status-badge" [class.status-active]="worker.is_active" [class.status-inactive]="!worker.is_active">
+          <div class="worker-cell">
+            <div class="worker-avatar" [style.background]="worker.is_active ? 'var(--color-brand-500)' : 'var(--color-surface-200)'">
+              {{ worker.name?.charAt(0)?.toUpperCase() }}
+            </div>
+            <div>
+              <div class="worker-name">{{ worker.name }}</div>
+            </div>
+          </div>
+        </td>
+        <td>
+          <span class="phone-cell">
+            <i class="pi pi-phone"></i>
+            {{ worker.phone }}
+          </span>
+        </td>
+        <td>
+          <span class="skill-tag" *ngIf="worker.skill">{{ worker.skill }}</span>
+          <span class="muted" *ngIf="!worker.skill">—</span>
+        </td>
+        <td>
+          <span class="status-badge" [ngClass]="worker.is_active ? 'badge-success' : 'badge-neutral'">
             {{ worker.is_active ? 'Active' : 'Inactive' }}
           </span>
         </td>
-        <td>₨{{ worker.total_earnings || 0 }}</td>
+        <td class="earnings-cell">₨{{ (worker.total_earnings || 0) | number:'1.0-0' }}</td>
         <td>
-          <div class="flex gap-2">
-            <p-button 
-              icon="pi pi-dollar" 
-              [outlined]="true"
-              [rounded]="true"
-              styleClass="action-btn-view"
-              (onClick)="viewEarnings(worker)"
-              pTooltip="View Earnings">
-            </p-button>
-            <p-button 
-              icon="pi pi-list" 
-              [outlined]="true"
-              [rounded]="true"
-              styleClass="action-btn-edit"
-              (onClick)="viewRates(worker)"
-              pTooltip="Manage Rates">
-            </p-button>
-            <p-button 
-              icon="pi pi-pencil" 
-              [outlined]="true"
-              [rounded]="true"
-              styleClass="action-btn-edit"
-              (onClick)="editWorker(worker)"
-              pTooltip="Edit Worker">
-            </p-button>
-            <p-button 
-              [icon]="worker.is_active ? 'pi pi-ban' : 'pi pi-check'"
-              [outlined]="true"
-              [rounded]="true"
-              styleClass="action-btn-view"
-              (onClick)="toggleStatus(worker)"
-              [pTooltip]="worker.is_active ? 'Deactivate' : 'Activate'">
-            </p-button>
-            <p-button 
-              icon="pi pi-trash" 
-              severity="danger"
-              [outlined]="true"
-              [rounded]="true"
-              (onClick)="deleteWorker(worker)"
-              pTooltip="Delete Worker">
-            </p-button>
+          <div class="action-row">
+            <button pButton icon="pi pi-dollar"
+              class="p-button-text p-button-sm action-btn-view"
+              pTooltip="View Earnings" tooltipPosition="top"
+              (click)="viewEarnings(worker)">
+            </button>
+            <button pButton icon="pi pi-list"
+              class="p-button-text p-button-sm action-btn-edit"
+              pTooltip="Manage Rates" tooltipPosition="top"
+              (click)="viewRates(worker)">
+            </button>
+            <button pButton icon="pi pi-pencil"
+              class="p-button-text p-button-sm action-btn-edit"
+              pTooltip="Edit" tooltipPosition="top"
+              (click)="editWorker(worker)">
+            </button>
+            <button pButton [icon]="worker.is_active ? 'pi pi-ban' : 'pi pi-check'"
+              class="p-button-text p-button-sm"
+              [ngClass]="worker.is_active ? 'action-btn-warning' : 'action-btn-view'"
+              [pTooltip]="worker.is_active ? 'Deactivate' : 'Activate'" tooltipPosition="top"
+              (click)="toggleStatus(worker)">
+            </button>
+            <button pButton icon="pi pi-trash"
+              class="p-button-text p-button-sm action-btn-danger"
+              pTooltip="Delete" tooltipPosition="top"
+              (click)="deleteWorker(worker)">
+            </button>
           </div>
         </td>
       </tr>
     </ng-template>
-    
+
     <ng-template pTemplate="emptymessage">
       <tr>
-        <td colspan="6" class="text-center">No workers found</td>
+        <td colspan="6">
+          <div class="empty-state">
+            <div class="empty-icon"><i class="pi pi-briefcase"></i></div>
+            <div class="empty-title">No Workers Found</div>
+            <div class="empty-description">
+              {{ searchTerm ? 'No workers match your search.' : 'Add your first worker to get started.' }}
+            </div>
+            <p-button label="Add Worker" icon="pi pi-plus" (onClick)="addWorker()"></p-button>
+          </div>
+        </td>
       </tr>
     </ng-template>
   </p-table>
-</p-card>
+</div>

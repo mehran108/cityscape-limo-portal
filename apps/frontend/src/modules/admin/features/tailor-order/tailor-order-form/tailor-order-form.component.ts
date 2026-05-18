@@ -7,12 +7,10 @@ import { CardModule } from 'primeng/card';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { CalendarModule } from 'primeng/calendar';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { MessageService } from 'primeng/api';
-import { StepsModule } from 'primeng/steps';
-import { MenuItem } from 'primeng/api';
 import { TooltipModule } from 'primeng/tooltip';
 import { FileUploadModule } from 'primeng/fileupload';
 
@@ -26,10 +24,9 @@ import { FileUploadModule } from 'primeng/fileupload';
     InputTextModule,
     ButtonModule,
     ToastModule,
-    DropdownModule,
+    SelectModule,
     CalendarModule,
     InputNumberModule,
-    StepsModule,
     TooltipModule,
     FileUploadModule
   ],
@@ -41,7 +38,6 @@ export class TailorOrderFormComponent implements OnInit {
   orderForm!: FormGroup;
   orderId: number | null = null;
   loading = false;
-  activeStep = 0;
   deletedItemIds: number[] = [];
   
   customers: any[] = [];
@@ -54,12 +50,6 @@ export class TailorOrderFormComponent implements OnInit {
     { label: 'Kurta', value: 'KURTA' },
     { label: 'Shalwar Kameez', value: 'SHALWAR_KAMEEZ' },
     { label: 'Waistcoat', value: 'WAISTCOAT' }
-  ];
-
-  steps: MenuItem[] = [
-    { label: 'Order Details' },
-    { label: 'Order Items' },
-    { label: 'Review' }
   ];
 
   constructor(
@@ -213,51 +203,6 @@ export class TailorOrderFormComponent implements OnInit {
     });
   }
 
-  nextStep() {
-    if (this.activeStep === 0) {
-      // Validate order details
-      const customer = this.orderForm.get('customer')?.value;
-      const deliveryDate = this.orderForm.get('delivery_date')?.value;
-      
-      if (!customer || !deliveryDate) {
-        this.messageService.add({
-          severity: 'warn',
-          summary: 'Validation Error',
-          detail: 'Please fill customer and delivery date'
-        });
-        return;
-      }
-    }
-
-    if (this.activeStep === 1) {
-      // Validate items
-      if (this.items.length === 0) {
-        this.messageService.add({
-          severity: 'warn',
-          summary: 'Validation Error',
-          detail: 'Please add at least one item'
-        });
-        return;
-      }
-
-      const hasInvalidItem = this.items.controls.some(item => item.invalid);
-      if (hasInvalidItem) {
-        this.messageService.add({
-          severity: 'warn',
-          summary: 'Validation Error',
-          detail: 'Please fill all item details'
-        });
-        return;
-      }
-    }
-
-    this.activeStep++;
-  }
-
-  previousStep() {
-    this.activeStep--;
-  }
-
   getTotalAmount(): number {
     return this.items.controls.reduce((sum, item) => {
       const quantity = item.get('quantity')?.value || 0;
@@ -377,7 +322,7 @@ export class TailorOrderFormComponent implements OnInit {
   }
 
   cancel() {
-    this.router.navigate(['/tailor-orders']);
+    this.router.navigate(['/admin/orders']);
   }
   triggerFileInput(index: number) {
     const fileInput = document.getElementById(`file-${index}`) as HTMLInputElement;

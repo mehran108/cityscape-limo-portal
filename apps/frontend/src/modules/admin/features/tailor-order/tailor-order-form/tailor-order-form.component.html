@@ -1,465 +1,382 @@
 <p-toast></p-toast>
 
+<!-- Page Header -->
 <div class="page-header">
-  <div class="header-content">
-    <div class="header-title">
-      <h1>
-        <i class="pi pi-shopping-bag mr-2"></i>
-        {{ orderId ? 'Edit Order' : 'Create New Order' }}
-      </h1>
-      <p class="subtitle">{{ orderId ? 'Update order details and items' : 'Add customer, items and set delivery date' }}</p>
-    </div>
+  <div>
+    <h1>
+      <i class="pi pi-shopping-bag" style="margin-right:0.5rem"></i>
+      {{ orderId ? 'Edit Order' : 'Create New Order' }}
+    </h1>
+    <p class="page-subtitle">{{ orderId ? 'Update order details and items' : 'Add customer, items and set delivery date' }}</p>
   </div>
 </div>
 
-<div class="order-form-container">
-  <p-steps [model]="steps" [activeIndex]="activeStep" [readonly]="true" styleClass="mb-5"></p-steps>
+<form [formGroup]="orderForm">
+  <div class="form-wrap">
 
-  <form [formGroup]="orderForm">
-    <!-- Step 1: Order Details -->
-    <div *ngIf="activeStep === 0" class="step-content">
-      <div class="form-section">
-        <div class="section-title">
-          <i class="pi pi-user-plus"></i>
-          <span>Customer & Order Information</span>
+    <!-- Section 1: Customer & Order Details -->
+    <div class="form-section">
+      <div class="section-title">
+        <i class="pi pi-user-plus"></i>
+        <span>Customer & Order Details</span>
+      </div>
+
+      <div class="order-grid">
+        <div class="col-half">
+          <div class="field">
+            <label class="field-label">
+              <i class="pi pi-user"></i>
+              Select Customer *
+            </label>
+            <p-select
+              size="small"
+              [options]="customers"
+              formControlName="customer"
+              (onChange)="onCustomerChange($event)"
+              placeholder="Choose a customer"
+              [filter]="true"
+              filterBy="label"
+              appendTo="body"
+              [style]="{'width': '100%'}">
+              <ng-template pTemplate="selectedItem">
+                <div class="customer-selected" *ngIf="orderForm.get('customer')?.value">
+                  <div class="customer-avatar-sm">
+                    {{ orderForm.get('customer')?.value?.name?.charAt(0) }}
+                  </div>
+                  <div class="customer-info">
+                    <span class="customer-name">{{ orderForm.get('customer')?.value?.name }}</span>
+                    <span class="customer-phone">{{ orderForm.get('customer')?.value?.phone }}</span>
+                  </div>
+                </div>
+              </ng-template>
+              <ng-template let-customer pTemplate="item">
+                <div class="customer-item">
+                  <div class="customer-avatar-sm">
+                    {{ customer.label?.charAt(0) }}
+                  </div>
+                  <span>{{ customer.label }}</span>
+                </div>
+              </ng-template>
+            </p-select>
+            <small class="field-hint">
+              <i class="pi pi-info-circle"></i>
+              Measurements load after selection
+            </small>
+          </div>
         </div>
 
-        <div class="grid">
-          <div class="col-12 md:col-6">
-            <div class="field">
-              <label class="field-label">
-                <i class="pi pi-user"></i>
-                Select Customer *
-              </label>
-              <p-dropdown 
-                [options]="customers"
-                formControlName="customer"
-                (onChange)="onCustomerChange($event)"
-                placeholder="Choose a customer"
-                [filter]="true"
-                filterBy="label"
-                appendTo="body"
-                [style]="{'width': '100%'}">
-                <ng-template pTemplate="selectedItem">
-                  <div class="customer-selected" *ngIf="orderForm.get('customer')?.value">
-                    <div class="customer-avatar-sm">
-                      {{ orderForm.get('customer')?.value?.name?.charAt(0) }}
-                    </div>
-                    <div class="customer-info">
-                      <span class="customer-name">{{ orderForm.get('customer')?.value?.name }}</span>
-                      <span class="customer-phone">{{ orderForm.get('customer')?.value?.phone }}</span>
-                    </div>
-                  </div>
-                </ng-template>
-                <ng-template let-customer pTemplate="item">
-                  <div class="customer-item">
-                    <div class="customer-avatar-sm">
-                      {{ customer.label?.charAt(0) }}
-                    </div>
-                    <span>{{ customer.label }}</span>
-                  </div>
-                </ng-template>
-              </p-dropdown>
-              <small class="field-hint">
-                <i class="pi pi-info-circle"></i>
-                Measurements available after selection
-              </small>
-            </div>
+        <div class="col-quarter">
+          <div class="field">
+            <label class="field-label">
+              <i class="pi pi-calendar"></i>
+              Order Date *
+            </label>
+            <p-calendar
+              formControlName="order_date"
+              dateFormat="dd/mm/yy"
+              [showIcon]="true"
+              appendTo="body"
+              [style]="{'width': '100%'}"
+              placeholder="Select date">
+            </p-calendar>
           </div>
+        </div>
 
-          <div class="col-12 md:col-3">
-            <div class="field">
-              <label class="field-label">
-                <i class="pi pi-calendar"></i>
-                Order Date *
-              </label>
-              <p-calendar 
-                formControlName="order_date"
-                dateFormat="dd/mm/yy"
-                [showIcon]="true"
-                appendTo="body"
-                [style]="{'width': '100%'}"
-                placeholder="Select date">
-              </p-calendar>
-            </div>
+        <div class="col-quarter">
+          <div class="field">
+            <label class="field-label">
+              <i class="pi pi-calendar-plus"></i>
+              Delivery Date *
+            </label>
+            <p-calendar
+              formControlName="delivery_date"
+              dateFormat="dd/mm/yy"
+              [showIcon]="true"
+              [minDate]="orderForm.get('order_date')?.value"
+              appendTo="body"
+              [style]="{'width': '100%'}"
+              placeholder="Select date">
+            </p-calendar>
+            <small class="field-hint" *ngIf="orderForm.get('order_date')?.value && orderForm.get('delivery_date')?.value">
+              <i class="pi pi-clock"></i>
+              {{ getDaysBetweenDates() }} days until delivery
+            </small>
           </div>
+        </div>
 
-          <div class="col-12 md:col-3">
-            <div class="field">
-              <label class="field-label">
-                <i class="pi pi-calendar-plus"></i>
-                Delivery Date *
-              </label>
-              <p-calendar 
-                formControlName="delivery_date"
-                dateFormat="dd/mm/yy"
-                [showIcon]="true"
-                [minDate]="orderForm.get('order_date')?.value"
-                appendTo="body"
-                [style]="{'width': '100%'}"
-                placeholder="Select date">
-              </p-calendar>
-              <small class="field-hint" *ngIf="orderForm.get('order_date')?.value && orderForm.get('delivery_date')?.value">
-                <i class="pi pi-clock"></i>
-                {{ getDaysBetweenDates() }} days
-              </small>
-            </div>
+        <div class="col-quarter">
+          <div class="field">
+            <label class="field-label">
+              <i class="pi pi-money-bill"></i>
+              Advance Payment
+            </label>
+            <p-inputNumber
+              formControlName="advance_paid"
+              mode="currency"
+              currency="PKR"
+              locale="en-PK"
+              [min]="0"
+              [style]="{'width': '100%'}"
+              placeholder="0">
+            </p-inputNumber>
+            <small class="field-hint">
+              <i class="pi pi-info-circle"></i>
+              Amount paid upfront
+            </small>
           </div>
+        </div>
 
-          <div class="col-12 md:col-6">
-            <div class="field">
-              <label class="field-label">
-                <i class="pi pi-money-bill"></i>
-                Advance Payment *
-              </label>
-              <p-inputNumber 
-                formControlName="advance_paid"
-                mode="currency"
-                currency="PKR"
-                locale="en-PK"
-                [min]="0"
-                [style]="{'width': '100%'}"
-                placeholder="Enter advance amount">
-              </p-inputNumber>
-              <small class="field-hint">
-                <i class="pi pi-info-circle"></i>
-                Amount paid in advance
-              </small>
-            </div>
-          </div>
-
-          <div class="col-12">
-            <div class="field">
-              <label class="field-label">
-                <i class="pi pi-comment"></i>
-                Special Instructions (Optional)
-              </label>
-              <textarea 
-                pInputTextarea 
-                formControlName="notes"
-                rows="3"
-                class="w-full"
-                placeholder="Add any special instructions, fabric preferences, or customer requests...">
-              </textarea>
-            </div>
+        <div class="col-three-quarter">
+          <div class="field">
+            <label class="field-label">
+              <i class="pi pi-comment"></i>
+              Special Instructions (Optional)
+            </label>
+            <textarea
+              pInputTextarea
+              formControlName="notes"
+              rows="2"
+              class="field-input"
+              placeholder="Add any special instructions, fabric preferences, or customer requests...">
+            </textarea>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Step 2: Order Items -->
-    <div *ngIf="activeStep === 1" class="step-content">
-      <div class="form-section">
-        <div class="section-title-with-action">
-          <div class="section-title">
-            <i class="pi pi-list"></i>
-            <span>Order Items</span>
-          </div>
-          <p-button 
-            label="Add Item" 
-            icon="pi pi-plus"
-            [text]="true"
-            size="small"
-            (onClick)="addItem()">
-          </p-button>
+    <!-- Section 2: Order Items -->
+    <div class="form-section">
+      <div class="section-title-with-action">
+        <div class="section-title">
+          <i class="pi pi-list"></i>
+          <span>
+            Order Items
+            <span class="item-count" *ngIf="items.length > 0">{{ items.length }}</span>
+          </span>
         </div>
+        <p-button
+          label="Add Item"
+          icon="pi pi-plus"
+          [text]="true"
+          size="small"
+          (onClick)="addItem()">
+        </p-button>
+      </div>
 
-        <div formArrayName="items" class="items-container">
-          <div *ngFor="let item of items.controls; let i = index" class="order-item-card">
-            <div [formGroupName]="i">
-              <div class="item-card-header">
-                <span class="item-number">Item #{{ i + 1 }}</span>
-                <p-button 
-                  icon="pi pi-trash" 
-                  severity="danger"
-                  [text]="true"
-                  size="small"
-                  (onClick)="removeItem(i)"
-                  pTooltip="Remove"
-                  tooltipPosition="left">
-                </p-button>
+      <div formArrayName="items" class="items-container">
+        <div *ngFor="let item of items.controls; let i = index" class="order-item-card">
+          <div [formGroupName]="i">
+            <div class="item-card-header">
+              <span class="item-number">Item #{{ i + 1 }}</span>
+              <p-button
+                icon="pi pi-trash"
+                severity="danger"
+                [text]="true"
+                size="small"
+                (onClick)="removeItem(i)"
+                pTooltip="Remove item"
+                tooltipPosition="left">
+              </p-button>
+            </div>
+
+            <div class="order-grid">
+              <div class="col-half">
+                <div class="field">
+                  <label class="field-label">
+                    <i class="pi pi-tag"></i>
+                    Garment Type *
+                  </label>
+                  <p-select
+                    size="small"
+                    [options]="garmentTypes"
+                    formControlName="garment_type"
+                    placeholder="Select type"
+                    appendTo="body"
+                    [style]="{'width': '100%'}">
+                  </p-select>
+                </div>
               </div>
 
-              <div class="grid">
-                <div class="col-12 md:col-6">
-                  <div class="field">
-                    <label class="field-label">
-                      <i class="pi pi-tag"></i>
-                      Garment Type *
-                    </label>
-                    <p-dropdown 
-                      [options]="garmentTypes"
-                      formControlName="garment_type"
-                      placeholder="Select type"
-                      appendTo="body"
-                      [style]="{'width': '100%'}">
-                    </p-dropdown>
-                  </div>
+              <div class="col-half">
+                <div class="field">
+                  <label class="field-label">
+                    <i class="pi pi-ruler-vertical"></i>
+                    Measurement *
+                  </label>
+                  <p-select
+                    size="small"
+                    [options]="measurements"
+                    formControlName="measurement"
+                    placeholder="Select measurement"
+                    [filter]="true"
+                    appendTo="body"
+                    [style]="{'width': '100%'}"
+                    [disabled]="!orderForm.get('customer')?.value">
+                  </p-select>
+                  <small class="field-hint" *ngIf="!orderForm.get('customer')?.value">
+                    <i class="pi pi-info-circle"></i>
+                    Select customer first
+                  </small>
                 </div>
+              </div>
 
-                <div class="col-12 md:col-6">
-                  <div class="field">
-                    <label class="field-label">
-                      <i class="pi pi-ruler-vertical"></i>
-                      Measurement *
-                    </label>
-                    <p-dropdown 
-                      [options]="measurements"
-                      formControlName="measurement"
-                      placeholder="Select measurement"
-                      [filter]="true"
-                      appendTo="body"
-                      [style]="{'width': '100%'}"
-                      [disabled]="!orderForm.get('customer')?.value">
-                    </p-dropdown>
-                    <small class="field-hint" *ngIf="!orderForm.get('customer')?.value">
-                      <i class="pi pi-info-circle"></i>
-                      Select customer first
-                    </small>
-                  </div>
+              <div class="col-quarter">
+                <div class="field">
+                  <label class="field-label">
+                    <i class="pi pi-sort-numeric-up"></i>
+                    Quantity *
+                  </label>
+                  <p-inputNumber
+                    formControlName="quantity"
+                    [min]="1"
+                    [max]="100"
+                    [showButtons]="true"
+                    [style]="{'width': '100%'}"
+                    buttonLayout="horizontal"
+                    incrementButtonIcon="pi pi-plus"
+                    decrementButtonIcon="pi pi-minus">
+                  </p-inputNumber>
                 </div>
+              </div>
 
-                <div class="col-12 md:col-3">
-                  <div class="field">
-                    <label class="field-label">
-                      <i class="pi pi-sort-numeric-up"></i>
-                      Quantity *
-                    </label>
-                    <p-inputNumber 
-                      formControlName="quantity"
-                      [min]="1"
-                      [max]="100"
-                      [showButtons]="true"
-                      [style]="{'width': '100%'}"
-                      buttonLayout="horizontal"
-                      incrementButtonIcon="pi pi-plus"
-                      decrementButtonIcon="pi pi-minus">
-                    </p-inputNumber>
-                  </div>
+              <div class="col-quarter">
+                <div class="field">
+                  <label class="field-label">
+                    <i class="pi pi-money-bill"></i>
+                    Unit Price (₨) *
+                  </label>
+                  <p-inputNumber
+                    formControlName="item_price"
+                    mode="currency"
+                    currency="PKR"
+                    locale="en-PK"
+                    [min]="0"
+                    [style]="{'width': '100%'}"
+                    placeholder="0">
+                  </p-inputNumber>
                 </div>
+              </div>
 
-                <div class="col-12 md:col-3">
-                  <div class="field">
-                    <label class="field-label">
-                      <i class="pi pi-money-bill"></i>
-                      Unit Price (₨) *
-                    </label>
-                    <p-inputNumber 
-                      formControlName="item_price"
-                      mode="currency"
-                      currency="PKR"
-                      locale="en-PK"
-                      [min]="0"
-                      [style]="{'width': '100%'}"
-                      placeholder="0">
-                    </p-inputNumber>
-                  </div>
+              <div class="col-half" *ngIf="item.get('quantity')?.value && item.get('item_price')?.value">
+                <div class="item-total-compact">
+                  <span>Item Total:</span>
+                  <span class="amount">₨{{ item.get('quantity')?.value * item.get('item_price')?.value }}</span>
                 </div>
+              </div>
 
-                <div class="col-12 md:col-6" *ngIf="item.get('quantity')?.value && item.get('item_price')?.value">
-                  <div class="item-total-compact">
-                    <span>Total:</span>
-                    <span class="amount">₨{{ item.get('quantity')?.value * item.get('item_price')?.value }}</span>
-                  </div>
-                </div>
-
-                <div class="col-12">
-                  <div class="field">
-                    <label class="field-label">
-                      <i class="pi pi-image"></i>
-                      Item Image (Optional)
-                    </label>
-                    <div class="image-upload-container">
-                      <input 
-                        type="file" 
-                        accept="image/*" 
-                        [id]="'file-' + i"
-                        (change)="onImageSelect($event, i)"
-                        style="display: none;">
-                      <div class="image-preview" *ngIf="item.get('image_url')?.value || item.get('imageFile')?.value">
-                        <img [src]="getImagePreview(i)" alt="Item image">
-                        <p-button 
-                          icon="pi pi-times" 
-                          severity="danger"
-                          [rounded]="true"
-                          size="small"
-                          class="remove-image-btn"
-                          (onClick)="removeImage(i)"
-                          pTooltip="Remove image">
-                        </p-button>
-                      </div>
-                      <p-button 
-                        *ngIf="!item.get('image_url')?.value && !item.get('imageFile')?.value"
-                        label="Choose Image" 
-                        icon="pi pi-upload"
-                        [outlined]="true"
+              <div class="col-full">
+                <div class="field">
+                  <label class="field-label">
+                    <i class="pi pi-image"></i>
+                    Item Image (Optional)
+                  </label>
+                  <div class="image-upload-container">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      [id]="'file-' + i"
+                      (change)="onImageSelect($event, i)"
+                      style="display: none;">
+                    <div class="image-preview" *ngIf="item.get('image_url')?.value || item.get('imageFile')?.value">
+                      <img [src]="getImagePreview(i)" alt="Item image">
+                      <p-button
+                        icon="pi pi-times"
+                        severity="danger"
+                        [rounded]="true"
                         size="small"
-                        (onClick)="triggerFileInput(i)">
+                        class="remove-image-btn"
+                        (onClick)="removeImage(i)"
+                        pTooltip="Remove image">
                       </p-button>
                     </div>
-                    <small class="field-hint">
-                      <i class="pi pi-info-circle"></i>
-                      Upload reference image for this item (JPG, PNG)
-                    </small>
+                    <p-button
+                      *ngIf="!item.get('image_url')?.value && !item.get('imageFile')?.value"
+                      label="Choose Image"
+                      icon="pi pi-upload"
+                      [outlined]="true"
+                      size="small"
+                      (onClick)="triggerFileInput(i)">
+                    </p-button>
                   </div>
+                  <small class="field-hint">
+                    <i class="pi pi-info-circle"></i>
+                    Upload reference image (JPG, PNG, max 5MB)
+                  </small>
                 </div>
               </div>
             </div>
-          </div>
 
-          <div class="empty-items-state" *ngIf="items.length === 0">
-            <i class="pi pi-shopping-bag"></i>
-            <h4>No Items Added Yet</h4>
-            <p>Click "Add Item" to start adding items to this order</p>
+          </div>
+        </div>
+
+        <div class="empty-items-state" *ngIf="items.length === 0">
+          <i class="pi pi-shopping-bag"></i>
+          <h4>No Items Added Yet</h4>
+          <p>Click "Add Item" to start adding items to this order</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 3: Live Order Summary -->
+    <div class="form-section summary-section" *ngIf="items.length > 0">
+      <div class="section-title">
+        <i class="pi pi-calculator"></i>
+        <span>Order Summary</span>
+      </div>
+
+      <div class="summary-body">
+        <div class="summary-meta">
+          <div class="summary-row">
+            <span class="summary-label">Total Items</span>
+            <span class="summary-value">{{ items.controls.length }}</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Total Quantity</span>
+            <span class="summary-value">{{ getTotalQuantity() }}</span>
+          </div>
+        </div>
+
+        <div class="summary-divider"></div>
+
+        <div class="grand-total-row">
+          <span class="grand-label">Grand Total</span>
+          <span class="grand-amount">₨{{ getTotalAmount() }}</span>
+        </div>
+
+        <div class="summary-divider"></div>
+
+        <div class="summary-payment">
+          <div class="summary-row">
+            <span class="summary-label">
+              <i class="pi pi-money-bill"></i> Advance Paid
+            </span>
+            <span class="amount-paid">₨{{ orderForm.get('advance_paid')?.value || 0 }}</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">
+              <i class="pi pi-wallet"></i> Balance Due
+            </span>
+            <span class="amount-due">₨{{ getTotalAmount() - (orderForm.get('advance_paid')?.value || 0) }}</span>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Step 3: Review -->
-    <div *ngIf="activeStep === 2" class="step-content">
-      <div class="review-header">
-        <h3>
-          <i class="pi pi-check-circle mr-2"></i>
-          Review Order
-        </h3>
-        <p class="subtitle">Verify all details before submitting</p>
-      </div>
+  </div>
+</form>
 
-      <div class="review-container">
-        <!-- Customer & Order Info Card -->
-        <div class="review-card">
-          <div class="review-card-header">
-            <i class="pi pi-user"></i>
-            <h4>Customer & Order Information</h4>
-          </div>
-          <div class="review-card-body">
-            <div class="review-item">
-              <span class="review-label">Customer</span>
-              <span class="review-value">{{ orderForm.get('customer')?.value?.name }}</span>
-            </div>
-            <div class="review-item">
-              <span class="review-label">Phone</span>
-              <span class="review-value">{{ orderForm.get('customer')?.value?.phone }}</span>
-            </div>
-            <div class="review-item">
-              <span class="review-label">Order Date</span>
-              <span class="review-value">{{ orderForm.get('order_date')?.value | date:'mediumDate' }}</span>
-            </div>
-            <div class="review-item">
-              <span class="review-label">Delivery Date</span>
-              <span class="review-value delivery-date">
-                <i class="pi pi-calendar-plus mr-1"></i>
-                {{ orderForm.get('delivery_date')?.value | date:'mediumDate' }}
-              </span>
-            </div>
-            <div class="review-item" *ngIf="orderForm.get('notes')?.value">
-              <span class="review-label">Special Notes</span>
-              <span class="review-value notes">{{ orderForm.get('notes')?.value }}</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Order Items Card -->
-        <div class="review-card">
-          <div class="review-card-header">
-            <i class="pi pi-list"></i>
-            <h4>Order Items ({{ items.controls.length }})</h4>
-          </div>
-          <div class="review-card-body">
-            <div class="review-items-list">
-              <div class="review-item-row" *ngFor="let item of items.controls; let i = index">
-                <div class="item-details">
-                  <div class="item-image-preview" *ngIf="item.get('image_url')?.value">
-                    <img [src]="item.get('image_url')?.value" alt="Item image">
-                  </div>
-                  <div>
-                    <div class="item-name">
-                      <i class="pi pi-tag mr-2"></i>
-                      <span>{{ item.get('garment_type')?.value }}</span>
-                    </div>
-                    <div class="item-meta">
-                      <span class="quantity">Qty: {{ item.get('quantity')?.value }}</span>
-                      <span class="separator">•</span>
-                      <span class="unit-price">₨{{ item.get('item_price')?.value }} each</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="item-total">
-                  ₨{{ item.get('quantity')?.value * item.get('item_price')?.value }}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Order Total Card -->
-        <div class="review-card total-card">
-          <div class="total-card-content">
-            <div class="total-breakdown">
-              <div class="breakdown-item">
-                <span>Total Items:</span>
-                <span>{{ items.controls.length }}</span>
-              </div>
-              <div class="breakdown-item">
-                <span>Total Quantity:</span>
-                <span>{{ getTotalQuantity() }}</span>
-              </div>
-            </div>
-            <div class="grand-total">
-              <span>Grand Total:</span>
-              <span class="amount">₨{{ getTotalAmount() }}</span>
-            </div>
-            <div class="total-breakdown mt-3 pt-3" style="border-top: 1px solid #e5e7eb;">
-              <div class="breakdown-item">
-                <span><i class="pi pi-money-bill mr-1"></i> Advance Payment:</span>
-                <span class="text-green-600 font-semibold">₨{{ orderForm.get('advance_paid')?.value || 0 }}</span>
-              </div>
-              <div class="breakdown-item">
-                <span><i class="pi pi-wallet mr-1"></i> Balance Due:</span>
-                <span class="text-orange-600 font-semibold">₨{{ getTotalAmount() - (orderForm.get('advance_paid')?.value || 0) }}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Form Actions -->
-    <div class="form-actions mt-4">
-      <div class="flex justify-content-between gap-2">
-        <p-button 
-          label="Cancel" 
-          [outlined]="true"
-          (onClick)="cancel()">
-        </p-button>
-        
-        <div class="flex gap-2">
-          <p-button 
-            *ngIf="activeStep > 0"
-            label="Previous" 
-            icon="pi pi-arrow-left"
-            [outlined]="true"
-            (onClick)="previousStep()">
-          </p-button>
-          
-          <p-button 
-            *ngIf="activeStep < 2"
-            label="Next" 
-            icon="pi pi-arrow-right"
-            iconPos="right"
-            (onClick)="nextStep()">
-          </p-button>
-          
-          <p-button 
-            *ngIf="activeStep === 2"
-            label="Save Order" 
-            icon="pi pi-check"
-            [loading]="loading"
-            (onClick)="onSubmit()">
-          </p-button>
-        </div>
-      </div>
-    </div>
-  </form>
+<!-- Sticky Footer -->
+<div class="form-footer">
+  <p-button
+    label="Cancel"
+    [outlined]="true"
+    icon="pi pi-times"
+    (onClick)="cancel()">
+  </p-button>
+  <p-button
+    [label]="orderId ? 'Update Order' : 'Save Order'"
+    icon="pi pi-check"
+    [loading]="loading"
+    (onClick)="onSubmit()">
+  </p-button>
 </div>

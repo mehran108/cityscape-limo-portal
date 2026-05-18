@@ -10,7 +10,7 @@ import { TagModule } from 'primeng/tag';
 import { TabViewModule } from 'primeng/tabview';
 import { TimelineModule } from 'primeng/timeline';
 import { DialogModule } from 'primeng/dialog';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { Textarea } from 'primeng/inputtextarea';
 import { TooltipModule } from 'primeng/tooltip';
 import { MessageService } from 'primeng/api';
@@ -30,7 +30,7 @@ import { TailorApiService } from 'apps/frontend/src/services/tailor-api.service'
     TabViewModule,
     TimelineModule,
     DialogModule,
-    DropdownModule,
+    SelectModule,
     Textarea,
     TooltipModule
   ],

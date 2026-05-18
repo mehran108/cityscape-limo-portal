@@ -122,6 +122,6 @@ export class WorkerFormComponent implements OnInit {
   }
 
   cancel() {
-    this.router.navigate(['/workers']);
+    this.router.navigate(['/admin/workers']);
   }
 }

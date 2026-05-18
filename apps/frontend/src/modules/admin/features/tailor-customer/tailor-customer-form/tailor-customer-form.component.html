@@ -1,160 +1,157 @@
 <p-toast></p-toast>
 
-<p-card>
-  <ng-template pTemplate="header">
-    <div class="p-3">
-      <h2 class="m-0">{{ customerId ? 'Edit' : 'Add' }} Customer</h2>
+<!-- Page Header -->
+<div class="page-header">
+  <div>
+    <h1><i class="pi pi-user-plus"></i> {{ customerId ? 'Edit Customer' : 'Add New Customer' }}</h1>
+    <p class="page-subtitle">{{ customerId ? 'Update customer details and measurements' : 'Create a new customer profile with measurements' }}</p>
+  </div>
+</div>
+
+<!-- Form Sections -->
+<div class="form-wrap">
+
+  <!-- Customer Info -->
+  <div class="form-section">
+    <div class="section-title">
+      <i class="pi pi-user"></i>
+      <span>Customer Information</span>
     </div>
-  </ng-template>
-
-  <p-tabView>
-    <p-tabPanel header="Customer Details">
-      <form [formGroup]="customerForm" (ngSubmit)="onSubmit()">
-        <div class="grid">
-          <div class="col-12 md:col-6">
-            <label for="name" class="block mb-2">Name *</label>
-            <input 
-              pInputText 
-              id="name" 
-              formControlName="name"
-              class="w-full"
-              placeholder="Customer Name" />
-          </div>
-
-          <div class="col-12 md:col-6">
-            <label for="phone" class="block mb-2">Phone *</label>
-            <input 
-              pInputText 
-              id="phone" 
-              formControlName="phone"
-              class="w-full"
-              placeholder="Phone Number" />
-          </div>
-
-          <div class="col-12">
-            <label for="address" class="block mb-2">Address</label>
-            <textarea 
-              pInputTextarea 
-              id="address" 
-              formControlName="address"
-              rows="3"
-              class="w-full"
-              placeholder="Complete Address">
-            </textarea>
-          </div>
+    <form [formGroup]="customerForm">
+      <div class="form-grid">
+        <div class="field-group">
+          <label class="field-label" for="name">
+            <i class="pi pi-user"></i> Name <span class="required">*</span>
+          </label>
+          <input pInputText id="name" formControlName="name" placeholder="Customer Name" class="field-input" />
         </div>
-      </form>
-    </p-tabPanel>
-
-    <p-tabPanel header="Measurements">
-      <div class="mb-4">
-        <p-button 
-          label="Add New Measurement" 
-          icon="pi pi-plus" 
-          (onClick)="addMeasurement()"
-          [outlined]="true"
-          styleClass="measurement-add-btn">
-        </p-button>
+        <div class="field-group">
+          <label class="field-label" for="phone">
+            <i class="pi pi-phone"></i> Phone <span class="required">*</span>
+          </label>
+          <input pInputText id="phone" formControlName="phone" placeholder="Phone Number" class="field-input" />
+        </div>
+        <div class="field-group field-full">
+          <label class="field-label" for="address">
+            <i class="pi pi-map-marker"></i> Address
+          </label>
+          <textarea pInputTextarea id="address" formControlName="address" rows="3"
+            placeholder="Complete Address" class="field-input"></textarea>
+        </div>
       </div>
+    </form>
+  </div>
 
-      <div *ngIf="measurementForms.length > 0" class="measurements-container">
-        <div *ngFor="let form of measurementForms; let i = index" class="measurement-card">
-          <form [formGroup]="form">
-            <!-- Garment Type Selection -->
-            <div class="measurement-header">
-              <div class="garment-type-section">
-                <label class="measurement-label">
-                  <i class="pi pi-tag"></i>
-                  Garment Type *
-                </label>
-                <p-dropdown 
-                  [options]="garmentTypes"
-                  formControlName="garment_type"
-                  placeholder="Select Garment Type"
-                  appendTo="body"
-                  styleClass="w-full garment-dropdown">
-                </p-dropdown>
-              </div>
-              <p-button 
-                icon="pi pi-trash" 
-                (onClick)="removeMeasurement(i)"
-                severity="danger"
-                [text]="true"
-                [rounded]="true"
-                styleClass="remove-measurement-btn"
-                pTooltip="Remove Measurement"
-                tooltipPosition="left">
-              </p-button>
+  <!-- Measurements -->
+  <div class="form-section">
+    <div class="section-title-with-action">
+      <div class="section-title">
+        <i class="pi pi-ruler"></i>
+        <span>
+          Measurements
+          <span class="measurement-count" *ngIf="measurementForms.length > 0">{{ measurementForms.length }}</span>
+        </span>
+      </div>
+      <p-button
+        label="Add Measurement"
+        icon="pi pi-plus"
+        [text]="true"
+        size="small"
+        (onClick)="addMeasurement()">
+      </p-button>
+    </div>
+
+    <div class="measurements-list" *ngIf="measurementForms.length > 0">
+      <div *ngFor="let form of measurementForms; let i = index" class="measurement-card">
+        <form [formGroup]="form">
+          <div class="mcard-header">
+            <div class="mcard-type">
+              <label class="field-label">
+                <i class="pi pi-tag"></i> Garment Type <span class="required">*</span>
+              </label>
+              <p-select
+                size="small"
+                [options]="garmentTypes"
+                formControlName="garment_type"
+                placeholder="Select garment type"
+                appendTo="body"
+                [style]="{'width': '100%'}">
+              </p-select>
             </div>
+            <p-button
+              icon="pi pi-trash"
+              severity="danger"
+              [text]="true"
+              [rounded]="true"
+              (onClick)="removeMeasurement(i)"
+              pTooltip="Remove measurement"
+              tooltipPosition="left">
+            </p-button>
+          </div>
 
-            <!-- Measurement Fields Grid -->
-            <ng-container *ngIf="form.value.garment_type">
-              <div class="measurements-grid">
-                <div class="measurement-field" *ngFor="let field of getMeasurementFields(form.value.garment_type)">
-                  <label class="measurement-label">
-                    <i class="pi pi-arrows-v"></i>
-                    {{ field.label }}
-                  </label>
-                  <div class="measurement-input-wrapper">
-                    <input 
-                      pInputText 
-                      [formControlName]="field.name"
-                      class="w-full measurement-input"
-                      type="number"
-                      step="0.1"
-                      min="0"
-                      placeholder="0.0" />
-                    <span class="measurement-unit">inch</span>
-                  </div>
+          <ng-container *ngIf="form.value.garment_type">
+            <div class="measurements-grid">
+              <div class="measurement-field" *ngFor="let field of getMeasurementFields(form.value.garment_type)">
+                <label class="measurement-label">
+                  <i class="pi pi-arrows-v"></i> {{ field.label }}
+                </label>
+                <div class="measurement-input-wrapper">
+                  <input
+                    pInputText
+                    [formControlName]="field.name"
+                    class="measurement-input"
+                    type="number"
+                    step="0.1"
+                    min="0"
+                    placeholder="0.0" />
+                  <span class="measurement-unit">inch</span>
                 </div>
               </div>
-
-              <!-- Notes Section -->
-              <div class="notes-section">
-                <label class="measurement-label">
-                  <i class="pi pi-comment"></i>
-                  Special Instructions
-                </label>
-                <textarea 
-                  pInputTextarea 
-                  formControlName="notes"
-                  rows="3"
-                  class="w-full"
-                  placeholder="Add any special instructions or customization notes here...">
-                </textarea>
-              </div>
-            </ng-container>
-
-            <!-- Empty State for Unselected Garment -->
-            <div *ngIf="!form.value.garment_type" class="empty-garment-state">
-              <i class="pi pi-arrow-up"></i>
-              <p>Please select a garment type to enter measurements</p>
             </div>
-          </form>
-        </div>
-      </div>
 
-      <div *ngIf="measurementForms.length === 0" class="empty-measurements-state">
-        <i class="pi pi-ruler"></i>
-        <h3>No Measurements Yet</h3>
-        <p>Click "Add New Measurement" to start recording customer measurements</p>
-      </div>
-    </p-tabPanel>
-  </p-tabView>
+            <div class="notes-section">
+              <label class="field-label">
+                <i class="pi pi-comment"></i> Special Instructions
+              </label>
+              <textarea
+                pInputTextarea
+                formControlName="notes"
+                rows="2"
+                class="field-input"
+                placeholder="Add any special instructions or customization notes...">
+              </textarea>
+            </div>
+          </ng-container>
 
-  <ng-template pTemplate="footer">
-    <div class="flex justify-content-end gap-2">
-      <p-button 
-        label="Cancel" 
-        [outlined]="true"
-        (onClick)="cancel()">
-      </p-button>
-      <p-button 
-        label="Save" 
-        icon="pi pi-check"
-        [loading]="loading"
-        (onClick)="onSubmit()">
-      </p-button>
+          <div *ngIf="!form.value.garment_type" class="empty-garment-state">
+            <i class="pi pi-arrow-up"></i>
+            <p>Select a garment type above to enter measurements</p>
+          </div>
+        </form>
+      </div>
     </div>
-  </ng-template>
-</p-card>
+
+    <div *ngIf="measurementForms.length === 0" class="empty-measurements-state">
+      <i class="pi pi-ruler"></i>
+      <h3>No Measurements Yet</h3>
+      <p>Click "Add Measurement" to record customer measurements</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- Sticky Footer Actions -->
+<div class="form-footer">
+  <p-button
+    label="Cancel"
+    [outlined]="true"
+    icon="pi pi-times"
+    (onClick)="cancel()">
+  </p-button>
+  <p-button
+    [label]="customerId ? 'Update Customer' : 'Save Customer'"
+    icon="pi pi-check"
+    [loading]="loading"
+    (onClick)="onSubmit()">
+  </p-button>
+</div>

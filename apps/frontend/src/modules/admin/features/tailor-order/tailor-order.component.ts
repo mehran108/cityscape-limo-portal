@@ -9,8 +9,9 @@ import { InputTextModule } from 'primeng/inputtext';
 import { CardModule } from 'primeng/card';
 import { ToastModule } from 'primeng/toast';
 import { TagModule } from 'primeng/tag';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { TooltipModule } from 'primeng/tooltip';
+import { SkeletonModule } from 'primeng/skeleton';
 import { MessageService } from 'primeng/api';
 
 @Component({
@@ -25,8 +26,9 @@ import { MessageService } from 'primeng/api';
     CardModule,
     ToastModule,
     TagModule,
-    DropdownModule,
-    TooltipModule
+    SelectModule,
+    TooltipModule,
+    SkeletonModule
   ],
   providers: [MessageService],
   templateUrl: './tailor-order.component.html',
@@ -126,6 +128,45 @@ export class TailorOrderComponent implements OnInit {
 
   updateStatus(order: any) {
     this.router.navigate(['/admin/orders/status'], { queryParams: { id: order.id } });
+  }
+
+  updateStatusInline(order: any, newStatus: string) {
+    const prevStatus = order.status;
+    order.status = newStatus;
+    this.tailorApi.updateOrderStatus(order.id, newStatus).subscribe({
+      error: () => {
+        order.status = prevStatus;
+        this.messageService.add({ severity: 'error', summary: 'Failed to update status', life: 3000 });
+      }
+    });
+  }
+
+  getStatusClass(status: string): string {
+    const map: Record<string, string> = {
+      BOOKED:    'badge-info',
+      CUTTING:   'badge-warning',
+      STITCHING: 'badge-warning',
+      FINISHING: 'badge-warning',
+      READY:     'badge-success',
+      DELIVERED: 'badge-neutral',
+    };
+    return map[status] ?? 'badge-neutral';
+  }
+
+  getStatusLabel(status: string): string {
+    return this.orderStatusMap[status]?.label ?? status;
+  }
+
+  getDaysLeftLabel(order: any): string {
+    if (order.status === 'DELIVERED') return 'Delivered';
+    const days = this.getDaysUntilDelivery(order.delivery_date);
+    if (days < 0) return `${Math.abs(days)}d overdue`;
+    if (days === 0) return 'Due today';
+    return `${days}d left`;
+  }
+
+  getCustomerInitial(order: any): string {
+    return (order.customer?.name ?? order.customer_name ?? '?').charAt(0).toUpperCase();
   }
 
   getBalance(order: any): number {

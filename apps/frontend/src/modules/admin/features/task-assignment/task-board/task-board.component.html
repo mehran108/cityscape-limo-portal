@@ -1,189 +1,125 @@
-<p-toast></p-toast>
+<p-toast position="bottom-center"></p-toast>
 <p-confirmDialog></p-confirmDialog>
 
-<p-card>
-  <ng-template pTemplate="header">
-    <div class="p-3">
-      <h2 class="m-0">Task Board</h2>
-      <p class="mt-2 mb-0 text-surface-500">View and manage all task assignments</p>
-    </div>
-  </ng-template>
-
-  <!-- Filters -->
-  <div class="row p-2 mb-3">
-    <div class="col-md-6">
-      <label class="block mb-2 font-semibold">Filter by Worker</label>
-      <p-dropdown 
-        [options]="workerOptions"
-        [(ngModel)]="selectedWorker"
-        (onChange)="onWorkerChange()"
-        placeholder="All Workers"
-        appendTo="body"
-        styleClass="w-full">
-      </p-dropdown>
-    </div>
-    
-    <div class="col-md-6">
-      <label class="block mb-2 font-semibold">Filter by Status</label>
-      <p-dropdown 
-        [options]="statusOptions"
-        [(ngModel)]="selectedStatus"
-        (onChange)="onStatusChange()"
-        placeholder="All Statuses"
-        appendTo="body"
-        styleClass="w-full">
-      </p-dropdown>
-    </div>
+<!-- Page Header -->
+<div class="page-header">
+  <div>
+    <h1><i class="pi pi-list-check"></i> Task Board</h1>
+    <p class="page-subtitle">{{ getTotalTasks() }} tasks across all stages</p>
   </div>
-
-  <!-- Summary Cards -->
-  <div class="row p-2">
-    <div class="col-md-3">
-      <div class="summary-card">
-        <div class="summary-card-icon bg-blue-100">
-          <i class="pi pi-list text-blue-600"></i>
-        </div>
-        <div class="summary-card-content">
-          <div class="summary-card-label">Total Tasks</div>
-          <div class="summary-card-value text-blue-600">{{ getTotalTasks() }}</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-md-3">
-      <div class="summary-card">
-        <div class="summary-card-icon bg-cyan-100">
-          <i class="pi pi-inbox text-cyan-600"></i>
-        </div>
-        <div class="summary-card-content">
-          <div class="summary-card-label">Assigned</div>
-          <div class="summary-card-value text-cyan-600">{{ getAssignedCount() }}</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-md-3">
-      <div class="summary-card">
-        <div class="summary-card-icon bg-orange-100">
-          <i class="pi pi-cog text-orange-600"></i>
-        </div>
-        <div class="summary-card-content">
-          <div class="summary-card-label">In Progress</div>
-          <div class="summary-card-value text-orange-600">{{ getInProgressCount() }}</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-md-3">
-      <div class="summary-card">
-        <div class="summary-card-icon bg-green-100">
-          <i class="pi pi-check-circle text-green-600"></i>
-        </div>
-        <div class="summary-card-content">
-          <div class="summary-card-label">Completed</div>
-          <div class="summary-card-value text-green-600">{{ getCompletedCount() }}</div>
-        </div>
-      </div>
-    </div>
+  <div class="page-actions">
+    <p-select
+      size="small"
+      [options]="workerOptions"
+      [(ngModel)]="selectedWorker"
+      (onChange)="onWorkerChange()"
+      placeholder="All Workers"
+      appendTo="body"
+      [style]="{'min-width':'180px'}">
+    </p-select>
   </div>
+</div>
 
-  <p-table 
-    [value]="tasks" 
-    [loading]="loading"
-    [paginator]="true" 
-    [rows]="10"
-    [showCurrentPageReport]="true"
-    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} tasks"
-    [rowsPerPageOptions]="[10, 25, 50]"
-    styleClass="p-datatable-striped">
-    
-    <ng-template pTemplate="header">
-      <tr>
-        <th>Order #</th>
-        <th>Item</th>
-        <th>Task Type</th>
-        <th>Worker</th>
-        <th>Status</th>
-        <th>Assigned Date</th>
-        <th>Days Active</th>
-        <th>Rate</th>
-        <th>Actions</th>
-      </tr>
-    </ng-template>
-    
-    <ng-template pTemplate="body" let-task>
-      <tr>
-        <td>
-          <a class="cursor-pointer text-primary font-semibold" (click)="viewOrder(task.order_item?.order?.id)">
-            {{ task.order_item?.order?.order_number }}
-          </a>
-        </td>
-        <td>{{ task.order_item?.garment_type }}</td>
-        <td>{{ task.task_type }}</td>
-        <td>{{ task.worker?.name || '-' }}</td>
-        <td>
-          <p-tag 
-            [value]="taskStatusMap[task.status]?.label"
-            [severity]="taskStatusMap[task.status]?.severity">
-          </p-tag>
-        </td>
-        <td>
-          <span *ngIf="task.assigned_date">{{ task.assigned_date | date: 'mediumDate' }}</span>
-          <span *ngIf="!task.assigned_date" class="text-surface-400">Not set</span>
-        </td>
-        <td>
-          <p-tag 
-            *ngIf="task.status !== 'COMPLETED' && task.assigned_date && getTaskAge(task.assigned_date) > 0"
-            [value]="getTaskAge(task.assigned_date) + ' days'"
-            [severity]="getTaskAgeSeverity(getTaskAge(task.assigned_date))">
-          </p-tag>
-          <span *ngIf="task.status === 'COMPLETED' && task.completed_date">
-            {{ task.completed_date | date: 'mediumDate' }}
+<!-- KPI summary -->
+<div class="task-kpi-row">
+  <div class="task-kpi">
+    <span class="task-kpi-val">{{ getTotalTasks() }}</span>
+    <span class="task-kpi-label">Total</span>
+  </div>
+  <div class="task-kpi assigned">
+    <span class="task-kpi-val">{{ getAssignedCount() }}</span>
+    <span class="task-kpi-label">Assigned</span>
+  </div>
+  <div class="task-kpi in-progress">
+    <span class="task-kpi-val">{{ getInProgressCount() }}</span>
+    <span class="task-kpi-label">In Progress</span>
+  </div>
+  <div class="task-kpi completed">
+    <span class="task-kpi-val">{{ getCompletedCount() }}</span>
+    <span class="task-kpi-label">Completed</span>
+  </div>
+</div>
+
+<!-- Kanban Board -->
+<div class="kanban-board" *ngIf="!loading">
+  <div class="kanban-col" *ngFor="let col of COLUMNS">
+    <!-- Column header -->
+    <div class="kanban-col-header" [style.border-top-color]="col.color">
+      <div class="col-title">
+        <i class="pi" [ngClass]="col.icon" [style.color]="col.color"></i>
+        <span>{{ col.label }}</span>
+      </div>
+      <span class="col-badge">{{ getTasksForColumn(col.key).length }}</span>
+    </div>
+
+    <!-- Task cards -->
+    <div class="kanban-cards">
+      <div class="task-card" *ngFor="let task of getTasksForColumn(col.key)"
+        [ngClass]="getDaysSeverityClass(getTaskAge(task.assigned_date))">
+
+        <div class="task-card-top">
+          <span class="task-worker">
+            <i class="pi pi-user"></i>
+            {{ task.worker?.name || '—' }}
           </span>
-          <span *ngIf="task.status !== 'COMPLETED' && (!task.assigned_date || getTaskAge(task.assigned_date) === 0)" class="text-surface-400">-</span>
-        </td>
-        <td class="font-semibold text-green-600">₨{{ task.rate || 0 }}</td>
-        <td>
-          <div class="flex gap-2">
-            <p-button 
-              *ngIf="task.status === 'ASSIGNED'"
-              icon="pi pi-play" 
-              [outlined]="true"
-              [rounded]="true"
-              severity="success"
-              (onClick)="updateTaskStatus(task, 'IN_PROGRESS')"
-              pTooltip="Start Task"
-              tooltipPosition="top">
-            </p-button>
-            <p-button 
-              *ngIf="task.status === 'IN_PROGRESS'"
-              icon="pi pi-check" 
-              [outlined]="true"
-              [rounded]="true"
-              severity="success"
-              (onClick)="updateTaskStatus(task, 'COMPLETED')"
-              pTooltip="Complete Task"
-              tooltipPosition="top">
-            </p-button>
-            <p-button 
-              *ngIf="task.status !== 'COMPLETED'"
-              icon="pi pi-trash" 
-              severity="danger"
-              [outlined]="true"
-              [rounded]="true"
-              (onClick)="deleteTask(task)"
-              pTooltip="Delete Task"
-              tooltipPosition="top">
-            </p-button>
-          </div>
-        </td>
-      </tr>
-    </ng-template>
-    
-    <ng-template pTemplate="emptymessage">
-      <tr>
-        <td colspan="9" class="text-center">No tasks found</td>
-      </tr>
-    </ng-template>
-  </p-table>
-</p-card>
+          <span class="task-age-badge"
+            *ngIf="task.status !== 'COMPLETED' && task.assigned_date">
+            {{ getTaskAge(task.assigned_date) }}d
+          </span>
+        </div>
+
+        <div class="task-order">
+          <a (click)="viewOrder(task.order_item?.order?.id)" class="order-link">
+            #{{ task.order_item?.order?.order_number }}
+          </a>
+          <span class="task-garment">{{ task.order_item?.garment_type }}</span>
+        </div>
+
+        <div class="task-meta-row">
+          <span class="task-type">{{ task.task_type }}</span>
+          <span class="task-rate">₨{{ task.rate || 0 }}</span>
+        </div>
+
+        <div class="task-actions">
+          <button pButton icon="pi pi-play" label="Start"
+            class="p-button-text p-button-sm p-button-success"
+            *ngIf="col.key === 'ASSIGNED'"
+            (click)="moveTask(task, 'IN_PROGRESS')">
+          </button>
+          <button pButton icon="pi pi-check" label="Done"
+            class="p-button-text p-button-sm p-button-success"
+            *ngIf="col.key === 'IN_PROGRESS'"
+            (click)="moveTask(task, 'COMPLETED')">
+          </button>
+          <button pButton icon="pi pi-trash"
+            class="p-button-text p-button-sm p-button-danger"
+            *ngIf="col.key !== 'COMPLETED'"
+            (click)="deleteTask(task)">
+          </button>
+        </div>
+      </div>
+
+      <!-- Empty column -->
+      <div class="kanban-empty" *ngIf="!getTasksForColumn(col.key).length">
+        <i class="pi pi-inbox"></i>
+        <span>No tasks</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading -->
+<div class="kanban-board" *ngIf="loading">
+  <div class="kanban-col" *ngFor="let col of COLUMNS">
+    <div class="kanban-col-header" [style.border-top-color]="col.color">
+      <p-skeleton height="1.25rem" width="80%"></p-skeleton>
+    </div>
+    <div class="kanban-cards">
+      <div class="task-card" *ngFor="let i of [1,2,3]">
+        <p-skeleton height="1rem" styleClass="mb-2"></p-skeleton>
+        <p-skeleton height="0.875rem" width="70%" styleClass="mb-2"></p-skeleton>
+        <p-skeleton height="0.875rem" width="50%"></p-skeleton>
+      </div>
+    </div>
+  </div>
+</div>

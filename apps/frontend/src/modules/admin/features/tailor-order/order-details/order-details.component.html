@@ -348,14 +348,15 @@
           <i class="pi pi-briefcase mr-2" style="color: #6366f1;"></i>
           Task Type *
         </label>
-        <p-dropdown 
+        <p-select
+          size="small"
           [options]="taskTypeOptions"
           formControlName="task_type"
           placeholder="Select task type (e.g., CUTTING, STITCHING)"
           appendTo="body"
           [style]="{'width': '100%'}"
           [editable]="true">
-        </p-dropdown>
+        </p-select>
         <small class="block mt-2" style="color: #6b7280; font-size: 0.75rem;">
           <i class="pi pi-info-circle mr-1"></i>
           Enter task name like CUTTING, STITCHING, FINISHING, PRESSING, etc.
@@ -367,7 +368,8 @@
           <i class="pi pi-user mr-2" style="color: #6366f1;"></i>
           Assign to Worker *
         </label>
-        <p-dropdown 
+        <p-select
+          size="small"
           [options]="workerOptions"
           formControlName="worker"
           placeholder="Select worker"
@@ -393,7 +395,7 @@
               </span>
             </div>
           </ng-template>
-        </p-dropdown>
+        </p-select>
         <small class="block mt-2" style="color: #10b981; font-size: 0.75rem; font-weight: 600;" 
                *ngIf="taskForm.get('worker')?.value?.rate && taskForm.get('task_type')?.value">
           <i class="pi pi-calculator mr-1"></i>

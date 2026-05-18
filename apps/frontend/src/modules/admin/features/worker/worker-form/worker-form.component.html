@@ -1,72 +1,89 @@
 <p-toast></p-toast>
 
-<p-card>
-  <ng-template pTemplate="header">
-    <div class="p-3">
-      <h2 class="m-0">{{ workerId ? 'Edit' : 'Add' }} Worker</h2>
-    </div>
-  </ng-template>
+<div class="page-header">
+  <div>
+    <h1>
+      <i class="pi pi-user-plus" style="margin-right:0.5rem"></i>
+      {{ workerId ? 'Edit Worker' : 'Add New Worker' }}
+    </h1>
+    <p class="page-subtitle">{{ workerId ? 'Update worker details and status' : 'Register a new worker in your team' }}</p>
+  </div>
+</div>
 
-  <form [formGroup]="workerForm" (ngSubmit)="onSubmit()">
-    <div class="grid">
-      <div class="col-12 md:col-6">
-        <label for="name" class="block mb-2">Name *</label>
-        <input 
-          pInputText 
-          id="name" 
-          formControlName="name"
-          class="w-full"
-          placeholder="Worker Name" />
+<form [formGroup]="workerForm">
+  <div class="form-wrap">
+
+    <div class="form-section">
+      <div class="section-title">
+        <i class="pi pi-user"></i>
+        <span>Worker Information</span>
       </div>
 
-      <div class="col-12 md:col-6">
-        <label for="phone" class="block mb-2">Phone *</label>
-        <input 
-          pInputText 
-          id="phone" 
-          formControlName="phone"
-          class="w-full"
-          placeholder="Phone Number" />
-      </div>
+      <div class="worker-grid">
 
-      <div class="col-12">
-        <label for="skill" class="block mb-2">Skill / Specialization</label>
-        <textarea 
-          pInputTextarea 
-          id="skill" 
-          formControlName="skill"
-          rows="3"
-          class="w-full"
-          placeholder="Worker's skill or specialization (e.g., Expert Stitcher, Cutting Specialist)">
-        </textarea>
-      </div>
-
-      <div class="col-12">
-        <div class="flex align-items-center">
-          <p-checkbox 
-            formControlName="is_active"
-            [binary]="true"
-            inputId="is_active">
-          </p-checkbox>
-          <label for="is_active" class="ml-2">Active</label>
+        <div class="col-half">
+          <div class="field-group">
+            <label class="field-label">
+              <i class="pi pi-user"></i>
+              Name <span class="required">*</span>
+            </label>
+            <input pInputText formControlName="name" placeholder="Full name" class="field-input" />
+          </div>
         </div>
+
+        <div class="col-half">
+          <div class="field-group">
+            <label class="field-label">
+              <i class="pi pi-phone"></i>
+              Phone <span class="required">*</span>
+            </label>
+            <input pInputText formControlName="phone" placeholder="Phone number" class="field-input" />
+          </div>
+        </div>
+
+        <div class="col-full">
+          <div class="field-group">
+            <label class="field-label">
+              <i class="pi pi-star"></i>
+              Skill / Specialization
+            </label>
+            <textarea
+              pInputTextarea
+              formControlName="skill"
+              rows="2"
+              class="field-input"
+              placeholder="e.g., Expert Stitcher, Cutting Specialist, Finishing & Pressing...">
+            </textarea>
+          </div>
+        </div>
+
+        <div class="col-full">
+          <div class="status-toggle">
+            <p-checkbox formControlName="is_active" [binary]="true" inputId="is_active"></p-checkbox>
+            <label for="is_active" class="toggle-label">
+              <span class="toggle-title">Active Worker</span>
+              <span class="toggle-hint">Active workers appear in order and task assignments</span>
+            </label>
+          </div>
+        </div>
+
       </div>
     </div>
-  </form>
 
-  <ng-template pTemplate="footer">
-    <div class="flex justify-content-end gap-2">
-      <p-button 
-        label="Cancel" 
-        [outlined]="true"
-        (onClick)="cancel()">
-      </p-button>
-      <p-button 
-        label="Save" 
-        icon="pi pi-check"
-        [loading]="loading"
-        (onClick)="onSubmit()">
-      </p-button>
-    </div>
-  </ng-template>
-</p-card>
+  </div>
+</form>
+
+<div class="form-footer">
+  <p-button
+    label="Cancel"
+    [outlined]="true"
+    icon="pi pi-times"
+    (onClick)="cancel()">
+  </p-button>
+  <p-button
+    [label]="workerId ? 'Update Worker' : 'Save Worker'"
+    icon="pi pi-check"
+    [loading]="loading"
+    (onClick)="onSubmit()">
+  </p-button>
+</div>

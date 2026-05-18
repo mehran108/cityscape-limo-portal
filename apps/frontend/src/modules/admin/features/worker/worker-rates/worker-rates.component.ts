@@ -8,7 +8,7 @@ import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
 import { DialogModule } from 'primeng/dialog';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
@@ -24,7 +24,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
     ButtonModule,
     ToastModule,
     DialogModule,
-    DropdownModule,
+    SelectModule,
     InputNumberModule,
     ConfirmDialogModule
   ],
@@ -200,6 +200,14 @@ export class WorkerRatesComponent implements OnInit {
         });
       }
     });
+  }
+
+  getUniqueGarmentCount(): number {
+    return new Set(this.rates.map(r => r.garment_type)).size;
+  }
+
+  getUniqueTaskCount(): number {
+    return new Set(this.rates.map(r => r.task_type)).size;
   }
 
   goBack() {

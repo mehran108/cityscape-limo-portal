@@ -6,7 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { AutoCompleteModule } from 'primeng/autocomplete';
 import { CalendarModule } from 'primeng/calendar';
 import { CheckboxModule } from 'primeng/checkbox';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { InputSwitchModule } from 'primeng/inputswitch';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { SelectButtonModule } from 'primeng/selectbutton';
@@ -68,7 +68,7 @@ import { StepsModule } from 'primeng/steps';
     AutoCompleteModule,
     CalendarModule,
     CheckboxModule,
-    DropdownModule,
+    SelectModule,
     InputSwitchModule,
     MultiSelectModule,
     Select,
@@ -125,7 +125,7 @@ import { StepsModule } from 'primeng/steps';
     AutoCompleteModule,
     CalendarModule,
     CheckboxModule,
-    DropdownModule,
+    SelectModule,
     InputSwitchModule,
     MultiSelectModule,
     Select,

@@ -23,18 +23,20 @@
           <div class="grid">
             <div class="col-12 md:col-4">
               <label class="block mb-2">Task Type *</label>
-              <p-dropdown 
+              <p-select
+                size="small"
                 [options]="taskTypes"
                 formControlName="task_type"
                 placeholder="Select Task Type"
                 appendTo="body"
                 styleClass="w-full">
-              </p-dropdown>
+              </p-select>
             </div>
 
             <div class="col-12 md:col-4">
               <label class="block mb-2">Assign to Worker *</label>
-              <p-dropdown 
+              <p-select
+                size="small"
                 [options]="workers"
                 formControlName="worker"
                 placeholder="Select Worker"
@@ -42,7 +44,7 @@
                 filterBy="label"
                 appendTo="body"
                 styleClass="w-full">
-              </p-dropdown>
+              </p-select>
             </div>
 
             <div class="col-12 md:col-4">

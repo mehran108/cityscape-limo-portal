@@ -109,7 +109,8 @@
           <i class="pi pi-arrow-right mr-2"></i>
           New Status *
         </label>
-        <p-dropdown 
+        <p-select
+          size="small"
           id="status"
           [options]="statusOptions"
           formControlName="status"
@@ -122,7 +123,7 @@
               <span *ngIf="option.disabled" class="text-xs text-surface-400">(Already passed)</span>
             </div>
           </ng-template>
-        </p-dropdown>
+        </p-select>
         <small class="field-hint">
           <i class="pi pi-info-circle mr-1"></i>
           Select the next status in the workflow

@@ -25,21 +25,12 @@ export class TailorOrderService {
   async create(orderData: Partial<TailorOrder>): Promise<TailorOrder> {
     const { customer, items, ...data } = orderData as any;
     
-    // Validate required fields
-    if (!customer) {
-      throw new BadRequestException('Customer is required to create an order');
-    }
-    
     const customerEntity = await this.customerRepository.findOne({
       where: { id: customer?.id || customer }
     });
 
     if (!customerEntity) {
-      throw new NotFoundException(`Customer with ID ${customer?.id || customer} not found`);
-    }
-
-    if (!data.order_date) {
-      throw new BadRequestException('Order date is required');
+      throw new NotFoundException('Customer not found');
     }
 
     const newOrder = {

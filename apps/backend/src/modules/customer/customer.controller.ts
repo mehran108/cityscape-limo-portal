@@ -31,8 +31,8 @@ export class CustomerController {
     return this.customerService.update(id, customerData);
   }
 
-  @Delete(':id')
-  remove(@Param('id') id: number): Promise<void> {
-    return this.customerService.remove(id);
-  }
+  // @Delete(':id')
+  // remove(@Param('id') id: number): Promise<void> {
+  //   return this.customerService.remove(id);
+  // }
 }

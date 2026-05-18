@@ -1,2 +1,15 @@
-/* Admin component styles now consolidated in global styles.scss */
-/* This file is kept for component-specific overrides if needed */
+.top-header-bar {
+  position: fixed;
+  top: 0;
+  left: var(--sidebar-width);
+  right: 0;
+  height: var(--topbar-height);
+  z-index: 100;
+  transition: left var(--transition-base);
+}
+
+@media (max-width: 768px) {
+  .top-header-bar {
+    left: 0;
+  }
+}

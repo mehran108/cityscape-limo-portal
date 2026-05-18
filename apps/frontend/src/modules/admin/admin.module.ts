@@ -7,6 +7,7 @@ import { Route, RouterModule } from '@angular/router';
 import { UIModule } from '../../shared/ui.module';
 import { AppMasterGuard } from '../../guards/app-master.guard';
 import { SidebarComponent } from './features/sidebar/sidebar.component';
+import { TopHeaderComponent } from '../../shared/components/top-header/top-header.component';
 const routes: Route[] = [
   {
     path: '',
@@ -113,10 +114,11 @@ const routes: Route[] = [
 
 @NgModule({
   imports: [
-    CommonModule, 
-    RouterModule.forChild(routes), 
+    CommonModule,
+    RouterModule.forChild(routes),
     UIModule,
-    SidebarComponent
+    SidebarComponent,
+    TopHeaderComponent
   ],
   declarations: [
     AdminComponent,

@@ -1,174 +1,164 @@
 <p-toast></p-toast>
 
+<!-- Page Header -->
 <div class="page-header">
-  <div class="header-content">
-    <div class="header-left">
-      <h1>
-        <i class="pi pi-money-bill mr-2"></i>
-        Record Worker Payment
-      </h1>
-    </div>
+  <div>
+    <h1><i class="pi pi-money-bill"></i> Record Worker Payment</h1>
+    <p class="page-subtitle">Pay workers for completed tasks</p>
+  </div>
+  <div class="page-actions">
+    <p-button label="Back" icon="pi pi-arrow-left" size="small" [outlined]="true" (onClick)="cancel()"></p-button>
   </div>
 </div>
 
-<div class="payment-form-container">
-  <form [formGroup]="paymentForm" (ngSubmit)="onSubmit()">
-    <!-- Worker Selection Card -->
-    <div class="form-card">
-      <div class="card-header">
-        <i class="pi pi-user"></i>
-        <span>Select Worker</span>
-      </div>
-      <div class="card-body">
-        <div class="field">
-          <label class="field-label">
-            <i class="pi pi-user"></i>
-            Worker *
-          </label>
-          <p-dropdown 
-            [options]="workers"
-            formControlName="worker"
-            (onChange)="onWorkerChange($event)"
-            placeholder="Select a worker"
-            [filter]="true"
-            filterBy="label"
-            appendTo="body"
-            [style]="{'width': '100%'}">
-            <ng-template let-worker pTemplate="item">
-              <div class="worker-item">
-                <div class="worker-avatar">
-                  {{ worker.value?.name?.charAt(0) }}
-                </div>
-                <div class="worker-info">
-                  <div class="worker-name">{{ worker.value?.name }}</div>
-                  <div class="worker-phone">{{ worker.value?.phone }}</div>
-                </div>
-              </div>
-            </ng-template>
-          </p-dropdown>
-          <small class="field-hint">
-            <i class="pi pi-info-circle"></i>
-            Select worker to view unpaid earnings
-          </small>
-        </div>
+<form [formGroup]="paymentForm" (ngSubmit)="onSubmit()">
 
-        <!-- Worker Earnings Summary -->
-        <div class="earnings-summary" *ngIf="paymentForm.get('worker')?.value">
-          <div class="summary-card">
-            <div class="summary-card-icon bg-blue-100">
-              <i class="pi pi-user text-blue-600"></i>
-            </div>
-            <div class="summary-card-content">
-              <div class="summary-card-label">Worker</div>
-              <div class="summary-card-value">{{ paymentForm.get('worker')?.value?.name }}</div>
-              <div class="summary-card-detail">{{ paymentForm.get('worker')?.value?.phone }}</div>
-            </div>
-          </div>
-          
-          <div class="summary-card">
-            <div class="summary-card-icon" [class.bg-orange-100]="selectedWorkerEarnings > 0" [class.bg-green-100]="selectedWorkerEarnings === 0">
-              <i class="pi pi-wallet" [class.text-orange-600]="selectedWorkerEarnings > 0" [class.text-green-600]="selectedWorkerEarnings === 0"></i>
-            </div>
-            <div class="summary-card-content">
-              <div class="summary-card-label">Unpaid Earnings</div>
-              <div class="summary-card-value" [class.text-orange-600]="selectedWorkerEarnings > 0" [class.text-green-600]="selectedWorkerEarnings === 0">
-                ₨{{ selectedWorkerEarnings }}
+  <!-- Worker Selection -->
+  <div class="form-wrap">
+    <div class="section-title"><i class="pi pi-user"></i> Select Worker</div>
+
+    <div class="section-body">
+      <div class="rate-field">
+        <label class="rate-label">
+          <i class="pi pi-user"></i>
+          Worker <span class="field-required">*</span>
+        </label>
+        <p-select
+          size="small"
+          [options]="workers"
+          formControlName="worker"
+          (onChange)="onWorkerChange($event)"
+          placeholder="Select a worker"
+          [filter]="true"
+          filterBy="label"
+          appendTo="body"
+          [style]="{'width': '100%', 'max-width': '480px'}">
+          <ng-template let-worker pTemplate="item">
+            <div class="worker-option">
+              <span class="worker-option-avatar">{{ worker.value?.name?.charAt(0) }}</span>
+              <div class="worker-option-info">
+                <div class="worker-option-name">{{ worker.value?.name }}</div>
+                <div class="worker-option-phone">{{ worker.value?.phone }}</div>
               </div>
-              <div class="summary-card-detail" *ngIf="selectedWorkerEarnings === 0">
-                <i class="pi pi-check-circle"></i> All paid
-              </div>
-              <div class="summary-card-detail" *ngIf="selectedWorkerEarnings > 0">
-                <i class="pi pi-exclamation-circle"></i> Payment pending
-              </div>
             </div>
-          </div>
-        </div>
+          </ng-template>
+        </p-select>
+        <small class="field-hint">
+          <i class="pi pi-info-circle"></i>
+          Select worker to view unpaid earnings
+        </small>
       </div>
     </div>
+  </div>
 
-    <!-- Payment Details Card -->
-    <div class="form-card" *ngIf="paymentForm.get('worker')?.value">
-      <div class="card-header">
-        <i class="pi pi-dollar"></i>
-        <span>Payment Details</span>
-      </div>
-      <div class="card-body">
-        <div class="grid">
-          <div class="col-12 md:col-6">
-            <div class="field">
-              <label class="field-label">
-                <i class="pi pi-money-bill"></i>
-                Payment Amount *
-              </label>
-              <p-inputNumber 
-                formControlName="amount"
-                mode="currency"
-                currency="PKR"
-                locale="en-PK"
-                [min]="0"
-                [max]="selectedWorkerEarnings"
-                [style]="{'width': '100%'}"
-                placeholder="Enter payment amount">
-              </p-inputNumber>
-              <small class="field-hint" [class.text-orange-600]="selectedWorkerEarnings > 0" [class.text-green-600]="selectedWorkerEarnings === 0">
-                <i class="pi pi-info-circle"></i>
-                Maximum: ₨{{ selectedWorkerEarnings }}
-              </small>
-            </div>
-          </div>
-
-          <div class="col-12 md:col-6">
-            <div class="field">
-              <label class="field-label">
-                <i class="pi pi-calendar"></i>
-                Payment Date *
-              </label>
-              <p-calendar 
-                formControlName="payment_date"
-                dateFormat="dd/mm/yy"
-                [showIcon]="true"
-                [showTime]="true"
-                hourFormat="12"
-                appendTo="body"
-                [style]="{'width': '100%'}"
-                placeholder="Select date and time">
-              </p-calendar>
-            </div>
-          </div>
-
-          <div class="col-12">
-            <div class="field">
-              <label class="field-label">
-                <i class="pi pi-comment"></i>
-                Notes (Optional)
-              </label>
-              <textarea 
-                pInputTextarea 
-                formControlName="notes"
-                rows="3"
-                class="w-full"
-                placeholder="Add payment notes, reference number, or other details...">
-              </textarea>
-            </div>
-          </div>
-        </div>
+  <!-- Worker + Earnings Strip -->
+  <div class="worker-summary" *ngIf="paymentForm.get('worker')?.value">
+    <div class="summary-stat">
+      <div class="stat-icon stat-blue"><i class="pi pi-user"></i></div>
+      <div class="stat-body">
+        <span class="stat-label">Worker</span>
+        <span class="stat-value text-blue">{{ paymentForm.get('worker')?.value?.name }}</span>
+        <span class="stat-sub">{{ paymentForm.get('worker')?.value?.phone }}</span>
       </div>
     </div>
-
-    <!-- Form Actions -->
-    <div class="form-actions" *ngIf="paymentForm.get('worker')?.value">
-      <p-button 
-        label="Cancel" 
-        [outlined]="true"
-        (onClick)="cancel()">
-      </p-button>
-      <p-button 
-        label="Record Payment" 
-        icon="pi pi-check"
-        [loading]="loading"
-        [disabled]="paymentForm.invalid || selectedWorkerEarnings === 0 || loading"
-        (onClick)="onSubmit()">
-      </p-button>
+    <div class="summary-stat">
+      <div class="stat-icon"
+        [class.stat-orange]="selectedWorkerEarnings > 0"
+        [class.stat-green]="selectedWorkerEarnings === 0">
+        <i class="pi pi-wallet"></i>
+      </div>
+      <div class="stat-body">
+        <span class="stat-label">Unpaid Earnings</span>
+        <span class="stat-value"
+          [class.text-orange]="selectedWorkerEarnings > 0"
+          [class.text-green]="selectedWorkerEarnings === 0">
+          ₨{{ selectedWorkerEarnings | number:'1.0-0' }}
+        </span>
+        <span class="stat-sub" *ngIf="selectedWorkerEarnings > 0">
+          <i class="pi pi-exclamation-circle"></i> Payment pending
+        </span>
+        <span class="stat-sub text-green" *ngIf="selectedWorkerEarnings === 0">
+          <i class="pi pi-check-circle"></i> All paid
+        </span>
+      </div>
     </div>
-  </form>
+  </div>
+
+  <!-- Payment Details -->
+  <div class="form-wrap" *ngIf="paymentForm.get('worker')?.value">
+    <div class="section-title"><i class="pi pi-dollar"></i> Payment Details</div>
+
+    <div class="payment-grid">
+      <div class="rate-field">
+        <label class="rate-label">
+          <i class="pi pi-money-bill"></i>
+          Payment Amount <span class="field-required">*</span>
+        </label>
+        <p-inputNumber
+          formControlName="amount"
+          mode="currency"
+          currency="PKR"
+          locale="en-PK"
+          [min]="0"
+          [max]="selectedWorkerEarnings"
+          [style]="{'width': '100%'}"
+          placeholder="Enter payment amount">
+        </p-inputNumber>
+        <small class="field-hint"
+          [class.hint-warning]="selectedWorkerEarnings > 0"
+          [class.hint-success]="selectedWorkerEarnings === 0">
+          <i class="pi pi-info-circle"></i>
+          Maximum: ₨{{ selectedWorkerEarnings | number:'1.0-0' }}
+        </small>
+      </div>
+
+      <div class="rate-field">
+        <label class="rate-label">
+          <i class="pi pi-calendar"></i>
+          Payment Date <span class="field-required">*</span>
+        </label>
+        <p-calendar
+          formControlName="payment_date"
+          dateFormat="dd/mm/yy"
+          [showIcon]="true"
+          appendTo="body"
+          [style]="{'width': '100%'}"
+          placeholder="Select date">
+        </p-calendar>
+      </div>
+
+      <div class="rate-field notes-field">
+        <label class="rate-label">
+          <i class="pi pi-align-left"></i>
+          Notes (Optional)
+        </label>
+        <textarea
+          pInputTextarea
+          formControlName="notes"
+          rows="3"
+          [style]="{'width': '100%'}"
+          placeholder="Payment reference, notes, or other details…">
+        </textarea>
+      </div>
+    </div>
+  </div>
+
+</form>
+
+<!-- Sticky Footer -->
+<div class="form-footer" *ngIf="paymentForm.get('worker')?.value">
+  <p-button
+    label="Cancel"
+    [outlined]="true"
+    size="small"
+    (onClick)="cancel()">
+  </p-button>
+  <p-button
+    label="Record Payment"
+    icon="pi pi-check"
+    size="small"
+    [loading]="loading"
+    [disabled]="paymentForm.invalid || selectedWorkerEarnings === 0 || loading"
+    (onClick)="onSubmit()">
+  </p-button>
 </div>

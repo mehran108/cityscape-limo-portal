@@ -8,10 +8,11 @@ import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
 import { TagModule } from 'primeng/tag';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { TooltipModule } from 'primeng/tooltip';
+import { SkeletonModule } from 'primeng/skeleton';
 
 @Component({
   selector: 'app-task-board',
@@ -24,9 +25,10 @@ import { TooltipModule } from 'primeng/tooltip';
     ButtonModule,
     ToastModule,
     TagModule,
-    DropdownModule,
+    SelectModule,
     ConfirmDialogModule,
-    TooltipModule
+    TooltipModule,
+    SkeletonModule
   ],
   providers: [MessageService, ConfirmationService],
   templateUrl: './task-board.component.html',
@@ -54,6 +56,12 @@ export class TaskBoardComponent implements OnInit {
     IN_PROGRESS: { severity: 'warn', label: 'In Progress' },
     COMPLETED: { severity: 'success', label: 'Completed' }
   };
+
+  readonly COLUMNS = [
+    { key: 'ASSIGNED',    label: 'Assigned',    icon: 'pi-inbox',   color: '#3b82f6' },
+    { key: 'IN_PROGRESS', label: 'In Progress', icon: 'pi-spinner', color: '#f59e0b' },
+    { key: 'COMPLETED',   label: 'Completed',   icon: 'pi-check',   color: '#10b981' },
+  ];
 
   constructor(
     private tailorApi: TailorApiService,
@@ -244,5 +252,30 @@ export class TaskBoardComponent implements OnInit {
 
   getCompletedCount(): number {
     return this.tasks.filter(t => t.status === 'COMPLETED').length;
+  }
+
+  getTasksForColumn(status: string): any[] {
+    let filtered = this.tasks.filter(t => t.status === status);
+    if (this.selectedWorker) {
+      filtered = filtered.filter(t => t.worker?.id?.toString() === this.selectedWorker);
+    }
+    return filtered;
+  }
+
+  getDaysSeverityClass(days: number): string {
+    if (days <= 2) return 'age-success';
+    if (days <= 7) return 'age-warn';
+    return 'age-danger';
+  }
+
+  moveTask(task: any, newStatus: string) {
+    const prev = task.status;
+    task.status = newStatus;
+    this.tailorApi.updateTaskStatus(task.id, newStatus).subscribe({
+      error: () => {
+        task.status = prev;
+        this.messageService.add({ severity: 'error', summary: 'Failed to update task', life: 3000 });
+      }
+    });
   }
 }

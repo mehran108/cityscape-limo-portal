@@ -1,4 +1,189 @@
 :host {
   display: block;
-  padding: 1rem;
+  padding: 1.5rem;
+}
+
+/* ── Rates Header ────────────────────────────── */
+.rates-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  width: 100%;
+}
+
+.rates-worker-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.worker-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--color-brand-500), #8b5cf6);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: var(--font-weight-bold);
+  font-size: 1.375rem;
+  text-transform: uppercase;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+}
+
+.worker-meta h1 {
+  margin: 0 0 0.2rem 0;
+  font-size: 1.5rem;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+  line-height: 1.2;
+}
+
+.rates-actions {
+  display: flex;
+  gap: 0.625rem;
+  align-items: center;
+}
+
+/* ── Stats Strip ─────────────────────────────── */
+.rates-stats {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+.stat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.3rem 0.75rem;
+  background: var(--color-surface-0);
+  border: 1px solid var(--color-border);
+  border-radius: 2rem;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
+  box-shadow: var(--shadow-sm);
+}
+
+.stat-chip i {
+  color: var(--color-brand-500);
+  font-size: 0.8125rem;
+}
+
+/* ── Rates Card / Table ──────────────────────── */
+.rates-card {
+  background: var(--color-surface-0);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.garment-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.625rem;
+  background: var(--color-brand-50, #eef2ff);
+  color: var(--color-brand-700, #4338ca);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.task-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.625rem;
+  background: var(--color-surface-100, #f3f4f6);
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.rate-amount {
+  font-weight: var(--font-weight-bold);
+  color: var(--color-success);
+  font-size: var(--font-size-base);
+}
+
+.action-cell {
+  display: flex;
+  gap: 0.375rem;
+  justify-content: center;
+}
+
+/* ── Empty State ─────────────────────────────── */
+.empty-state {
+  text-align: center;
+  padding: 3.5rem 2rem;
+}
+
+.empty-state i {
+  font-size: 3rem;
+  color: var(--color-text-muted);
+  margin-bottom: 1rem;
+  display: block;
+}
+
+.empty-state h4 {
+  color: var(--color-text-secondary);
+  margin: 0 0 0.5rem 0;
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-lg);
+}
+
+.empty-state p {
+  color: var(--color-text-muted);
+  margin: 0 0 1.25rem 0;
+  font-size: var(--font-size-sm);
+}
+
+/* ── Dialog Form ─────────────────────────────── */
+.rate-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0.25rem 0;
+}
+
+.rate-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.rate-label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
+}
+
+.rate-label i {
+  color: var(--color-brand-500);
+  font-size: 0.875rem;
+}
+
+.rate-required {
+  color: var(--color-danger);
+  margin-left: 0.1rem;
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.625rem;
 }

@@ -34,10 +34,10 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 })
 export class WorkerComponent implements OnInit {
   workers: any[] = [];
+  filteredWorkers: any[] = [];
   loading = false;
   searchTerm = '';
-  
-  // Stats
+
   totalWorkers = 0;
   activeWorkers = 0;
   totalEarnings = 0;
@@ -59,6 +59,7 @@ export class WorkerComponent implements OnInit {
     this.tailorApi.getWorkers().subscribe({
       next: (data) => {
         this.workers = data;
+        this.filteredWorkers = data;
         this.calculateStats();
         this.loading = false;
       },
@@ -85,6 +86,16 @@ export class WorkerComponent implements OnInit {
 
   onSearch() {
     this.loadWorkers();
+  }
+
+  filterWorkers() {
+    const term = this.searchTerm.toLowerCase();
+    this.filteredWorkers = term
+      ? this.workers.filter(w =>
+          w.name?.toLowerCase().includes(term) ||
+          w.phone?.toLowerCase().includes(term)
+        )
+      : [...this.workers];
   }
 
   addWorker() {

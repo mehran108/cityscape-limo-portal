@@ -1,13 +1,10 @@
-import { PaymentModule } from './../modules/payment/payment.module';
-import { PaymentService } from './../modules/payment/payment.service';
-import { PaymentController } from './../modules/payment/payment.controller';
+
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { CustomerModule } from '../modules/customer/customer.module';
-import { BookingModule } from '../modules/booking/booking.module';
 import { MailerModule } from '@nestjs-modules/mailer';
 import { HandlebarsAdapter } from '@nestjs-modules/mailer/dist/adapters/handlebars.adapter';
 import '../helpers/handlebars.helpers';
@@ -32,9 +29,7 @@ import { ReportsModule } from '../modules/reports/reports.module';
   imports: [
     // Original Limo Portal Modules
     UserModule,
-    PaymentModule,
     CustomerModule,
-    BookingModule,
     
     // Tailor Management System Modules
     TailorCustomerModule,

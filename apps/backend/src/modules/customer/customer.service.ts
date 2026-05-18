@@ -6,15 +6,12 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Customer } from './customer';
-import { Booking } from '../booking/booking';
 
 @Injectable()
 export class CustomerService {
     constructor(
         @InjectRepository(Customer)
-        private readonly customerRepository: Repository<Customer>,
-        @InjectRepository(Booking)
-        private readonly bookingRepository: Repository<Booking>
+        private readonly customerRepository: Repository<Customer>
     ) {}
     
     async create(customer: Customer): Promise<Customer> {
@@ -28,13 +25,13 @@ export class CustomerService {
         return this.customerRepository.find();
     }
     
-    async findOne(id: number): Promise<Customer> {
+    async findOne(id: number): Promise<Customer | any> {
         const customer = await this.customerRepository.findOne({ where: { id } });
         console.log('Found customer:', customer);
         return customer;
     }
     
-    async update(id: number, customerData: Customer): Promise<Customer> {
+    async update(id: number, customerData: Customer): Promise<Customer | any> {
         console.log('Updating customer in database:', { id, customerData });
         await this.customerRepository.update(id, customerData);
         const updatedCustomer = await this.findOne(id);
@@ -42,18 +39,18 @@ export class CustomerService {
         return updatedCustomer;
     }
     
-    async remove(id: number): Promise<void> {
-        // First, find all bookings for this customer
-        const bookings = await this.bookingRepository.find({
-            where: { customer: { id } }
-        });
+    // async remove(id: number): Promise<void> {
+    //     // First, find all bookings for this customer
+    //     const bookings = await this.bookingRepository.find({
+    //         where: { customer: { id } }
+    //     });
 
-        // Delete all related bookings first
-        if (bookings.length > 0) {
-            await this.bookingRepository.remove(bookings);
-        }
+    //     // Delete all related bookings first
+    //     if (bookings.length > 0) {
+    //         await this.bookingRepository.remove(bookings);
+    //     }
 
-        // Then delete the customer
-        await this.customerRepository.delete(id);
-    }
+    //     // Then delete the customer
+    //     await this.customerRepository.delete(id);
+    // }
 }

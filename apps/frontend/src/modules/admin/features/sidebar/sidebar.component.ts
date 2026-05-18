@@ -11,6 +11,11 @@ interface MenuItem {
   badge?: number;
 }
 
+interface MenuGroup {
+  label: string;
+  items: MenuItem[];
+}
+
 @Component({
   selector: 'app-sidebar',
   standalone: true,
@@ -19,47 +24,64 @@ interface MenuItem {
   styleUrls: ['./sidebar.component.scss']
 })
 export class SidebarComponent implements OnInit {
-  isCollapsed = true;
+  isCollapsed = false;
+  mobileOpen = false;
   activeRoute = '';
 
-  menuItems: MenuItem[] = [
-    { label: 'Dashboard', icon: 'pi pi-home', route: '/admin/dashboard' },
-    { label: 'Customers', icon: 'pi pi-users', route: '/admin/customers' },
-    { label: 'Workers', icon: 'pi pi-id-card', route: '/admin/workers' },
-    { label: 'Orders', icon: 'pi pi-shopping-bag', route: '/admin/orders' },
-    { label: 'Tasks', icon: 'pi pi-list-check', route: '/admin/tasks' },
-    { label: 'Payments', icon: 'pi pi-wallet', route: '/admin/payments' },
-    { label: 'Expenses', icon: 'pi pi-money-bill', route: '/admin/expenses' },
-    { label: 'Reports', icon: 'pi pi-chart-bar', route: '/admin/reports' },
+  menuGroups: MenuGroup[] = [
+    {
+      label: 'Operations',
+      items: [
+        { label: 'Dashboard', icon: 'pi pi-home',         route: '/admin/dashboard' },
+        { label: 'Customers', icon: 'pi pi-users',        route: '/admin/customers' },
+        { label: 'Workers',   icon: 'pi pi-id-card',      route: '/admin/workers' },
+        { label: 'Orders',    icon: 'pi pi-shopping-bag', route: '/admin/orders' },
+        { label: 'Tasks',     icon: 'pi pi-list-check',   route: '/admin/tasks' },
+      ]
+    },
+    {
+      label: 'Finance',
+      items: [
+        { label: 'Payments', icon: 'pi pi-wallet',      route: '/admin/payments' },
+        { label: 'Expenses', icon: 'pi pi-money-bill',  route: '/admin/expenses' },
+      ]
+    },
+    {
+      label: 'Analytics',
+      items: [
+        { label: 'Reports', icon: 'pi pi-chart-bar', route: '/admin/reports' },
+      ]
+    }
   ];
 
-  constructor(private router: Router) {
-    // Set initial body class
-    document.body.classList.add('sidebar-collapsed');
-  }
+  constructor(private router: Router) {}
 
   ngOnInit() {
-    // Set initial active route
     this.activeRoute = this.router.url;
-    
-    // Listen to route changes
     this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))
       .subscribe((event: any) => {
         this.activeRoute = event.url;
+        this.mobileOpen = false;
       });
   }
 
   toggleSidebar() {
     this.isCollapsed = !this.isCollapsed;
-    if (this.isCollapsed) {
-      document.body.classList.add('sidebar-collapsed');
-    } else {
-      document.body.classList.remove('sidebar-collapsed');
-    }
+  }
+
+  toggleMobile() {
+    this.mobileOpen = !this.mobileOpen;
+  }
+
+  closeMobile() {
+    this.mobileOpen = false;
   }
 
   isActive(route: string): boolean {
+    if (route === '/admin/dashboard') {
+      return this.activeRoute === '/admin/dashboard' || this.activeRoute === '/admin';
+    }
     return this.activeRoute.startsWith(route);
   }
 
@@ -68,9 +90,8 @@ export class SidebarComponent implements OnInit {
   }
 
   logout() {
-    // Clear local storage
     localStorage.clear();
     sessionStorage.clear();
     this.router.navigate(['/login']);
   }
-} 
+}

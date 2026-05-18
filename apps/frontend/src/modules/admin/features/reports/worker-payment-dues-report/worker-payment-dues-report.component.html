@@ -1,0 +1,128 @@
+<p-toast></p-toast>
+
+<!-- Page Header -->
+<div class="page-header">
+  <div>
+    <h1><i class="pi pi-money-bill"></i> Worker Payment Dues</h1>
+    <p class="page-subtitle">{{ duesData.length }} worker{{ duesData.length !== 1 ? 's' : '' }} with outstanding payments</p>
+  </div>
+  <div class="page-actions">
+    <p-button label="Refresh" icon="pi pi-refresh" size="small" [outlined]="true" [loading]="loading" (onClick)="loadReport()"></p-button>
+  </div>
+</div>
+
+<!-- Summary Strip -->
+<div class="summary-strip">
+  <div class="summary-stat">
+    <div class="stat-icon stat-purple"><i class="pi pi-users"></i></div>
+    <div class="stat-body">
+      <span class="stat-label">Workers with Dues</span>
+      <span class="stat-value text-purple">{{ workersWithDues }}</span>
+      <span class="stat-sub">Pending payments</span>
+    </div>
+  </div>
+  <div class="summary-stat">
+    <div class="stat-icon stat-blue"><i class="pi pi-wallet"></i></div>
+    <div class="stat-body">
+      <span class="stat-label">Total Earned</span>
+      <span class="stat-value text-blue">₨{{ totalEarned | number:'1.0-0' }}</span>
+      <span class="stat-sub">From completed tasks</span>
+    </div>
+  </div>
+  <div class="summary-stat">
+    <div class="stat-icon stat-green"><i class="pi pi-check-circle"></i></div>
+    <div class="stat-body">
+      <span class="stat-label">Total Paid</span>
+      <span class="stat-value text-green">₨{{ totalPaid | number:'1.0-0' }}</span>
+      <span class="stat-sub">Already disbursed</span>
+    </div>
+  </div>
+  <div class="summary-stat">
+    <div class="stat-icon stat-red"><i class="pi pi-exclamation-circle"></i></div>
+    <div class="stat-body">
+      <span class="stat-label">Total Due</span>
+      <span class="stat-value text-red">₨{{ totalDue | number:'1.0-0' }}</span>
+      <span class="stat-sub">Outstanding balance</span>
+    </div>
+  </div>
+</div>
+
+<!-- Table Card -->
+<div class="table-card">
+  <div class="table-card-header">
+    <div class="table-card-title">
+      <i class="pi pi-list"></i>
+      <span>Payment Due Details</span>
+    </div>
+    <span class="record-badge">{{ duesData.length }} workers</span>
+  </div>
+
+  <p-table
+    [value]="duesData"
+    [loading]="loading"
+    [paginator]="true"
+    [rows]="15"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords}"
+    [globalFilterFields]="['worker_name', 'phone']"
+    styleClass="p-datatable-striped"
+    #dt>
+
+    <ng-template pTemplate="caption">
+      <div class="table-search">
+        <p-iconField iconPosition="left">
+          <p-inputIcon styleClass="pi pi-search"></p-inputIcon>
+          <input pInputText type="text"
+            (input)="dt.filterGlobal($any($event.target).value, 'contains')"
+            placeholder="Search workers…" />
+        </p-iconField>
+      </div>
+    </ng-template>
+
+    <ng-template pTemplate="header">
+      <tr>
+        <th pSortableColumn="worker_name">Worker <p-sortIcon field="worker_name"></p-sortIcon></th>
+        <th style="width:160px;">Phone</th>
+        <th pSortableColumn="total_earned" style="text-align:right; width:150px;">Total Earned <p-sortIcon field="total_earned"></p-sortIcon></th>
+        <th pSortableColumn="total_paid" style="text-align:right; width:150px;">Total Paid <p-sortIcon field="total_paid"></p-sortIcon></th>
+        <th pSortableColumn="balance_due" style="text-align:right; width:150px;">Balance Due <p-sortIcon field="balance_due"></p-sortIcon></th>
+        <th style="width:100px; text-align:center;">Priority</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-worker>
+      <tr>
+        <td>
+          <div class="worker-name">
+            <span class="worker-avatar">{{ (worker.worker_name || '?')[0].toUpperCase() }}</span>
+            <strong>{{ worker.worker_name || '—' }}</strong>
+          </div>
+        </td>
+        <td>{{ worker.phone || '—' }}</td>
+        <td style="text-align:right;">₨{{ (worker.total_earned || 0) | number:'1.0-0' }}</td>
+        <td style="text-align:right;" class="text-green">₨{{ (worker.total_paid || 0) | number:'1.0-0' }}</td>
+        <td style="text-align:right;">
+          <span class="due-amount">₨{{ (worker.balance_due || 0) | number:'1.0-0' }}</span>
+        </td>
+        <td style="text-align:center;">
+          <p-tag
+            [value]="worker.balance_due > 5000 ? 'High' : worker.balance_due > 2000 ? 'Medium' : 'Low'"
+            [severity]="worker.balance_due > 5000 ? 'danger' : worker.balance_due > 2000 ? 'warn' : 'success'">
+          </p-tag>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="6">
+          <div class="empty-state">
+            <i class="pi pi-check-circle"></i>
+            <h4>All Payments Cleared</h4>
+            <p>No outstanding worker payments found</p>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>

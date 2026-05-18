@@ -6,7 +6,7 @@ import { CardModule } from 'primeng/card';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { Textarea } from 'primeng/inputtextarea';
 import { MessageService } from 'primeng/api';
 import { TabViewModule } from 'primeng/tabview';
@@ -23,7 +23,7 @@ import { TailorApiService } from 'apps/frontend/src/services/tailor-api.service'
     InputTextModule,
     ButtonModule,
     ToastModule,
-    DropdownModule,
+    SelectModule,
     Textarea,
     TabViewModule,
     AccordionModule
@@ -173,7 +173,7 @@ export class TailorCustomerFormComponent implements OnInit {
   }
 
   addMeasurement(garmentType?: string) {
-    const form = this.createMeasurementForm(garmentType || 'SHIRT');
+    const form = this.createMeasurementForm(garmentType || '');
     this.measurementForms.push(form);
   }
 

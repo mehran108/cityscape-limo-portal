@@ -6,7 +6,7 @@ import { TailorApiService } from '../../../../services/tailor-api.service';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { CalendarModule } from 'primeng/calendar';
 import { MessageService } from 'primeng/api';
 import { TableModule } from 'primeng/table';
@@ -20,7 +20,7 @@ import { TableModule } from 'primeng/table';
     CardModule,
     ButtonModule,
     ToastModule,
-    DropdownModule,
+    SelectModule,
     CalendarModule,
     TableModule
   ],

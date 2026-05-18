@@ -1,65 +1,113 @@
-<div class="reports-dashboard">
-  <div class="dashboard-header">
-    <div class="header-content">
-      <h1><i class="pi pi-chart-bar"></i> Reports & Analytics</h1>
-      <p>Comprehensive business insights and performance metrics</p>
+<!-- Page header -->
+<div class="page-header">
+  <div>
+    <h1><i class="pi pi-chart-bar"></i> Dashboard</h1>
+    <p class="page-subtitle">Business overview and performance metrics</p>
+  </div>
+</div>
+
+<!-- KPI Cards -->
+<div class="kpi-grid">
+  <div class="stat-card">
+    <div class="stat-icon brand"><i class="pi pi-users"></i></div>
+    <div class="stat-value" *ngIf="!loading">{{ dashboardSummary?.totals?.total_customers || 0 }}</div>
+    <p-skeleton *ngIf="loading" height="2rem" styleClass="mb-2"></p-skeleton>
+    <div class="stat-label">Total Customers</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon info"><i class="pi pi-shopping-bag"></i></div>
+    <div class="stat-value" *ngIf="!loading">{{ dashboardSummary?.totals?.total_orders || 0 }}</div>
+    <p-skeleton *ngIf="loading" height="2rem" styleClass="mb-2"></p-skeleton>
+    <div class="stat-label">Total Orders</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon success"><i class="pi pi-id-card"></i></div>
+    <div class="stat-value" *ngIf="!loading">{{ dashboardSummary?.totals?.active_workers || 0 }}</div>
+    <p-skeleton *ngIf="loading" height="2rem" styleClass="mb-2"></p-skeleton>
+    <div class="stat-label">Active Workers</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon warning"><i class="pi pi-wallet"></i></div>
+    <div class="stat-value revenue" *ngIf="!loading">
+      ₨{{ (dashboardSummary?.this_month?.revenue_this_month || 0) | number:'1.0-0' }}
+    </div>
+    <p-skeleton *ngIf="loading" height="2rem" styleClass="mb-2"></p-skeleton>
+    <div class="stat-label">This Month Revenue</div>
+  </div>
+</div>
+
+<!-- Pipeline + Today's deliveries -->
+<div class="dashboard-row">
+  <div class="content-card pipeline-card">
+    <div class="content-card-header">
+      <h3 class="card-title"><i class="pi pi-list"></i> Order Pipeline</h3>
+    </div>
+    <div class="content-card-body">
+      <div class="pipeline-row" *ngFor="let stage of orderPipeline">
+        <span class="pipeline-label">{{ stage.label }}</span>
+        <div class="pipeline-bar-bg">
+          <div class="pipeline-bar"
+            [style.width.%]="getPipelinePct(stage.count)"
+            [style.background]="stage.color">
+          </div>
+        </div>
+        <span class="pipeline-count">{{ stage.count }}</span>
+      </div>
+
+      <div *ngIf="!orderPipeline.length && !loading" class="empty-state" style="padding: 1.5rem">
+        <div class="empty-icon"><i class="pi pi-inbox"></i></div>
+        <div class="empty-title">No orders yet</div>
+      </div>
     </div>
   </div>
 
-  <!-- Quick Metrics -->
-  <div class="quick-metrics">
-    <div class="metric-card customers">
-      <div class="metric-icon"><i class="pi pi-users"></i></div>
-      <div class="metric-content">
-        <div class="metric-label">Total Customers</div>
-        <div class="metric-value" *ngIf="!loading">{{ dashboardSummary?.totals?.total_customers || 0 }}</div>
-        <p-skeleton *ngIf="loading" height="2rem"></p-skeleton>
-      </div>
+  <div class="content-card deliveries-card">
+    <div class="content-card-header">
+      <h3 class="card-title"><i class="pi pi-calendar-clock"></i> Today's Deliveries</h3>
+      <span class="delivery-count">{{ todaysDeliveries.length }}</span>
     </div>
-
-    <div class="metric-card orders">
-      <div class="metric-icon"><i class="pi pi-shopping-cart"></i></div>
-      <div class="metric-content">
-        <div class="metric-label">Total Orders</div>
-        <div class="metric-value" *ngIf="!loading">{{ dashboardSummary?.totals?.total_orders || 0 }}</div>
-        <p-skeleton *ngIf="loading" height="2rem"></p-skeleton>
+    <div class="content-card-body delivery-list">
+      <div class="delivery-row" *ngFor="let order of todaysDeliveries">
+        <span class="delivery-num">#{{ order.order_number }}</span>
+        <span class="delivery-name">{{ order.customer?.name ?? order.customer_name }}</span>
+        <span class="status-badge badge-success">Ready</span>
       </div>
-    </div>
 
-    <div class="metric-card workers">
-      <div class="metric-icon"><i class="pi pi-users"></i></div>
-      <div class="metric-content">
-        <div class="metric-label">Active Workers</div>
-        <div class="metric-value" *ngIf="!loading">{{ dashboardSummary?.totals?.active_workers || 0 }}</div>
-        <p-skeleton *ngIf="loading" height="2rem"></p-skeleton>
-      </div>
-    </div>
-
-    <div class="metric-card revenue">
-      <div class="metric-icon"><i class="pi pi-dollar"></i></div>
-      <div class="metric-content">
-        <div class="metric-label">This Month Revenue</div>
-        <div class="metric-value" *ngIf="!loading">₨{{ dashboardSummary?.this_month?.revenue_this_month | number:'1.0-0' }}</div>
-        <p-skeleton *ngIf="loading" height="2rem"></p-skeleton>
+      <div class="empty-state" *ngIf="!todaysDeliveries.length" style="padding: 1.5rem">
+        <div class="empty-icon"><i class="pi pi-check-circle"></i></div>
+        <div class="empty-title" style="font-size: var(--font-size-sm)">All clear today</div>
       </div>
     </div>
   </div>
+</div>
 
-  <!-- Report Cards -->
-  <div class="reports-grid">
-    <div class="report-card" *ngFor="let report of reportCards"
-         [style.border-left-color]="report.color"
-         (click)="navigateToReport(report.route)">
-      <div class="report-icon" [style.color]="report.color">
-        <i class="pi" [ngClass]="report.icon"></i>
-      </div>
-      <div class="report-content">
-        <h3>{{ report.title }}</h3>
-        <p>{{ report.description }}</p>
-      </div>
-      <div class="report-action">
-        <i class="pi pi-arrow-right"></i>
-      </div>
+<!-- Revenue Chart -->
+<div class="content-card chart-card" *ngIf="revenueChartData">
+  <div class="content-card-header">
+    <h3 class="card-title"><i class="pi pi-chart-line"></i> Revenue — Last 7 Days</h3>
+  </div>
+  <div class="content-card-body">
+    <div class="chart-wrapper">
+      <p-chart type="line" [data]="revenueChartData" [options]="revenueChartOptions"></p-chart>
     </div>
+  </div>
+</div>
+
+<!-- Report Links -->
+<div class="section-title">Quick Reports</div>
+<div class="reports-grid">
+  <div class="report-card" *ngFor="let report of reportCards"
+    (click)="navigateToReport(report.route)">
+    <div class="report-icon-wrap" [style.background]="report.color + '18'">
+      <i class="pi" [ngClass]="report.icon" [style.color]="report.color"></i>
+    </div>
+    <div class="report-body">
+      <div class="report-title">{{ report.title }}</div>
+      <div class="report-desc">{{ report.description }}</div>
+    </div>
+    <i class="pi pi-arrow-right report-arrow" [style.color]="report.color"></i>
   </div>
 </div>

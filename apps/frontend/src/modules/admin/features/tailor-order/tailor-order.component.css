@@ -1,33 +1,275 @@
 :host {
   display: block;
-  padding: 1rem;
 }
 
-.order-items-thumbnails {
+/* ── Filters Bar ─────────────────────────── */
+.filters-bar {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.search-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 220px;
+}
+
+.search-icon {
+  position: absolute;
+  left: 0.875rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  z-index: 1;
+}
+
+.search-input {
+  width: 100%;
+  padding-left: 2.5rem !important;
+}
+
+/* ── Orders Grid ─────────────────────────── */
+.orders-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 1rem;
+}
+
+/* ── Order Card ──────────────────────────── */
+.order-card {
+  background: var(--color-surface-0);
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 1.125rem;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  transition: box-shadow 0.15s, transform 0.15s;
+}
+
+.order-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+/* Status-based left border */
+.order-status-booked    { border-left-color: var(--color-brand-500); }
+.order-status-cutting   { border-left-color: #f97316; }
+.order-status-stitching { border-left-color: #f59e0b; }
+.order-status-finishing { border-left-color: #eab308; }
+.order-status-ready     { border-left-color: var(--color-success); }
+.order-status-delivered { border-left-color: var(--color-text-muted); }
+
+.skeleton-card {
+  height: 240px;
+}
+
+/* ── Card Top Row ────────────────────────── */
+.order-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.order-num-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.order-label {
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-semibold);
+}
+
+.order-num {
+  font-size: 0.8125rem;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Status select — strip the border so it looks like a badge button */
+:host ::ng-deep .status-select,
+:host ::ng-deep .status-select .p-select {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  min-width: 0 !important;
+}
+
+:host ::ng-deep .status-select .p-select-label,
+:host ::ng-deep .status-select .p-dropdown-label {
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+/* ── Status Badges ───────────────────────── */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.625rem;
+  border-radius: 2rem;
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.badge-info    { background: var(--color-brand-50, #eef2ff); color: var(--color-brand-700, #4338ca); }
+.badge-warning { background: #fff7ed; color: #c2410c; }
+.badge-success { background: #f0fdf4; color: #15803d; }
+.badge-neutral { background: var(--color-surface-100, #f3f4f6); color: var(--color-text-secondary); }
+
+/* ── Customer Row ────────────────────────── */
+.order-customer {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.cust-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--color-brand-500), #8b5cf6);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-sm);
+  flex-shrink: 0;
+}
+
+.cust-name {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  line-height: 1.2;
+}
+
+.cust-phone {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  margin-top: 0.1rem;
+}
+
+/* ── Dates Row ───────────────────────────── */
+.order-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  background: var(--color-surface-50);
+  padding: 0.375rem 0.625rem;
+  border-radius: var(--radius-sm);
+}
+
+.meta-item {
   display: flex;
   align-items: center;
   gap: 0.25rem;
 }
 
-.item-thumbnail {
-  width: 40px;
-  height: 40px;
-  border-radius: 6px;
-  object-fit: cover;
-  border: 2px solid #e5e7eb;
-  background: #f8fafc;
+.meta-arrow {
+  color: var(--color-text-muted);
+  font-size: 0.7rem;
 }
 
-.more-items {
-  display: inline-flex;
+.days-badge {
+  margin-left: auto;
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-success);
+}
+
+.days-badge.days-warn   { color: #d97706; }
+.days-badge.days-danger { color: var(--color-danger); }
+
+/* ── Financials ──────────────────────────── */
+.order-financials {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.fin-row {
+  display: flex;
+  justify-content: space-between;
   align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 6px;
-  background: #6366f1;
-  color: white;
-  font-size: 0.75rem;
-  font-weight: 600;
-  border: 2px solid #e5e7eb;
+  font-size: var(--font-size-xs);
+  padding: 0.2rem 0;
+}
+
+.fin-row + .fin-row {
+  border-top: 1px dashed var(--color-border);
+}
+
+.fin-label {
+  color: var(--color-text-muted);
+}
+
+.fin-val {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  font-size: 0.8125rem;
+}
+
+.fin-val.success { color: var(--color-success); }
+.fin-val.danger  { color: var(--color-danger); }
+
+/* ── Actions ─────────────────────────────── */
+.order-actions {
+  display: flex;
+  gap: 0.25rem;
+  justify-content: flex-end;
+  border-top: 1px solid var(--color-border);
+  padding-top: 0.625rem;
+  margin-top: 0.125rem;
+}
+
+/* ── Empty State ─────────────────────────── */
+.empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+}
+
+.empty-icon {
+  font-size: 3rem;
+  color: var(--color-text-muted);
+  margin-bottom: 1rem;
+}
+
+.empty-title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
+  margin-bottom: 0.5rem;
+}
+
+.empty-description {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  margin-bottom: 1.25rem;
+}
+
+@media (max-width: 640px) {
+  .orders-grid {
+    grid-template-columns: 1fr;
+  }
 }

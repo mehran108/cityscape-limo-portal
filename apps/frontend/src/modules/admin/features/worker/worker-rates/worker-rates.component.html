@@ -1,155 +1,196 @@
 <p-toast></p-toast>
 <p-confirmDialog></p-confirmDialog>
 
-<div class="page-header" *ngIf="worker">
-  <div class="header-content">
-    <div class="header-title">
-      <h1>
-        <i class="pi pi-money-bill mr-2"></i>
-        Worker Rates - {{ worker.name }}
-      </h1>
-      <p class="subtitle">
-        <i class="pi pi-phone mr-1"></i>
-        {{ worker.phone }}
-      </p>
-    </div>
-    <div class="flex gap-2">
-      <p-button 
-        label="Add New Rate" 
-        icon="pi pi-plus"
-        (onClick)="openAddDialog()">
-      </p-button>
-      <p-button 
-        icon="pi pi-arrow-left"
-        label="Back" 
-        [outlined]="true"
-        (onClick)="goBack()">
-      </p-button>
+<ng-container *ngIf="worker">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="rates-header">
+      <div class="rates-worker-info">
+        <div class="worker-avatar">{{ worker.name?.charAt(0) }}</div>
+        <div class="worker-meta">
+          <h1>Worker Rates</h1>
+          <p class="page-subtitle">{{ worker.name }} &nbsp;·&nbsp; {{ worker.phone }}</p>
+        </div>
+      </div>
+      <div class="rates-actions">
+        <p-button
+          label="Back to Workers"
+          icon="pi pi-arrow-left"
+          [outlined]="true"
+          size="small"
+          (onClick)="goBack()">
+        </p-button>
+        <p-button
+          label="Add Rate"
+          icon="pi pi-plus"
+          size="small"
+          (onClick)="openAddDialog()">
+        </p-button>
+      </div>
     </div>
   </div>
-</div>
 
-<p-card *ngIf="worker">
+  <!-- Stats Strip -->
+  <div class="rates-stats" *ngIf="rates.length > 0">
+    <div class="stat-chip">
+      <i class="pi pi-list"></i>
+      <span>{{ rates.length }} rate{{ rates.length !== 1 ? 's' : '' }} configured</span>
+    </div>
+    <div class="stat-chip">
+      <i class="pi pi-tag"></i>
+      <span>{{ getUniqueGarmentCount() }} garment type{{ getUniqueGarmentCount() !== 1 ? 's' : '' }}</span>
+    </div>
+    <div class="stat-chip">
+      <i class="pi pi-briefcase"></i>
+      <span>{{ getUniqueTaskCount() }} task type{{ getUniqueTaskCount() !== 1 ? 's' : '' }}</span>
+    </div>
+  </div>
 
-  <p-table 
-    [value]="rates" 
-    [loading]="loading"
-    styleClass="p-datatable-striped">
-    
-    <ng-template pTemplate="header">
-      <tr>
-        <th>Garment Type</th>
-        <th>Task Type</th>
-        <th>Rate Amount</th>
-        <th>Actions</th>
-      </tr>
-    </ng-template>
-    
-    <ng-template pTemplate="body" let-rate>
-      <tr>
-        <td>{{ rate.garment_type }}</td>
-        <td>{{ rate.task_type }}</td>
-        <td class="font-semibold text-green-600">₨{{ rate.rate_amount }}</td>
-        <td>
-          <div class="flex gap-2">
-            <p-button 
-              icon="pi pi-pencil" 
-              [outlined]="true"
-              [rounded]="true"
-              styleClass="action-btn-edit"
-              (onClick)="editRate(rate)"
-              pTooltip="Edit Rate">
-            </p-button>
-            <p-button 
-              icon="pi pi-trash" 
-              severity="danger"
-              [outlined]="true"
-              [rounded]="true"
-              (onClick)="deleteRate(rate)"
-              pTooltip="Delete Rate">
-            </p-button>
-          </div>
-        </td>
-      </tr>
-    </ng-template>
-    
-    <ng-template pTemplate="emptymessage">
-      <tr>
-        <td colspan="4" class="text-center">No rates configured</td>
-      </tr>
-    </ng-template>
-  </p-table>
-</p-card>
+  <!-- Rates Table -->
+  <div class="rates-card">
+    <p-table
+      [value]="rates"
+      [loading]="loading"
+      styleClass="p-datatable-striped">
 
-<!-- Rate Form Dialog -->
-<p-dialog 
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Garment Type</th>
+          <th>Task Type</th>
+          <th>Rate (₨)</th>
+          <th style="width: 100px; text-align: center">Actions</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-rate>
+        <tr>
+          <td>
+            <span class="garment-badge">{{ rate.garment_type | titlecase }}</span>
+          </td>
+          <td>
+            <span class="task-badge">{{ rate.task_type | titlecase }}</span>
+          </td>
+          <td class="rate-amount">₨{{ rate.rate_amount }}</td>
+          <td>
+            <div class="action-cell">
+              <p-button
+                icon="pi pi-pencil"
+                [outlined]="true"
+                [rounded]="true"
+                size="small"
+                pTooltip="Edit"
+                tooltipPosition="left"
+                (onClick)="editRate(rate)">
+              </p-button>
+              <p-button
+                icon="pi pi-trash"
+                severity="danger"
+                [outlined]="true"
+                [rounded]="true"
+                size="small"
+                pTooltip="Delete"
+                tooltipPosition="left"
+                (onClick)="deleteRate(rate)">
+              </p-button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="4">
+            <div class="empty-state">
+              <i class="pi pi-money-bill"></i>
+              <h4>No Rates Configured</h4>
+              <p>Set payment rates for each garment type and task this worker handles</p>
+              <p-button
+                label="Add First Rate"
+                icon="pi pi-plus"
+                size="small"
+                (onClick)="openAddDialog()">
+              </p-button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+</ng-container>
+
+<!-- Add / Edit Rate Dialog -->
+<p-dialog
   [(visible)]="showDialog"
-  [header]="editingRateId ? 'Edit Rate' : 'Add Rate'"
+  [header]="editingRateId ? 'Edit Rate' : 'Add New Rate'"
   [modal]="true"
-  [style]="{ width: '550px' }"
+  [style]="{ width: '460px' }"
   [draggable]="false"
   [resizable]="false">
-  
-  <form [formGroup]="rateForm" style="padding: 1.5rem;">
-    <div class="field mb-4">
-      <label class="block mb-2 font-semibold" style="font-size: 0.9375rem; color: #374151;">
-        <i class="pi pi-tag mr-2" style="color: #6366f1;"></i>
-        Garment Type *
+
+  <form [formGroup]="rateForm" class="rate-form">
+
+    <div class="rate-field">
+      <label class="rate-label">
+        <i class="pi pi-tag"></i>
+        Garment Type <span class="rate-required">*</span>
       </label>
-      <p-dropdown 
+      <p-select
+        size="small"
         [options]="garmentTypes"
         formControlName="garment_type"
-        placeholder="Select Garment Type"
+        placeholder="Select garment type"
         appendTo="body"
-        styleClass="w-full"
-        [style]="{'width': '100%'}"
-        inputStyleClass="p-inputtext-lg">
-      </p-dropdown>
+        [style]="{'width': '100%'}">
+      </p-select>
     </div>
 
-    <div class="field mb-4">
-      <label class="block mb-2 font-semibold" style="font-size: 0.9375rem; color: #374151;">
-        <i class="pi pi-briefcase mr-2" style="color: #6366f1;"></i>
-        Task Type *
+    <div class="rate-field">
+      <label class="rate-label">
+        <i class="pi pi-briefcase"></i>
+        Task Type <span class="rate-required">*</span>
       </label>
-      <p-dropdown 
+      <p-select
+        size="small"
         [options]="taskTypes"
         formControlName="task_type"
-        placeholder="Select Task Type"
+        placeholder="Select task type"
         appendTo="body"
-        styleClass="w-full"
-        [style]="{'width': '100%'}"
-        inputStyleClass="p-inputtext-lg">
-      </p-dropdown>
+        [style]="{'width': '100%'}">
+      </p-select>
     </div>
 
-    <div class="field mb-3">
-      <label class="block mb-2 font-semibold" style="font-size: 0.9375rem; color: #374151;">
-        <i class="pi pi-money-bill mr-2" style="color: #6366f1;"></i>
-        Rate Amount (₨) *
+    <div class="rate-field">
+      <label class="rate-label">
+        <i class="pi pi-money-bill"></i>
+        Rate Amount (₨) <span class="rate-required">*</span>
       </label>
-      <p-inputNumber 
+      <p-inputNumber
         formControlName="rate_amount"
         mode="currency"
         currency="PKR"
         locale="en-PK"
         [min]="0"
         [style]="{'width': '100%'}"
-        inputStyleClass="p-inputtext-lg">
+        placeholder="0">
       </p-inputNumber>
     </div>
+
   </form>
 
   <ng-template pTemplate="footer">
-    <div class="flex justify-content-end gap-2">
-      <p-button 
-        label="Cancel" 
+    <div class="dialog-footer">
+      <p-button
+        label="Cancel"
         [outlined]="true"
+        size="small"
         (onClick)="showDialog = false">
       </p-button>
-      <p-button 
-        label="Save" 
+      <p-button
+        label="Save Rate"
         icon="pi pi-check"
+        size="small"
         (onClick)="saveRate()">
       </p-button>
     </div>

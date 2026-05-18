@@ -6,10 +6,10 @@ import { CardModule } from 'primeng/card';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { CalendarModule } from 'primeng/calendar';
 import { InputNumberModule } from 'primeng/inputnumber';
-import { Textarea } from 'primeng/inputtextarea';
+import { InputTextarea } from 'primeng/inputtextarea';
 import { MessageService } from 'primeng/api';
 import { TailorApiService } from 'apps/frontend/src/services/tailor-api.service';
 
@@ -23,10 +23,10 @@ import { TailorApiService } from 'apps/frontend/src/services/tailor-api.service'
     InputTextModule,
     ButtonModule,
     ToastModule,
-    DropdownModule,
+    SelectModule,
     CalendarModule,
     InputNumberModule,
-    Textarea
+    InputTextarea
   ],
   providers: [MessageService],
   templateUrl: './customer-payment.component.html',

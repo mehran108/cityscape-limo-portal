@@ -1,0 +1,28 @@
+<header class="top-header">
+  <div class="header-left">
+    <button class="hamburger" (click)="menuToggle.emit()" aria-label="Toggle menu">
+      <i class="pi pi-bars"></i>
+    </button>
+
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a routerLink="/admin/dashboard" class="breadcrumb-home" aria-label="Home">
+        <i class="pi pi-home"></i>
+      </a>
+      <ng-container *ngFor="let crumb of breadcrumbs; let last = last">
+        <span class="breadcrumb-sep"><i class="pi pi-chevron-right"></i></span>
+        <a [routerLink]="crumb.url" class="breadcrumb-item" [class.active]="last">
+          {{ crumb.label }}
+        </a>
+      </ng-container>
+    </nav>
+  </div>
+
+  <div class="header-right">
+    <span class="header-date">{{ today | date:'EEE, MMM d' }}</span>
+
+    <button class="icon-btn" (click)="toggleTheme()"
+      [title]="isDark ? 'Switch to light mode' : 'Switch to dark mode'">
+      <i [class]="isDark ? 'pi pi-sun' : 'pi pi-moon'"></i>
+    </button>
+  </div>
+</header>

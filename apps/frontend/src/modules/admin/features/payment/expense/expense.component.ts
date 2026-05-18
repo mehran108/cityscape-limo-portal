@@ -8,11 +8,11 @@ import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
 import { DialogModule } from 'primeng/dialog';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { CalendarModule } from 'primeng/calendar';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextModule } from 'primeng/inputtext';
-import { Textarea } from 'primeng/inputtextarea';
+import { InputTextarea } from 'primeng/inputtextarea';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { TailorApiService } from 'apps/frontend/src/services/tailor-api.service';
@@ -29,11 +29,11 @@ import { TailorApiService } from 'apps/frontend/src/services/tailor-api.service'
     ButtonModule,
     ToastModule,
     DialogModule,
-    DropdownModule,
+    SelectModule,
     CalendarModule,
     InputNumberModule,
     InputTextModule,
-    Textarea,
+    InputTextarea,
     ConfirmDialogModule
   ],
   providers: [MessageService, ConfirmationService],
@@ -46,6 +46,7 @@ export class ExpenseComponent implements OnInit {
   showDialog = false;
   expenseForm!: FormGroup;
   editingExpenseId: number | null = null;
+  today = new Date();
   
   selectedCategory = '';
   startDate: Date | null = null;
@@ -87,49 +88,61 @@ export class ExpenseComponent implements OnInit {
   loadExpenses() {
     this.loading = true;
     
-    if (this.selectedCategory) {
-      this.tailorApi.getExpensesByCategory(this.selectedCategory).subscribe({
-        next: (data) => {
-          this.expenses = this.filterByDateRange(data);
-          this.loading = false;
-        },
-        error: (error) => {
-          this.handleError('Failed to load expenses', error);
-        }
-      });
-    } else if (this.startDate && this.endDate) {
-      this.tailorApi.getExpensesByDateRange(
-        this.startDate.toISOString().split('T')[0],
-        this.endDate.toISOString().split('T')[0]
-      ).subscribe({
-        next: (data) => {
-          this.expenses = data;
-          this.loading = false;
-        },
-        error: (error) => {
-          this.handleError('Failed to load expenses', error);
-        }
-      });
-    } else {
-      this.tailorApi.getExpenses().subscribe({
-        next: (data) => {
-          this.expenses = data;
-          this.loading = false;
-        },
-        error: (error) => {
-          this.handleError('Failed to load expenses', error);
-        }
-      });
+    try {
+      if (this.selectedCategory) {
+        this.tailorApi.getExpensesByCategory(this.selectedCategory).subscribe({
+          next: (data) => {
+            this.expenses = this.filterByDateRange(data || []);
+            this.loading = false;
+          },
+          error: (error) => {
+            this.handleError('Failed to load expenses by category', error);
+          }
+        });
+      } else if (this.startDate && this.endDate) {
+        this.tailorApi.getExpensesByDateRange(
+          this.startDate.toISOString().split('T')[0],
+          this.endDate.toISOString().split('T')[0]
+        ).subscribe({
+          next: (data) => {
+            this.expenses = data || [];
+            this.loading = false;
+          },
+          error: (error) => {
+            this.handleError('Failed to load expenses for date range', error);
+          }
+        });
+      } else {
+        this.tailorApi.getExpenses().subscribe({
+          next: (data) => {
+            this.expenses = data || [];
+            this.loading = false;
+          },
+          error: (error) => {
+            this.handleError('Failed to load expenses', error);
+          }
+        });
+      }
+    } catch (error) {
+      console.error('Error in loadExpenses:', error);
+      this.handleError('Unexpected error loading expenses', error);
     }
   }
 
   filterByDateRange(expenses: any[]): any[] {
-    if (!this.startDate || !this.endDate) return expenses;
-    
-    return expenses.filter(expense => {
-      const expenseDate = new Date(expense.expense_date);
-      return expenseDate >= this.startDate! && expenseDate <= this.endDate!;
-    });
+    try {
+      if (!Array.isArray(expenses) || !this.startDate || !this.endDate) return expenses || [];
+      
+      return expenses.filter(expense => {
+        if (!expense?.expense_date) return false;
+        const expenseDate = new Date(expense.expense_date);
+        if (isNaN(expenseDate.getTime())) return false;
+        return expenseDate >= this.startDate! && expenseDate <= this.endDate!;
+      });
+    } catch (error) {
+      console.error('Error filtering expenses by date range:', error);
+      return expenses || [];
+    }
   }
 
   onCategoryChange() {
@@ -167,41 +180,62 @@ export class ExpenseComponent implements OnInit {
       this.messageService.add({
         severity: 'warn',
         summary: 'Validation Error',
-        detail: 'Please fill all required fields'
+        detail: 'Please fill all required fields with valid values'
       });
       return;
     }
 
     const expenseData = this.expenseForm.value;
+    
+    // Validate amount
+    const amount = this.safeNumber(expenseData.amount);
+    if (amount <= 0) {
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Invalid Amount',
+        detail: 'Expense amount must be greater than zero'
+      });
+      return;
+    }
 
     const saveExpense$ = this.editingExpenseId
-      ? this.tailorApi.updateExpense(this.editingExpenseId, expenseData)
-      : this.tailorApi.createExpense(expenseData);
+      ? this.tailorApi.updateExpense(this.editingExpenseId, { ...expenseData, amount })
+      : this.tailorApi.createExpense({ ...expenseData, amount });
 
     saveExpense$.subscribe({
       next: () => {
         this.messageService.add({
           severity: 'success',
           summary: 'Success',
-          detail: 'Expense saved successfully'
+          detail: `Expense ${this.editingExpenseId ? 'updated' : 'added'} successfully`
         });
         this.showDialog = false;
         this.loadExpenses();
       },
       error: (error) => {
         console.error('Error saving expense:', error);
+        const errorMsg = error?.error?.message || 'Failed to save expense. Please try again.';
         this.messageService.add({
           severity: 'error',
           summary: 'Error',
-          detail: 'Failed to save expense'
+          detail: errorMsg
         });
       }
     });
   }
 
   deleteExpense(expense: any) {
+    if (!expense?.id) {
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Invalid expense ID. Cannot delete.'
+      });
+      return;
+    }
+
     this.confirmationService.confirm({
-      message: 'Are you sure you want to delete this expense?',
+      message: `Are you sure you want to delete this expense (₨${this.safeNumber(expense?.amount)})? This action cannot be undone.`,
       header: 'Confirm Delete',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
@@ -216,10 +250,11 @@ export class ExpenseComponent implements OnInit {
           },
           error: (error) => {
             console.error('Error deleting expense:', error);
+            const errorMsg = error?.error?.message || 'Failed to delete expense. Please try again.';
             this.messageService.add({
               severity: 'error',
               summary: 'Error',
-              detail: 'Failed to delete expense'
+              detail: errorMsg
             });
           }
         });
@@ -227,29 +262,56 @@ export class ExpenseComponent implements OnInit {
     });
   }
 
+  private safeNumber(value: any): number {
+    const num = Number(value);
+    return isNaN(num) || num < 0 ? 0 : num;
+  }
+
   getTotalExpenses(): number {
-    return this.expenses.reduce((sum, expense) => sum + (expense.amount || 0), 0);
+    try {
+      if (!Array.isArray(this.expenses)) return 0;
+      const total = this.expenses.reduce((sum, expense) => sum + this.safeNumber(expense?.amount), 0);
+      return Math.round(total * 100) / 100;
+    } catch (error) {
+      console.error('Error calculating total expenses:', error);
+      return 0;
+    }
   }
 
   getAverageExpense(): number {
-    if (this.expenses.length === 0) return 0;
-    return Math.round(this.getTotalExpenses() / this.expenses.length);
+    try {
+      if (!Array.isArray(this.expenses) || this.expenses.length === 0) return 0;
+      const total = this.getTotalExpenses();
+      const avg = total / this.expenses.length;
+      return Math.round(avg * 100) / 100;
+    } catch (error) {
+      console.error('Error calculating average expense:', error);
+      return 0;
+    }
   }
 
   getTopCategory(): string {
-    if (this.expenses.length === 0) return 'N/A';
-    
-    const categoryTotals: { [key: string]: number } = {};
-    this.expenses.forEach(expense => {
-      const category = expense.category || 'OTHER';
-      categoryTotals[category] = (categoryTotals[category] || 0) + expense.amount;
-    });
-    
-    const topCategory = Object.keys(categoryTotals).reduce((a, b) => 
-      categoryTotals[a] > categoryTotals[b] ? a : b
-    );
-    
-    return this.formatCategory(topCategory);
+    try {
+      if (!Array.isArray(this.expenses) || this.expenses.length === 0) return 'N/A';
+      
+      const categoryTotals: { [key: string]: number } = {};
+      this.expenses.forEach(expense => {
+        const category = expense?.category || 'OTHER';
+        const amount = this.safeNumber(expense?.amount);
+        categoryTotals[category] = (categoryTotals[category] || 0) + amount;
+      });
+      
+      if (Object.keys(categoryTotals).length === 0) return 'N/A';
+      
+      const topCategory = Object.keys(categoryTotals).reduce((a, b) => 
+        categoryTotals[a] > categoryTotals[b] ? a : b
+      );
+      
+      return this.formatCategory(topCategory);
+    } catch (error) {
+      console.error('Error calculating top category:', error);
+      return 'N/A';
+    }
   }
 
   getDateRangeText(): string {
@@ -278,10 +340,11 @@ export class ExpenseComponent implements OnInit {
 
   handleError(message: string, error: any) {
     console.error(message, error);
+    const errorMsg = error?.error?.message || message;
     this.messageService.add({
       severity: 'error',
       summary: 'Error',
-      detail: message
+      detail: errorMsg
     });
     this.loading = false;
   }

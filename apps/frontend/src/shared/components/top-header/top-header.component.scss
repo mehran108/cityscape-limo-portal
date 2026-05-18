@@ -1,0 +1,105 @@
+.top-header {
+  height: var(--topbar-height);
+  background: var(--color-surface-0);
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+  box-shadow: var(--shadow-xs);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.hamburger {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--color-text-secondary);
+  font-size: 1.1rem;
+  cursor: pointer;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  align-items: center;
+  justify-content: center;
+  transition: background var(--transition-fast);
+
+  &:hover { background: var(--color-surface-100); }
+
+  @media (max-width: 768px) { display: flex; }
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: var(--font-size-sm);
+}
+
+.breadcrumb-home {
+  color: var(--color-text-muted);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  transition: color var(--transition-fast);
+
+  &:hover { color: var(--color-brand-500); }
+}
+
+.breadcrumb-sep {
+  color: var(--color-text-muted);
+  font-size: 0.6rem;
+  display: flex;
+  align-items: center;
+}
+
+.breadcrumb-item {
+  color: var(--color-text-muted);
+  text-decoration: none;
+  font-weight: var(--font-weight-medium);
+  transition: color var(--transition-fast);
+
+  &:hover { color: var(--color-brand-500); }
+  &.active { color: var(--color-text-primary); }
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.header-date {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-medium);
+
+  @media (max-width: 640px) { display: none; }
+}
+
+.icon-btn {
+  background: none;
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast),
+              color var(--transition-fast);
+  font-size: 0.95rem;
+
+  &:hover {
+    background: var(--color-surface-100);
+    border-color: var(--color-brand-500);
+    color: var(--color-brand-500);
+  }
+}
